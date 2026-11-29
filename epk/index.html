@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archibald Ducher – Press kit</title>
+<meta name="description" content="Press kit for Archibald Ducher, dark electro and atmospheric soundtrack producer from Montreal.">
+<meta property="og:title" content="Archibald Ducher – Press kit">
+<meta property="og:description" content="Bio, music, photos and contact for Archibald Ducher.">
+<meta property="og:image" content="https://archibaldducher.com/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../img/icon.png">
+<style>
+/* VOICE: the main site, made calm and scannable for busy press.
+   IDEA: a one-sheet press release in the site's dark glitch skin.
+   PICTURE: portrait + name header over the Bandcamp background.
+   COLOUR and TYPE: same palette; Seagram titles, Commodore Angled text.
+   LAYOUT: header, fact sheet, bios with copy buttons, music, assets, links, contact. */
+@font-face{font-family:C64;src:url(../fonts/commodore-angled.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Seagram;src:url(../fonts/seagram.ttf) format("truetype");font-display:swap}
+:root{color-scheme:dark;--bg:#07060b;--bg2:#100d18;--ink:#ece8f4;--dim:#a49cb8;--mag:#ff2bd6;--cy:#2de2e6;--red:#ff2a3d;--line:#2a2338}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.8 C64,monospace;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{border-bottom:1px solid var(--line);background:rgba(7,6,11,.9)}
+nav .wrap{display:flex;align-items:center;gap:16px;padding-block:8px;flex-wrap:wrap}
+.logo{font:400 24px/1 Seagram,serif;text-decoration:none;margin-right:auto}
+.back{font-size:12px;color:var(--dim);text-decoration:none;padding:10px 4px}.back:hover{color:var(--cy)}
+.lang{display:flex;border:1px solid var(--line)}.lang button{font:13px/1 C64,monospace;min-height:40px;min-width:44px;padding:0 10px;background:transparent;color:var(--dim);border:0;cursor:pointer}.lang button[aria-pressed=true]{background:var(--mag);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+header{background:linear-gradient(90deg,rgba(7,6,11,.9),rgba(7,6,11,.5)),linear-gradient(0deg,var(--bg),transparent 30%),url(../img/bg.jpg) center/cover}
+header .wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;padding-block:clamp(36px,6vw,72px)}
+header img{border:2px solid var(--ink);box-shadow:-8px 8px 0 var(--red)}
+.kicker{color:var(--cy);font-size:12px;margin:0 0 8px}
+h1{font:400 clamp(48px,8vw,88px)/.95 Seagram,serif;margin:0;text-shadow:3px 0 var(--mag),-3px 0 var(--cy)}
+.tag{margin:14px 0 0;color:var(--dim)}
+section{padding:clamp(32px,5vw,56px) 0;border-bottom:1px solid var(--line)}
+h2{font:400 clamp(30px,4vw,42px)/1.05 Seagram,serif;margin:0 0 20px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--bg2);padding:14px 16px}
+.facts dt{font-size:11px;color:var(--dim)}.facts dd{margin:4px 0 0;color:#fff;overflow-wrap:anywhere}
+.bio{border:1px solid var(--line);background:var(--bg2);padding:18px 20px;margin-bottom:14px}
+.bio .h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.bio .h span{font-size:12px;color:var(--cy)}
+.bio p{margin:0;max-width:72ch}
+.copy{font:12px C64,monospace;min-height:40px;padding:0 14px;background:transparent;color:#fff;border:1px solid var(--line);cursor:pointer}.copy:hover{border-color:var(--mag)}
+.rel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rel article{background:var(--bg2);border:1px solid var(--line)}
+.rel .c{position:relative}.rel .c img{width:100%;aspect-ratio:1;object-fit:cover}
+.badge{position:absolute;left:-6px;top:12px;background:var(--red);color:#fff;font-size:11px;padding:4px 8px}
+.rel .t{padding:12px 14px 14px}
+.rel h3{font:400 24px/1.1 Seagram,serif;margin:0 0 4px}
+.rel small{color:var(--dim);font-size:11px}
+.rl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11px}
+.rl a{color:var(--cy);text-decoration:none;padding:4px 0}.rl a:hover{text-decoration:underline}
+.assets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:20px}
+.assets img{width:100%;aspect-ratio:1;object-fit:cover}.assets .ill{object-fit:contain;background:#fff;padding:8px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;background:var(--ink);color:var(--bg);text-decoration:none;font:14px C64,monospace;box-shadow:4px 4px 0 var(--mag)}.btn:hover{background:var(--cy)}
+.note{font-size:12px;color:var(--dim);margin:14px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{border:1px solid var(--line);padding:10px 14px;text-decoration:none;font-size:12px}.links a:hover{border-color:var(--mag)}
+.contact{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.mail{font-size:clamp(13px,3.6vw,18px);color:var(--cy);overflow-wrap:anywhere}
+footer{padding:28px 0;font-size:12px;color:var(--dim)}
+@media(max-width:860px){.rel{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.assets{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.assets{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:minmax(0,1fr)}.rl{font-size:10px}header .wrap{grid-template-columns:minmax(0,1fr)}header img{width:160px}.bio .h{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a class="logo" href="../">Archibald Ducher</a>
+ <a class="back" href="../" data-t="back">&larr; Main site</a>
+ <div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="fr" aria-pressed="false">FR</button></div>
+</div></nav>
+
+<header><div class="wrap">
+ <img src="../img/avatar.jpg" alt="Archibald Ducher portrait" width="200" height="200">
+ <div>
+  <p class="kicker" data-t="kicker">Press kit</p>
+  <h1>Archibald Ducher</h1>
+  <p class="tag" data-t="tag">Dark electro and atmospheric soundtracks from Montreal.</p>
+ </div>
+</div></header>
+
+<main class="wrap">
+<section>
+ <h2 data-t="hFacts">Fact sheet</h2>
+ <dl class="facts" style="margin:0">
+  <div><dt data-t="fGenre">Genre</dt><dd data-t="vGenre">Dark electro, synthwave, hip-hop, ambient</dd></div>
+  <div><dt data-t="fBased">Based in</dt><dd data-t="vBased">Montreal, Québec, Canada</dd></div>
+  <div><dt data-t="fActive">Active since</dt><dd>2021</dd></div>
+  <div><dt data-t="fRel">Releases</dt><dd data-t="vRel">14, all self-released</dd></div>
+  <div><dt data-t="fLatest">Latest release</dt><dd data-t="vLatest">The 3rd Man's Conspiracy (Nov 2026)</dd></div>
+  <div><dt data-t="fContact">Contact</dt><dd>contact@archibaldducher.com</dd></div>
+ </dl>
+</section>
+
+<section>
+ <h2 data-t="hBio">Bio</h2>
+ <div class="bio"><div class="h"><span data-t="short">Short</span><button class="copy" type="button" data-c="bioS" data-t="copy">Copy</button></div><p id="bioS" data-t="bioS"></p></div>
+ <div class="bio"><div class="h"><span data-t="long">Long</span><button class="copy" type="button" data-c="bioL" data-t="copy">Copy</button></div><p id="bioL" data-t="bioL"></p></div>
+</section>
+
+<section>
+ <h2 data-t="hMusic">Music</h2>
+ <div class="rel" id="rel"></div>
+</section>
+
+<section>
+ <h2 data-t="hAssets">Photos &amp; artwork</h2>
+ <div class="assets">
+  <img src="../img/avatar.jpg" alt="Portrait"><img class="ill" src="../img/illustration-color.png" alt="Character illustration, colour"><img class="ill" src="../img/illustration-bw.png" alt="Character illustration, black and white"><img src="../img/the3rd.jpg" alt="The 3rd Man's Conspiracy cover"><img src="../img/pke.jpg" alt="Protocol Karma Eternal cover"><img src="../img/continue.jpg" alt="Continue cover"><img src="../img/abb.jpg" alt="Another Bridge Behind cover"><img src="../img/unbound.jpg" alt="Unbound Shadows cover"><img src="../img/bms.jpg" alt="Broken Mind Symphony cover"><img src="../img/adr.jpg" alt="Awaken Death Requiem cover">
+ </div>
+ <a class="btn" href="archibald-ducher-press-kit.zip" download>&darr; <span data-t="dl">Download all (.zip)</span></a>
+ <p class="note" data-t="note">Free to use for press and promotion of Archibald Ducher's music.</p>
+</section>
+
+<section>
+ <h2 data-t="hLinks">Links</h2>
+ <div class="links">
+  <a href="https://archibaldducher.com">archibaldducher.com</a>
+  <a href="https://archibaldducher.bandcamp.com/">Bandcamp</a>
+  <a href="https://www.youtube.com/@ArchibaldDucher">YouTube</a>
+  <a href="https://music.youtube.com/channel/UCTMszoxPCGLW7O2Hz8gOY2g">YouTube Music</a>
+  <a href="https://open.spotify.com/artist/0fJlSoCEFRKPkYBd4dQX4k">Spotify</a>
+  <a href="https://music.apple.com/ca/artist/archibald-ducher/1554432342">Apple Music</a>
+ </div>
+</section>
+
+<section style="border-bottom:0">
+ <h2 data-t="hContact">Contact</h2>
+ <div class="contact">
+  <span class="mail">contact@archibaldducher.com</span>
+  <a class="btn" href="mailto:contact@archibaldducher.com"><span data-t="send">Send an email</span> &rarr;</a>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">&copy; 2026 Archibald Ducher</div></footer>
+
+<script>
+{
+const T={
+ en:{back:'← Main site',kicker:'Press kit',tag:'Dark electro and atmospheric soundtracks from Montreal.',hFacts:'Fact sheet',fGenre:'Genre',vGenre:'Dark electro, synthwave, hip-hop, ambient',fBased:'Based in',vBased:'Montreal, Québec, Canada',fActive:'Active since',fRel:'Releases',vRel:'14, all self-released',fLatest:'Latest release',vLatest:"The 3rd Man's Conspiracy (Nov 2026)",fContact:'Contact',
+  hBio:'Bio',short:'Short',long:'Long',copy:'Copy',copied:'Copied!',
+  bioS:'Archibald Ducher is a Montreal producer making dark electro and atmospheric soundtracks.',
+  bioL:"Archibald Ducher is a music producer based in Montreal, Québec. Since the first release, Volume I, in February 2021, Archibald Ducher has self-released fourteen projects, from beat tapes to full-length albums. The music is dark electro and atmospheric soundtrack work, moving between synthwave, hip-hop, electro and ambient, with retro textures and a grimy edge. The latest release, The 3rd Man's Conspiracy, came out in November 2026.",
+  hMusic:'Music',isNew:'LATEST',tracks:'tracks',hAssets:'Photos & artwork',dl:'Download all (.zip)',note:"Free to use for press and promotion of Archibald Ducher's music.",hLinks:'Links',hContact:'Contact',send:'Send an email'},
+ fr:{back:'← Site principal',kicker:'Dossier de presse',tag:"Électro sombre et bandes-son atmosphériques, de Montréal.",hFacts:'En bref',fGenre:'Genre',vGenre:'Électro sombre, synthwave, hip-hop, ambient',fBased:'Lieu',vBased:'Montréal, Québec, Canada',fActive:'Actif depuis',fRel:'Sorties',vRel:'14, toutes autoproduites',fLatest:'Dernière sortie',vLatest:"The 3rd Man's Conspiracy (nov. 2026)",fContact:'Contact',
+  hBio:'Bio',short:'Courte',long:'Longue',copy:'Copier',copied:'Copié!',
+  bioS:"Archibald Ducher produit de l'électro sombre et des bandes-son atmosphériques à Montréal.",
+  bioL:"Depuis Montréal, Archibald Ducher crée de l'électro sombre et des bandes-son atmosphériques. Depuis la sortie de Volume I en février 2021, quatorze projets ont vu le jour en autoproduction, des beat tapes aux albums complets. La musique navigue entre synthwave, hip-hop, électro et ambient, avec des textures rétro et un grain brut. La plus récente sortie, The 3rd Man's Conspiracy, est parue en novembre 2026.",
+  hMusic:'Musique',isNew:'NOUVEAU',tracks:'titres',hAssets:'Photos et visuels',dl:'Tout télécharger (.zip)',note:"Libre d'utilisation pour la presse et la promotion de la musique d'Archibald Ducher.",hLinks:'Liens',hContact:'Contact',send:'Envoyer un courriel'}
+};
+const R=[
+ {k:'the3rd',t:"The 3rd Man's Conspiracy",y:2026,n:3,latest:1,bc:'the-3rd-mans-conspiracy',sp:'4xqDl4Cxj9FXtPKFMyCyII',am:'the-3rd-mans-conspiracy-single/6837134101',yt:'MPREb_aQFuKFAdIq9'},
+ {k:'pke',t:'Protocol Karma Eternal',y:2026,n:12,bc:'protocol-karma-eternal',sp:'3HHdAH8pmz5RSKPUdbfl6I',am:'protocol-karma-eternal/6809944422',yt:'MPREb_ME6HP3JIYCj'},
+ {k:'bms',t:'Broken Mind Symphony',y:2024,n:11,bc:'broken-mind-symphony',sp:'34G877N8sHctaFjrvSj5PN',am:'broken-mind-symphony/1795774961',yt:'MPREb_MvuxyYq55rT'},
+ {k:'adr',t:'Awaken Death Requiem',y:2023,n:16,bc:'awaken-death-requiem',sp:'7kZlwQZb5qAj21RuNBChGb',am:'awaken-death-requiem/1795775617',yt:'MPREb_2HgOnwFuMNs'}
+];
+let L='en';
+try{L=localStorage.getItem('ad-lang')||((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}catch(e){}
+if(!T[L])L='en';
+const rel=document.getElementById('rel');
+function draw(){const D=T[L];
+ rel.innerHTML=R.map(r=>`<article><div class="c">${r.latest?`<span class="badge">${D.isNew}</span>`:''}<img src="../img/${r.k}.jpg" alt=""></div><div class="t"><h3>${r.t.replace(/'/g,'&#39;')}</h3><small>${r.y} · ${r.n} ${D.tracks}</small><div class="rl"><a href="https://archibaldducher.bandcamp.com/album/${r.bc}">Bandcamp</a><a href="https://open.spotify.com/album/${r.sp}">Spotify</a><a href="https://music.apple.com/ca/album/${r.am}">Apple Music</a><a href="https://music.youtube.com/browse/${r.yt}">YT Music</a></div></div></article>`).join('');
+}
+function setLang(l){L=l;const D=T[L];document.documentElement.lang=L;
+ document.querySelectorAll('[data-t]').forEach(el=>{const v=D[el.dataset.t];if(v!=null)el.textContent=v});
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ try{localStorage.setItem('ad-lang',L)}catch(e){}
+ draw();}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent=T[L].copied;setTimeout(()=>b.textContent=T[L].copy,1500)}catch(e){}
+}));
+setLang(L);
+}
+</script>
+</body>
+</html>
