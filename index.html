@@ -32,7 +32,7 @@ a{color:inherit}
 img{display:block;max-width:100%}
 .px{font-family:C64,monospace}
 .bl{font-family:Seagram,serif;font-weight:400}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h2{font:400 clamp(34px,5vw,52px)/1.05 Seagram,serif;margin:0 0 6px;text-wrap:balance}
@@ -53,7 +53,8 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px);fle
 .hero{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(7,6,11,.82) 0%,rgba(7,6,11,.45) 55%,rgba(7,6,11,.15) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 22%),url(img/bg.jpg) center/cover no-repeat,#000}
 .hero .wrap{display:flex;flex-direction:column;justify-content:center;min-height:min(72vh,640px)}
 .boot{font:12px/1.3 C64,monospace;color:var(--cy);margin:0 0 14px}
-.name{font:400 clamp(58px,10vw,124px)/.92 Seagram,serif;margin:0;position:relative;text-shadow:3px 0 var(--mag),-3px 0 var(--cy)}
+.name{font:400 clamp(58px,10vw,124px)/.92 Seagram,serif;margin:0;position:relative;text-shadow:3px 0 var(--mag),-3px 0 var(--cy);animation:ng 4.5s steps(1) infinite}
+@keyframes ng{0%,94%,100%{transform:none;text-shadow:3px 0 var(--mag),-3px 0 var(--cy)}95.5%,97%{transform:translateX(-2px);text-shadow:4px 0 var(--mag),-4px 0 var(--cy)}}
 .where{font-size:14px;color:var(--dim);margin:18px 0 30px;max-width:34ch}
 .start{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;font:16px/1 C64,monospace;color:var(--bg);background:var(--mag);text-decoration:none;border:0;box-shadow:4px 4px 0 var(--cy)}
 .start:hover{background:var(--ink)}
@@ -73,7 +74,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px);fle
 .slot:hover{border-color:var(--dim)}
 .slot[aria-selected=true]{border-color:var(--mag);background:rgba(255,43,214,.08);box-shadow:4px 4px 0 var(--mag)}
 .cart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
-.cart .cover{position:relative;box-shadow:8px 8px 0 var(--cy)}
+.cart .cover{position:relative;z-index:31;box-shadow:8px 8px 0 var(--cy);transition:transform .25s ease-out;will-change:transform}
 .cart .cover img{width:100%;aspect-ratio:1;object-fit:cover}
 .badge{position:absolute;left:-8px;top:14px;background:var(--red);color:#fff;font:12px/1 C64,monospace;padding:6px 10px}
 .cart h3{font:400 clamp(30px,3.6vw,44px)/1.05 Seagram,serif;margin:0 0 6px;text-wrap:balance}
@@ -84,12 +85,19 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px);fle
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;background:var(--ink);color:var(--bg);text-decoration:none;font:14px C64,monospace;box-shadow:4px 4px 0 var(--mag)}
 .btn:hover{background:var(--cy)}
 .also-h{font:12px C64,monospace;color:var(--dim);margin:26px 0 10px}.also{display:flex;flex-wrap:wrap;gap:8px}.also a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line);text-decoration:none;font:12px C64,monospace;color:#fff}.also a:hover{border-color:var(--mag)}.also a:focus-visible{outline:3px solid var(--cy);outline-offset:2px}.sico{width:20px;height:20px;flex:none;color:#fff}
-.bcp{display:block;width:100%;border:0;margin:0 0 24px;background:#333}
 .hint{font:11px C64,monospace;color:var(--dim);margin-top:14px}
 
 /* bio */
 .bio{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.pic{position:relative;border:2px solid var(--ink);box-shadow:-8px 8px 0 var(--red)}
+.pic{position:relative;border:2px solid var(--ink);box-shadow:-8px 8px 0 var(--red);perspective:900px;cursor:pointer;outline:none}
+.pic:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
+.flip{position:relative;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.pic.on .flip{transform:rotateY(180deg)}
+.fr,.bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bk{position:absolute;inset:0;transform:rotateY(180deg);background:#0d0a16;overflow:hidden;display:grid;place-items:center}
+.bk img{width:88%;height:auto;filter:drop-shadow(3px 0 var(--mag)) drop-shadow(-3px 0 var(--cy))}
+.pic.on .bk img{animation:og 1.4s ease-in-out infinite}
+@keyframes og{0%,40%,100%{transform:none}45%{transform:translateX(-2px)}50%{transform:translateX(1px)}55%{transform:none}}
 .pic figcaption{position:absolute;bottom:0;left:0;right:0;background:rgba(7,6,11,.85);font:12px/1 C64,monospace;padding:8px 10px;color:var(--cy)}
 .bio p{font-size:14px;max-width:62ch;margin:0 0 16px}
 .stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
@@ -102,10 +110,10 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px);fle
 .wall{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.wall a{flex:0 0 calc((100% - 36px)/7)}
 @media(max-width:1000px){.wall a{flex-basis:calc((100% - 18px)/4)}}
 @media(max-width:560px){.wall a{flex-basis:calc((100% - 6px)/2)}}
-.wall a{position:relative;display:block;overflow:hidden;background:#000}
-.wall img{width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(.55) contrast(1.1);transition:filter .25s,transform .25s}
-.wall a:hover img,.wall a:focus-visible img{filter:none;transform:scale(1.04)}
-.wall span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font:11px/1.05 C64,monospace;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.wall a{position:relative;z-index:31;display:block;overflow:hidden;background:#000;transition:transform .25s ease-out;will-change:transform}
+.wall img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .25s}
+.wall a:hover img,.wall a:focus-visible img{transform:scale(1.04)}
+.wall span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* links + contact */
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1000px;margin:0 auto}.links .link{flex:0 1 calc((100% - 24px)/3)}
@@ -127,7 +135,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 footer a{color:var(--cy)}
 
 .player{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(7,6,11,.96);backdrop-filter:blur(6px);border-top:2px solid var(--mag)}
-.player .in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center}
+.viz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.4}
+.player .in{position:relative;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center}
 .player img{width:52px;height:52px;object-fit:cover}
 .pt{font:13px/1.3 C64,monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pa{font:11px/1.3 C64,monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-decoration:none}
@@ -144,9 +153,21 @@ footer a{color:var(--cy)}
 .seek:focus-visible{outline:2px solid var(--cy)}
 body{padding-bottom:76px}
 @media(max-width:600px){.ptime{display:none}.player .in{gap:10px}}
+.pre{opacity:0}
+.rev{animation:rv .6s ease-out both}
+@keyframes rv{0%{opacity:0;clip-path:inset(0 0 100% 0);transform:translateX(-12px)}30%{opacity:1;clip-path:inset(0 0 60% 0);transform:translateX(8px)}55%{clip-path:inset(0 0 25% 0);transform:translateX(-4px)}80%{clip-path:inset(0 0 5% 0);transform:none}100%{opacity:1;clip-path:none;transform:none}}
+#boot{position:fixed;inset:0;z-index:100;pointer-events:none;animation:bf 0s 3s forwards}@keyframes bf{to{visibility:hidden}}
+#boot canvas{image-rendering:pixelated}
+#boot .t,#boot .b{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform .45s cubic-bezier(.7,0,.3,1)}
+#boot .t{top:0}#boot .b{bottom:0}
+#boot canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+#boot i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 24px #fff,0 0 60px var(--cy);transform:scaleX(0);transition:transform .3s ease-out,opacity .3s}
+#boot.line canvas{display:none}#boot.line i{transform:scaleX(1)}
+#boot.open .t{transform:translateY(-100%)}#boot.open .b{transform:translateY(100%)}#boot.open i{opacity:0}
 @media(max-width:900px){.lang{order:2}.menu{order:3;width:100%}}
 @media(max-width:860px){.links .link{flex-basis:calc((100% - 12px)/2)}.select{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:600px){
+ nav{position:relative}html{scroll-padding-top:12px}
  .links .link{flex-basis:100%}
  .hero .wrap,.cart,.bio,.contact{grid-template-columns:minmax(0,1fr)}
  .hero .wrap{min-height:62vh}
@@ -158,6 +179,12 @@ body{padding-bottom:76px}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><div class="t"></div><div class="b"></div><canvas></canvas><i></i></div>
+<script>{const b=document.getElementById('boot');let seen=0;try{seen=localStorage.getItem('ad-boot')}catch(e){}
+if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){b.remove()}else{try{localStorage.setItem('ad-boot','1')}catch(e){}
+const c=b.querySelector('canvas'),x=c.getContext('2d');c.width=160;c.height=90;const im=x.createImageData(160,90),t0=performance.now();
+(function n(){const d=im.data;for(let i=0;i<d.length;i+=4){const v=30+Math.random()*70|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}x.putImageData(im,0,0);if(performance.now()-t0<450)setTimeout(n,80)})();
+setTimeout(()=>b.classList.add('line'),450);setTimeout(()=>b.classList.add('open'),800);setTimeout(()=>b.remove(),1400)}}</script>
 
 <nav aria-label="Main">
  <div class="wrap">
@@ -172,8 +199,7 @@ body{padding-bottom:76px}
 <header class="hero band" id="top">
  <div class="wrap">
   <div>
-      <h1 class="name">Archibald<br>Ducher</h1>
-   <p class="where" data-t="where">Music made in Montreal, Québec. Fourteen releases since 2021.</p>
+      <h1 class="name" style="margin-bottom:34px">Archibald<br>Ducher</h1>
    <a class="start" id="startbtn" href="#best">&#9654; <span data-t="start">Start listening</span></a>
   </div>
  </div>
@@ -192,8 +218,8 @@ body{padding-bottom:76px}
 
 <section class="band" id="bio">
  <div class="wrap bio">
-  <figure class="pic" style="margin:0">
-   <img src="img/avatar.jpg" alt="Cartoon portrait of Archibald Ducher in a hoodie and glasses">
+  <figure class="pic" style="margin:0" id="pic" tabindex="0" role="button" aria-label="Archibald Ducher portrait">
+   <div class="flip"><img class="fr" src="img/avatar.jpg" alt="Cartoon portrait of Archibald Ducher in a hoodie and glasses"><div class="bk"><img src="img/old-avatar.png" alt=""></div></div>
   </figure>
   <div>
    <h2 style="margin-bottom:20px">Bio</h2>
@@ -252,6 +278,7 @@ body{padding-bottom:76px}
 
 <div class="player" id="player" aria-label="Music player">
  <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+ <canvas class="viz" id="viz" aria-hidden="true"></canvas>
  <div class="in">
   <img id="pimg" src="img/pke.jpg" alt="">
   <div><div class="pt" id="ptitle">&nbsp;</div><a class="pa" id="palbum" href="#">&nbsp;</a></div>
@@ -267,8 +294,6 @@ body{padding-bottom:76px}
 <script>
 {
 const BC='https://archibaldducher.bandcamp.com/album/';
-const LIVE=/archibaldducher\.com$|github\.io$/.test(location.hostname);
-const BCID={the3rd:946245619,pke:3595218699,continue:3200355826,abb:2511662708,unbound:1550876561,bms:224729536,adr:3454779955};
 const SVC=[['ytm','YouTube Music'],['sp','Spotify'],['am','Apple Music']];
 const ICO={"ytm": "<svg class=\"sico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0m0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104m0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772M9.684 15.54V8.46L15.816 12z\"/></svg>", "sp": "<svg class=\"sico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0m5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02m1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6s.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2m.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3\"/></svg>", "am": "<svg class=\"sico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M23.994 6.124a9.2 9.2 0 0 0-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5 5 0 0 0-1.877-.726 10.5 10.5 0 0 0-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986q-.227.014-.455.026c-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408a11 11 0 0 0-.1 1.18c0 .032-.007.062-.01.093v12.223q.014.211.027.424c.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a13 13 0 0 0 1.57-.1c.822-.106 1.596-.35 2.295-.81a5.05 5.05 0 0 0 1.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14q-.524.15-1.07.173c-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 0 1 1.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a1 1 0 0 0 .02-.193q0-2.723-.002-5.443a.7.7 0 0 0-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066q-1.14.226-2.28.456l-2.325.47-1.374.278q-.024.007-.048.013c-.277.077-.377.203-.39.49q-.002.063 0 .13c-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233q-.526.152-1.075.172c-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177q.574-.126.6-.714v-.15q0-4.441.002-8.882c0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165q1.1-.224 2.2-.444l2.27-.46q1.005-.202 2.01-.403c.22-.043.442-.088.663-.106.31-.025.523.17.554.482q.012.11.012.223.003 2.866 0 5.732z\"/></svg>"};
 const ALSO={"the3rd": {"ytm": "https://music.youtube.com/browse/MPREb_aQFuKFAdIq9", "sp": "https://open.spotify.com/album/4xqDl4Cxj9FXtPKFMyCyII", "am": "https://music.apple.com/ca/album/the-3rd-mans-conspiracy-single/6837134101"}, "pke": {"ytm": "https://music.youtube.com/browse/MPREb_ME6HP3JIYCj", "sp": "https://open.spotify.com/album/3HHdAH8pmz5RSKPUdbfl6I", "am": "https://music.apple.com/ca/album/protocol-karma-eternal/6809944422"}, "bms": {"ytm": "https://music.youtube.com/browse/MPREb_MvuxyYq55rT", "sp": "https://open.spotify.com/album/34G877N8sHctaFjrvSj5PN", "am": "https://music.apple.com/ca/album/broken-mind-symphony/1795774961"}, "adr": {"ytm": "https://music.youtube.com/browse/MPREb_2HgOnwFuMNs", "sp": "https://open.spotify.com/album/7kZlwQZb5qAj21RuNBChGb", "am": "https://music.apple.com/ca/album/awaken-death-requiem/1795775617"}, "continue": {"ytm": "https://music.youtube.com/browse/MPREb_JJ1i4ThitoU", "sp": "https://open.spotify.com/album/5tkCBlxmFUA2pvCjkSITKA", "am": "https://music.apple.com/ca/album/continue-ep/1840760514"}, "abb": {"ytm": "https://music.youtube.com/browse/MPREb_aKGUhHvHBWP", "sp": "https://open.spotify.com/album/7hxTc0NcEHnU26PngVqJxb", "am": "https://music.apple.com/ca/album/another-bridge-behind/1797455551"}, "unbound": {"ytm": "https://music.youtube.com/browse/MPREb_LHueRpmpe7O", "sp": "https://open.spotify.com/album/4Rthf7Gq2DL4AezQeuQhsF", "am": "https://music.apple.com/ca/album/unbound-shadows/1795776393"}};
@@ -278,13 +303,13 @@ const all=[
  ['the3rd',"The 3rd Man's Conspiracy",'the-3rd-mans-conspiracy'],['pke','Protocol Karma Eternal','protocol-karma-eternal'],['continue','Continue','continue'],['abb','Another Bridge Behind','another-bridge-behind'],['vol3','Volume III','volume-iii'],['unbound','Unbound Shadows','unbound-shadows'],['bms','Broken Mind Symphony','broken-mind-symphony'],['adr','Awaken Death Requiem','awaken-death-requiem'],['gcr','Global Catastrophic Risk','global-catastrophic-risk'],['heotw','Happy End Of The Worlds','happy-end-of-the-worlds'],['zy2k','ZY2K','zy2k'],['vol2','Volume II Primed','volume-ii-primed'],['snr','$nR','nr'],['vol1','Volume I','volume-i']
 ];
 const I18N={
- en:{nBest:'Best of',nProj:'Projects',nListen:'Listen',where:'Music made in Montreal, Québec. Fourteen releases since 2021.',start:'Start listening',bestSub:'Where to start',
+ en:{nBest:'Best of',nProj:'Projects',nListen:'Listen',where:'The music making dude',start:'Start listening',bestSub:'Where to start',
   bio1:"Hi, I'm Archibald Ducher. I produce music from Montreal. I enjoy creating dark electro and atmospheric soundtracks.",
   bio2:"Moving between Synthwave, Hip-hop, Electro and Ambient, I don't hesitate to blend genres to deliver the best possible result. Links to my work are below.",
   sRel:'releases',sFirst:'first release',sMtl:'Montreal',sLoc:'Location',projSub:'Every release, 2021 – 2026',disco:'The whole discography',
   contact:'Collabs, Features, Custom Orders or Other Inquiries.',msg:'Send an email',copied:'Copied!',top:'Back to top',press:'Press kit',
   tracks:'TRACKS',also:'Also on',play:'Play on Bandcamp',isNew:'NEW',cover:'Cover of '},
- fr:{nBest:'Incontournables',nProj:'Projets',nListen:'Écouter',where:'Musique faite à Montréal, Québec. Quatorze sorties depuis 2021.',start:'Écouter maintenant',bestSub:'Par où commencer',
+ fr:{nBest:'Incontournables',nProj:'Projets',nListen:'Écouter',where:'Le gars qui fait de la musique',start:'Écouter maintenant',bestSub:'Par où commencer',
   bio1:"Bonjour, je suis Archibald Ducher. Je produis de la musique à Montréal. J'aime créer de l'électro sombre et des bandes-son atmosphériques.",
   bio2:"Naviguant entre le Synthwave, le Hip-hop, l'Électro et l'Ambient, je n'hésite pas à mélanger les genres pour offrir le meilleur résultat possible. Les liens vers mes œuvres se trouvent ci-dessous.",
   sRel:'sorties',sFirst:'première sortie',sMtl:'Montréal',sLoc:'Lieu',projSub:'Toutes les sorties, 2021 – 2026',disco:'Toute la discographie',
@@ -305,10 +330,10 @@ function pick(i,focus){
  if(focus)btns[cur].focus();
  const D=I18N[L];cart.innerHTML=`<div class="cover">${a.badge?`<span class="badge">${D.isNew}</span>`:''}<img src="img/${a.k}.jpg" alt="${D.cover}${esc(a.t)}"></div>
  <div><h3>${esc(a.t)}</h3><p class="meta">${a.y} &middot; ${a.tr.length} ${D.tracks}</p>
- ${LIVE&&BCID[a.k]?`<iframe class="bcp" title="${esc(a.t)} on Bandcamp" style="height:${Math.min(472,120+a.tr.length*33)}px" src="https://bandcamp.com/EmbeddedPlayer/album=${BCID[a.k]}/size=large/bgcol=333333/linkcol=2de2e6/artwork=none/tracklist=true/transparent=true/" seamless loading="lazy"></iframe>`:`<ol class="tracks">${a.tr.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`}
+ <ol class="tracks">${a.tr.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
  <a class="btn" href="${BC+a.u}">&#9654; ${D.play}</a>${ALSO[a.k]?`<p class="also-h">${D.also}</p><div class="also">${SVC.filter(([k])=>ALSO[a.k][k]).map(([k,n])=>`<a href="${ALSO[a.k][k]}">${ICO[k]}<span>${n}</span></a>`).join('')}</div>`:''}</div>`;
 }
-btns.forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+btns.forEach(b=>b.addEventListener('click',()=>{pick(+b.dataset.i);if(matchMedia('(max-width:860px)').matches)cart.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}));
 slots.addEventListener('keydown',e=>{
  if(['ArrowDown','ArrowRight'].includes(e.key)){e.preventDefault();pick(cur+1,true)}
  if(['ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();pick(cur-1,true)}
@@ -326,19 +351,44 @@ function nextSong(){
  const al=document.getElementById('palbum');al.textContent=a.t;al.href=BC+a.u;
  sk.value=0;sk.style.setProperty('--p','0%');tm.textContent='0:00';
 }
-function setIcon(){const on=!au.paused;pic.setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');pp.setAttribute('aria-label',on?'Pause':'Play')}
-async function play(){try{await au.play()}catch(e){}setIcon()}
+function setIcon(){const on=!au.paused;document.title=on&&song?'\u25B6 '+song.t+' \u2013 Archibald Ducher':'Archibald Ducher';if(on&&an&&!raf)raf=requestAnimationFrame(drawViz);if('mediaSession' in navigator)navigator.mediaSession.playbackState=on?'playing':'paused';pic.setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');pp.setAttribute('aria-label',on?'Pause':'Play')}
+let actx=null,an=null,fd=null,raf=0;
+const vz=document.getElementById('viz'),vg=vz.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function initViz(){if(actx||still)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(au);an=actx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.82;src.connect(an);an.connect(actx.destination);fd=new Uint8Array(an.frequencyBinCount)}catch(e){actx=null}}
+function drawViz(){
+ if(!an)return;const d=devicePixelRatio||1,W=vz.clientWidth*d,H=vz.clientHeight*d;if(vz.width!==W||vz.height!==H){vz.width=W;vz.height=H}
+ an.getByteFrequencyData(fd);vg.clearRect(0,0,W,H);
+ const bw=6*d,gap=3*d,n=Math.floor(W/(bw+gap)),g=vg.createLinearGradient(0,0,W,0);g.addColorStop(0,'#2de2e6');g.addColorStop(1,'#ff2bd6');vg.fillStyle=g;
+ let sum=0;const m=n/2;for(let i=0;i<n;i++){const x=Math.abs(i-m)/m,k=Math.floor(Math.pow(x,1.5)*fd.length*.8),v=fd[k]/255;sum+=v;const h=Math.max(2*d,v*v*H*.75);vg.fillRect(i*(bw+gap),H-h,bw,h)}
+ raf=(!au.paused||sum>.5)?requestAnimationFrame(drawViz):0;
+}
+async function play(){initViz();try{if(actx&&actx.state==='suspended')await actx.resume()}catch(e){}try{await au.play()}catch(e){}setIcon()}
 pp.addEventListener('click',()=>{au.paused?play():(au.pause(),setIcon())});
 document.getElementById('pnext').addEventListener('click',()=>{const was=!au.paused;nextSong();if(was)play();else setIcon()});
 au.addEventListener('ended',()=>{nextSong();play()});
+au.addEventListener('loadedmetadata',()=>{if(!('mediaSession' in navigator)||!song)return;const a=best.find(b=>b.k===song.k);try{navigator.mediaSession.metadata=new MediaMetadata({title:song.t,artist:'Archibald Ducher',album:a.t,artwork:[{src:new URL('img/'+song.k+'.jpg',location.href).href,sizes:'400x400',type:'image/jpeg'}]})}catch(e){}});
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('play',()=>play());navigator.mediaSession.setActionHandler('pause',()=>au.pause());navigator.mediaSession.setActionHandler('nexttrack',()=>{nextSong();play()})}catch(e){}}
+addEventListener('keydown',e=>{const t=e.target.tagName;if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|BUTTON|A|SELECT/.test(t))return;if(e.code==='Space'){e.preventDefault();au.paused?play():au.pause()}else if(e.key==='n'||e.key==='N'){const was=!au.paused;nextSong();if(was)play()}});
 au.addEventListener('pause',setIcon);au.addEventListener('play',setIcon);
 au.addEventListener('timeupdate',()=>{if(!au.duration)return;const p=au.currentTime/au.duration*100;sk.value=p*10;sk.style.setProperty('--p',p+'%');tm.textContent=fmt(au.currentTime)+' / '+fmt(au.duration)});
 sk.addEventListener('input',()=>{if(au.duration){au.currentTime=sk.value/1000*au.duration;sk.style.setProperty('--p',sk.value/10+'%')}});
-addEventListener('blur',()=>{setTimeout(()=>{const f=document.activeElement;if(f&&f.tagName==='IFRAME'&&!au.paused)au.pause()},0)});
 document.getElementById('copymail').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('contact@archibaldducher.com');b.textContent=I18N[L].copied;setTimeout(()=>b.textContent='contact@archibaldducher.com',1500)}catch(x){}});
 document.getElementById('startbtn').addEventListener('click',e=>{e.preventDefault();if(au.paused)play()});
 nextSong();
 
+{const pic=document.getElementById('pic');let busy=0;
+ const go=()=>{if(busy)return;busy=1;pic.classList.add('on');setTimeout(()=>{pic.classList.remove('on');setTimeout(()=>busy=0,600)},2200)};
+ pic.addEventListener('click',go);pic.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!still){
+ const tilt=(el,amt)=>{const b=el.getBoundingClientRect();return e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*amt}deg) rotateX(${-y*amt}deg) scale(1.02)`}};
+ const tiltOn=(root,sel,amt)=>{root.addEventListener('mousemove',e=>{const el=e.target.closest(sel);if(el&&root.contains(el))tilt(el,amt)(e)});root.addEventListener('mouseout',e=>{const el=e.target.closest(sel);if(el&&!el.contains(e.relatedTarget))el.style.transform=''})};
+ tiltOn(cart,'.cover',14);tiltOn(document.getElementById('bio'),'.pic',12);tiltOn(document.getElementById('wall'),'a',16);
+}
+if('IntersectionObserver' in window&&!still){
+ const secs=[...document.querySelectorAll('section.band')];secs.forEach(x=>x.classList.add('pre'));
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const t=en.target;t.classList.remove('pre');t.classList.add('rev');t.addEventListener('animationend',ev=>{if(ev.target===t)t.classList.remove('rev')},{once:false});io.unobserve(t)}}),{threshold:.12});
+ secs.forEach(x=>io.observe(x));
+}
 function setLang(l){
  L=l;const D=I18N[L];document.documentElement.lang=L;
  document.querySelectorAll('[data-t]').forEach(el=>{const v=D[el.dataset.t];if(v!=null)el.textContent=v});
