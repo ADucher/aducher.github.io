@@ -118,6 +118,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px);fle
 .link:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;border:2px solid var(--mag);padding:clamp(22px,4vw,44px);background:radial-gradient(ellipse at 100% 0,rgba(255,43,214,.15),transparent 60%)}
 .contact p{font-size:14px;color:var(--dim);margin:0;max-width:46ch}
+.mail{font:13px C64,monospace;color:var(--cy);background:none;border:0;padding:10px 0;cursor:pointer;text-align:left;min-height:44px}.mail:hover{text-decoration:underline}.mail:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .cbtns{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 
 footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);font:12px/1.4 C64,monospace;color:var(--dim)}
@@ -235,7 +236,8 @@ body{padding-bottom:76px}
    <p data-t="contact">Collabs, Features, Custom Orders or Other Inquiries.</p>
   </div>
   <div class="cbtns">
-   <a class="btn" href="https://bandcamp.com/contact?b=2000495766&amp;n=Archibald%20Ducher"><span data-t="msg">Message on Bandcamp</span> &rarr;</a>
+   <a class="btn" href="mailto:contact@archibaldducher.com"><span data-t="msg">Send an email</span> &rarr;</a>
+   <button class="mail" id="copymail" type="button" title="Copy">contact@archibaldducher.com</button>
   </div>
  </div>
 </section>
@@ -277,13 +279,13 @@ const I18N={
   bio1:"Hi, I'm Archibald Ducher. I produce music from Montreal. I enjoy creating dark electro and atmospheric soundtracks.",
   bio2:"Moving between Synthwave, Hip-hop, Electro and Ambient, I don't hesitate to blend genres to deliver the best possible result. Links to my work are below.",
   sRel:'releases',sFirst:'first release',sMtl:'Montreal',sLoc:'Location',projSub:'Every release, 2021 – 2026',disco:'The whole discography',
-  contact:'Collabs, Features, Custom Orders or Other Inquiries.',msg:'Message on Bandcamp',top:'Back to top',
+  contact:'Collabs, Features, Custom Orders or Other Inquiries.',msg:'Send an email',copied:'Copied!',top:'Back to top',
   tracks:'TRACKS',also:'Also on',play:'Play on Bandcamp',isNew:'NEW',cover:'Cover of '},
  fr:{nBest:'Incontournables',nProj:'Projets',nListen:'Écouter',where:'Musique faite à Montréal, Québec. Quatorze sorties depuis 2021.',start:'Écouter maintenant',bestSub:'Par où commencer',
   bio1:"Bonjour, je suis Archibald Ducher. Je produis de la musique à Montréal. J'aime créer de l'électro sombre et des bandes-son atmosphériques.",
   bio2:"Naviguant entre le Synthwave, le Hip-hop, l'Électro et l'Ambient, je n'hésite pas à mélanger les genres pour offrir le meilleur résultat possible. Les liens vers mes œuvres se trouvent ci-dessous.",
   sRel:'sorties',sFirst:'première sortie',sMtl:'Montréal',sLoc:'Lieu',projSub:'Toutes les sorties, 2021 – 2026',disco:'Toute la discographie',
-  contact:'Collabs, Featurings, Commandes personnalisées ou Autres demandes.',msg:'Écrire sur Bandcamp',top:'Retour en haut',
+  contact:'Collabs, Featurings, Commandes personnalisées ou Autres demandes.',msg:'Envoyer un courriel',copied:'Copié!',top:'Retour en haut',
   tracks:'TITRES',also:'Aussi sur',play:'Écouter sur Bandcamp',isNew:'NOUVEAU',cover:'Pochette de '}
 };
 let L='en';
@@ -329,6 +331,7 @@ au.addEventListener('ended',()=>{nextSong();play()});
 au.addEventListener('pause',setIcon);au.addEventListener('play',setIcon);
 au.addEventListener('timeupdate',()=>{if(!au.duration)return;const p=au.currentTime/au.duration*100;sk.value=p*10;sk.style.setProperty('--p',p+'%');tm.textContent=fmt(au.currentTime)+' / '+fmt(au.duration)});
 sk.addEventListener('input',()=>{if(au.duration){au.currentTime=sk.value/1000*au.duration;sk.style.setProperty('--p',sk.value/10+'%')}});
+document.getElementById('copymail').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('contact@archibaldducher.com');b.textContent=I18N[L].copied;setTimeout(()=>b.textContent='contact@archibaldducher.com',1500)}catch(x){}});
 document.getElementById('startbtn').addEventListener('click',e=>{e.preventDefault();if(au.paused)play()});
 nextSong();
 
