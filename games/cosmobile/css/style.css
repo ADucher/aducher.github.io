@@ -59,10 +59,10 @@ button.alt:hover, a.btn:hover { background: #3d3152; }
 #app {
   height: 100dvh; display: grid; gap: 10px; padding: 10px;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: var(--bar-h) 1fr;
-  grid-template-areas: "top top top" "left stage right";
+  grid-template-rows: 1fr var(--bar-h);
+  grid-template-areas: "left stage right" "top top top";
 }
-#topbar { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 0 6px; }
+#topbar { grid-area: top; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 6px; }
 .logo-icon { height: 44px; width: 44px; filter: drop-shadow(2px 2px 0 var(--ink)); }
 .logo { color: var(--orange); font-size: 22px; text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); letter-spacing: 1px; }
 #crew-count { margin-left: auto; }
@@ -92,7 +92,7 @@ button.alt:hover, a.btn:hover { background: #3d3152; }
 
 /* ---------- Phone ---------- */
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
-  #app { grid-template-columns: 1fr; grid-template-rows: 74px auto 1fr; grid-template-areas: "top" "stage" "."; padding: 6px; gap: 6px; }
+  #app { grid-template-columns: 1fr; grid-template-rows: auto 74px 1fr; grid-template-areas: "stage" "top" "."; padding: 6px; gap: 6px; }
   #left { display: none; }
   #right { max-height: 100%; }
   .logo-icon { height: 34px; width: 34px; }
