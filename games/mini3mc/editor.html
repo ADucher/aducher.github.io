@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini 3MC — Map Editor</title>
+<style>
+@font-face{font-family:'PixelTimes';src:url('fonts/PixelTimes.ttf') format('truetype')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fcfcfc;font-family:'PixelTimes',monospace;font-size:20px;-webkit-font-smoothing:none;overflow:hidden}
+#top{display:flex;gap:6px;align-items:center;padding:6px;border-bottom:4px double #fcfcfc;flex-wrap:wrap}
+#top h1{font-size:20px;font-weight:normal;margin-right:8px}
+button,select,input,textarea{font-family:inherit;font-size:20px;background:#000;color:#fcfcfc;border:2px solid #fcfcfc;padding:3px 6px;border-radius:0}
+button{cursor:pointer;line-height:1}button:active,button.on{background:#fcfcfc;color:#000}
+input[type=checkbox]{width:18px;height:18px;accent-color:#fcfcfc;vertical-align:middle}
+textarea{width:100%;resize:vertical;line-height:1.05}
+#main{display:flex;height:calc(100% - 52px)}
+#left{width:250px;border-right:4px double #fcfcfc;overflow-y:auto;padding:6px}
+#center{flex:1;overflow:auto;position:relative;background:#111}
+#right{width:380px;border-left:4px double #fcfcfc;overflow-y:auto;padding:8px}
+h2{font-size:20px;font-weight:normal;color:#7c7c7c;margin:8px 0 4px}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pal button{padding:2px;display:flex;flex-direction:column;align-items:center;font-size:10px;gap:2px}
+.pal canvas{width:32px;height:32px;image-rendering:pixelated}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.f{margin-bottom:6px}.f label{display:block;color:#bcbcbc;font-size:10px;margin-bottom:2px}
+.f input[type=text],.f input[type=number],.f select{width:100%}
+.row{display:flex;gap:6px}.row>*{flex:1}
+.choice{border:2px solid #7c7c7c;padding:6px;margin-bottom:6px}
+.help{color:#7c7c7c;font-size:10px;line-height:1.3;margin-bottom:6px}
+#cv{image-rendering:pixelated;display:block;cursor:crosshair}
+#status{position:fixed;right:400px;bottom:6px;background:#000;border:2px solid #fcfcfc;padding:2px 8px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>MINI 3MC · MAP EDITOR</h1>
+  <select id="mapSel"></select>
+  <button id="newBtn">NEW MAP</button>
+  <button id="playBtn">PLAYTEST</button>
+  <button id="exportBtn">DOWNLOAD .JSON</button>
+  <button id="copyBtn">COPY JSON</button>
+  <button id="importBtn">IMPORT</button><input type="file" id="importFile" accept=".json,application/json" hidden>
+  <button id="revertBtn">RESET MAP</button>
+  <span style="flex:1"></span>
+  <button id="zoomOut">−</button><button id="zoomIn">+</button><button id="gridBtn" class="on">GRID</button>
+</div>
+<div id="main">
+  <div id="left">
+    <h2>TOOLS</h2>
+    <div class="tools">
+      <button data-tool="paint" class="on">PAINT</button><button data-tool="fill">FILL</button>
+      <button data-tool="select">SELECT</button><button data-tool="object">PLACE</button>
+    </div>
+    <div class="help">Paint: click/drag. Right-click a tile to pick it up. Select: click a thing, drag to move, Delete key to remove.</div>
+    <h2>TILES</h2><div class="pal" id="tilePal"></div>
+    <h2>THINGS</h2><div class="tools" id="objPal"></div>
+  </div>
+  <div id="center"><canvas id="cv"></canvas></div>
+  <div id="right"><div id="props"></div></div>
+</div>
+<div id="status"></div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const KEY='mini3mc-editor-v1';
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ws={maps:{}};try{ws=JSON.parse(localStorage.getItem(KEY)||'{"maps":{}}');ws.maps=ws.maps||{}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(ws))}catch(e){}status('Saved in this browser')}
+let stT;function status(t){$('status').textContent=t;clearTimeout(stT);stT=setTimeout(()=>$('status').textContent='',1500)}
+
+/* ---------- tile images (same as the game) ---------- */
+const PAL=M3.PAL;
+function mk(base,rows,specks,seed){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
+  if(base){x.fillStyle=PAL[base];x.fillRect(0,0,8,8)}
+  (rows||[]).forEach((r,j)=>{for(let i=0;i<8;i++){const ch=r[i];if(ch&&ch!=='.'){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}}});
+  if(specks){let s=seed*7919+17;const nx=()=>{s=(s*1103515245+12345)&0x7fffffff;return s%8};
+    for(const[ch,n]of specks)for(let i=0;i<n;i++){x.fillStyle=PAL[ch];x.fillRect(nx(),nx(),1,1)}}return c}
+const TIMG={};for(const[ch,d]of Object.entries(M3.TILES)){
+  if(d.anim)TIMG[ch]=d.anim.map(a=>mk(d.base,a));else if(d.speck)TIMG[ch]=[0,1,2,3].map(v=>mk(d.base,d.art,d.speck,v+1+ch.charCodeAt(0)*13));else TIMG[ch]=[mk(d.base,d.art)]}
+const IIMG={};for(const[k,a]of Object.entries(M3.ICONS))IIMG[k]=mk(null,a);
+const hsh=(x,y)=>(((x*73856093)^(y*19349663))>>>0);
+let frame=0;const tileImg=(ch,x,y)=>{const a=TIMG[ch]||TIMG[' '];const d=M3.TILES[ch];return d&&d.anim?a[(frame+x+y)%a.length]:a[hsh(x,y)%a.length]};
+setInterval(()=>{frame++;if(map&&!down)draw()},450);
+
+/* ---------- state ---------- */
+let curId=null,map=null,grid=null,tool='paint',tile='.',objType='npc',sel=null,zoom=4,showGrid=true;
+const OBJ_TYPES=[['start','START'],['door','DOOR'],['npc','PERSON'],['enemy','ENEMY'],['chest','CHEST'],['sign','SIGN'],['event','EVENT']];
+const SPRITES=Object.keys(M3.SPRITES),ENEMIES=Object.keys(M3.ENEMIES);
+function allIds(){return[...new Set([...Object.keys(M3.MAPS),...Object.keys(ws.maps)])]}
+const scratch={};function getMap(id){return ws.maps[id]||scratch[id]||(M3.MAPS[id]?(scratch[id]=clone(M3.MAPS[id])):null)}
+function open(id){curId=id;map=getMap(id);map.objects=map.objects||[];const fill=map.fill||'#';const w=Math.max(...map.tiles.map(r=>r.length));
+  grid=map.tiles.map(r=>(r+fill.repeat(w)).slice(0,w).split(''));sel=null;fillSel();draw();props()}
+function commit(){map.tiles=grid.map(r=>r.join(''));ws.maps[curId]=map;persist();fillSel()}
+function fillSel(){$('mapSel').innerHTML=allIds().map(id=>`<option value="${esc(id)}"${id===curId?' selected':''}>${esc(id)}${ws.maps[id]?'':' (built-in)'}${ws.maps[id]&&M3.MAPS[id]?' (edited)':''}</option>`).join('')}
+
+/* ---------- palette ---------- */
+for(const[ch,d]of Object.entries(M3.TILES)){const b=document.createElement('button');b.title=d.name+' ('+(ch===' '?'space':ch)+')'+(d.block?' · blocks':'');
+  const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').drawImage(TIMG[ch][0],0,0);b.appendChild(c);
+  const s=document.createElement('span');s.textContent=d.name;b.appendChild(s);b.onclick=()=>{tile=ch;setTool('paint');markPal()};b.dataset.ch=ch;$('tilePal').appendChild(b)}
+function markPal(){document.querySelectorAll('#tilePal button').forEach(b=>b.classList.toggle('on',b.dataset.ch===tile));
+  document.querySelectorAll('#objPal button').forEach(b=>b.classList.toggle('on',tool==='object'&&b.dataset.t===objType))}
+for(const[t,l]of OBJ_TYPES){const b=document.createElement('button');b.textContent=l;b.dataset.t=t;b.onclick=()=>{objType=t;setTool('object');markPal()};$('objPal').appendChild(b)}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));markPal()}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+markPal();
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+const COL={friendly:'#3c7cfc',neutral:'#9c9c9c',enemy:'#f83800'};
+function draw(){if(!map)return;const h=grid.length,w=grid[0].length,s=8*zoom;cv.width=w*s;cv.height=h*s;cx.imageSmoothingEnabled=false;
+  const at=(a,b)=>grid[b]&&grid[b][a]!==undefined?grid[b][a]:null;for(let y=0;y<h;y++)for(let x=0;x<w;x++){cx.drawImage(tileImg(grid[y][x],x,y),x*s,y*s,s,s);if(grid[y][x]==='=')M3.roadEdges(cx,at,x,y,x*s,y*s,s)}
+  for(const o of map.objects){const X=o.x*s,Y=o.y*s;
+    if(o.type==='npc'&&o.hidden&&o.tile)cx.drawImage(tileImg(o.tile,o.x,o.y),X,Y,s,s);
+    if(o.type==='chest')cx.drawImage(IIMG.chest,X,Y,s,s);
+    if(o.type==='sign')cx.drawImage(IIMG.sign,X,Y,s,s);
+    const d=(c,sz=.5)=>{const q=s*sz,o2=(s-q)/2;cx.fillStyle='#000';cx.fillRect(X+o2-2,Y+o2-2,q+4,q+4);cx.fillStyle=c;cx.fillRect(X+o2,Y+o2,q,q)};
+    const lab=(t,c='#000',bg='#fcfcfc')=>{cx.font=`${Math.max(10,s*.45)|0}px PixelTimes, monospace`;cx.fillStyle=bg;cx.fillRect(X+1,Y+1,s*.5,s*.5);cx.fillStyle=c;cx.fillText(t,X+3,Y+s*.42)};
+    if(o.type==='npc'&&!o.hidden)d(COL[o.faction||'friendly']);
+    if(o.type==='npc'&&o.hidden)lab('?');
+    if(o.type==='enemy')d(COL.enemy,M3.ENEMIES[o.enemy]&&M3.ENEMIES[o.enemy].boss?.75:.5);
+    if(o.type==='start')lab('S','#fcfcfc','#000');
+    if(o.type==='door'){cx.strokeStyle='#f8b800';cx.lineWidth=Math.max(2,zoom/2);cx.strokeRect(X+2,Y+2,s-4,s-4)}
+    if(o.type==='event')lab('!','#fcfcfc','#7c00fc');
+    if(o.type==='machine')M3.drawMachine(cx,X,Y,zoom,frame);
+    if(o===sel){cx.strokeStyle='#f83800';cx.lineWidth=Math.max(2,zoom/1.5);cx.strokeRect(X+1,Y+1,s-2,s-2)}}
+  if(showGrid){cx.strokeStyle='rgba(124,124,124,.35)';cx.lineWidth=1;cx.beginPath();
+    for(let x=0;x<=w;x++){cx.moveTo(x*s+.5,0);cx.lineTo(x*s+.5,h*s)}for(let y=0;y<=h;y++){cx.moveTo(0,y*s+.5);cx.lineTo(w*s,y*s+.5)}cx.stroke()}}
+
+/* ---------- mouse ---------- */
+let down=false,dragObj=null;
+const cell=e=>{const r=cv.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left)/(8*zoom)),y:Math.floor((e.clientY-r.top)/(8*zoom))}};
+const inb=(x,y)=>y>=0&&y<grid.length&&x>=0&&x<grid[0].length;
+const objAt=(x,y)=>[...map.objects].reverse().find(o=>o.x===x&&o.y===y);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{if(!map)return;const{x,y}=cell(e);if(!inb(x,y))return;
+  if(e.button===2){tile=grid[y][x];markPal();status('Picked: '+M3.TILES[tile].name);return}
+  down=true;
+  if(tool==='paint'){grid[y][x]=tile;draw()}
+  else if(tool==='fill'){flood(x,y,grid[y][x],tile);draw();commit()}
+  else if(tool==='select'){sel=objAt(x,y)||null;dragObj=sel;draw();props()}
+  else if(tool==='object'){const ex=objAt(x,y);if(ex){sel=ex}else{sel=newObj(objType,x,y);map.objects.push(sel);commit()}draw();props()}});
+cv.addEventListener('pointermove',e=>{if(!map)return;const{x,y}=cell(e);if(inb(x,y))$('status').textContent=`${x}, ${y} · ${M3.TILES[grid[y][x]]?.name||'?'}`;
+  if(!down||!inb(x,y))return;
+  if(tool==='paint'&&grid[y][x]!==tile){grid[y][x]=tile;draw()}
+  if(tool==='select'&&dragObj&&(dragObj.x!==x||dragObj.y!==y)){dragObj.x=x;dragObj.y=y;draw()}});
+window.addEventListener('pointerup',()=>{if(down){down=false;if(tool==='paint')commit();if(dragObj){commit();props()}dragObj=null}});
+function flood(x,y,from,to){if(from===to)return;const st=[[x,y]];while(st.length){const[a,b]=st.pop();if(!inb(a,b)||grid[b][a]!==from)continue;grid[b][a]=to;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&sel){map.objects=map.objects.filter(o=>o!==sel);sel=null;commit();draw();props()}});
+
+/* ---------- new objects ---------- */
+let idn=1;
+function uid(t){let i=idn++;while(map.objects.some(o=>o.id===t+i))i=idn++;return t+i}
+function newObj(t,x,y){
+  if(t==='start'){map.objects=map.objects.filter(o=>o.type!=='start');return{type:'start',x,y}}
+  if(t==='door')return{type:'door',x,y,to:'world',tx:0,ty:0,button:'',text:''};
+  if(t==='npc')return{type:'npc',id:uid('npc'),x,y,name:'Stranger',sprite:'villager',faction:'friendly',script:{text:['"Hello."'],choices:[]}};
+  if(t==='enemy')return{type:'enemy',id:uid('foe'),x,y,enemy:'wolf'};
+  if(t==='chest')return{type:'chest',id:uid('chest'),x,y,gold:5,potion:1,text:'You open the chest.'};
+  if(t==='sign')return{type:'sign',x,y,text:['Something is written here.']};
+  if(t==='event')return{type:'event',id:uid('event'),x,y,once:true,script:{text:['Something happens.'],choices:[]}}}
+
+/* ---------- properties panel ---------- */
+const P=$('props');
+const pages=t=>(Array.isArray(t)?t:t?[t]:[]).join('\n\n');
+const unpages=s=>s.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+function fld(label,html){return`<div class="f"><label>${label}</label>${html}</div>`}
+function inp(k,v,type='text'){return`<input type="${type}" data-k="${k}" value="${esc(v)}">`}
+function sel_(k,v,opts){return`<select data-k="${k}">${opts.map(o=>{const[val,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}"${String(val)===String(v??'')?' selected':''}>${esc(l)}</option>`}).join('')}</select>`}
+function chk(k,v,l){return`<label style="display:inline-flex;gap:6px;align-items:center;margin:2px 8px 6px 0"><input type="checkbox" data-k="${k}"${v?' checked':''}> ${l}</label>`}
+function ta(k,v,rows=3){return`<textarea data-k="${k}" rows="${rows}">${esc(v)}</textarea>`}
+function props(){if(!map){P.innerHTML='';return}
+  if(!sel){const w=grid[0].length,h=grid.length;
+    P.innerHTML=`<h2>MAP: ${esc(curId)}</h2>`+fld('Name (shown in game)',inp('m.name',map.name||''))+
+      `<div class="row">${fld('Width',inp('m.w',w,'number'))}${fld('Height',inp('m.h',h,'number'))}</div><button id="resizeBtn">RESIZE</button><br><br>`+
+      chk('m.dark',map.dark,'Dark (light radius + fog)')+chk('m.open',map.open,'Open world (random encounters)')+
+      fld('Music file (music/NAME.mp3)',inp('m.music',map.music||''))+fld('Edge tile (fills empty space)',sel_('m.fill',map.fill||'#',Object.keys(M3.TILES).map(c=>[c,M3.TILES[c].name])))+
+      fld('Notes for Claude (story, ideas, anything)',ta('m.note',map.note||'',5))+
+      `<div class="help">Click a thing on the map to edit it. Each map needs one START. Doors need a target map + x,y (hover the target map to read coordinates).</div>`;
+    bindMap();$('resizeBtn').onclick=()=>{const nw=+P.querySelector('[data-k="m.w"]').value|0,nh=+P.querySelector('[data-k="m.h"]').value|0;if(nw<4||nh<4)return;
+      const f=map.fill||'#';grid=Array.from({length:nh},(_,y)=>Array.from({length:nw},(_,x)=>grid[y]&&grid[y][x]!==undefined?grid[y][x]:f));
+      map.objects=map.objects.filter(o=>o.x<nw&&o.y<nh);commit();draw();props()};return}
+  const o=sel;let h=`<h2>${o.type.toUpperCase()} at ${o.x}, ${o.y}</h2>`;
+  if(o.type!=='start'&&o.type!=='sign'&&o.type!=='door')h+=fld('ID (unique on this map)',inp('id',o.id||''));
+  if(o.type==='door'){h+=fld('Goes to map',sel_('to',o.to,[['','(nowhere / locked forever)'],...allIds()]))+`<div class="row">${fld('Arrive at x',inp('tx',o.tx??0,'number'))}${fld('Arrive at y',inp('ty',o.ty??0,'number'))}</div>`+
+    fld('Button (blank = walk onto it to go through)',inp('button',o.button||''))+fld('Needs flag (blank = always open)',inp('need',o.need||''))+
+    fld('Locked text',ta('locked',pages(o.locked),2))+fld('Text when going through (blank line = new page)',ta('text',pages(o.text),3))}
+  if(o.type==='npc'){h+=fld('Name',inp('name',o.name||''))+`<div class="row">${fld('Picture',sel_('sprite',o.sprite,SPRITES))}${fld('Dot colour',sel_('faction',o.faction||'friendly',[['friendly','Blue: friendly'],['neutral','Gray: neutral']]))}</div>`+
+    chk('wander',o.wander,'Wanders around')+chk('hidden',o.hidden,'No dot (a door, a gate, an object)')+(o.hidden?fld('Draw this tile here',sel_('tile',o.tile||'',[['','(none)'],...Object.keys(M3.TILES).map(c=>[c,M3.TILES[c].name])])):'')+scriptEd(o)}
+  if(o.type==='event'){h+=chk('once',o.once,'Only happens once')+`<div class="help">Triggers when the player steps on this tile.</div>`+scriptEd(o)}
+  if(o.type==='enemy'){h+=fld('Enemy',sel_('enemy',o.enemy,ENEMIES.map(k=>[k,M3.ENEMIES[k].name+(M3.ENEMIES[k].boss?' (boss)':'')])))+chk('still',o.still,"Doesn't move (guards a spot)")}
+  if(o.type==='chest'){h+=`<div class="row">${fld('Gold',inp('gold',o.gold||0,'number'))}${fld('Potions',inp('potion',o.potion||0,'number'))}${fld('Smoke',inp('smoke',o.smoke||0,'number'))}</div>`+
+    `<div class="row">${fld('Weapon',sel_('weapon',o.weapon??'',[['','(none)'],...M3.WEAPONS.map((w,i)=>[i,w.name]).slice(1)]))}${fld('Armor',sel_('armor',o.armor??'',[['','(none)'],...M3.ARMORS.map((a,i)=>[i,a.name]).slice(1)]))}</div>`+fld('Text',ta('text',o.text||'',2))}
+  if(o.type==='sign')h+=fld('Text (blank line = new page)',ta('text',pages(o.text),5));
+  h+=fld('Notes for Claude',ta('note',o.note||'',3))+`<button id="delBtn">DELETE</button> <button id="jsonBtn">EDIT RAW JSON</button><div id="rawBox"></div>`;
+  P.innerHTML=h;bindObj();
+  $('delBtn').onclick=()=>{map.objects=map.objects.filter(x=>x!==sel);sel=null;commit();draw();props()};
+  $('jsonBtn').onclick=()=>{$('rawBox').innerHTML=`<textarea id="raw" rows="14">${esc(JSON.stringify(sel,null,1))}</textarea><button id="rawApply">APPLY</button>`;
+    $('rawApply').onclick=()=>{try{const n=JSON.parse($('raw').value);Object.keys(sel).forEach(k=>delete sel[k]);Object.assign(sel,n);commit();draw();props()}catch(e){alert('Not valid JSON: '+e.message)}}}}
+function scriptEd(o){const s=o.script=o.script||{text:[],choices:[]};if(s.ref)return`<div class="help">Uses the built-in script "${esc(s.ref)}". Use EDIT RAW JSON to change it.</div>`;
+  let h=`<h2>WHAT HAPPENS</h2>`+`<div class="row">${fld('Picture in dialogue',sel_('s.sprite',s.sprite||o.sprite||'',[['','(default)'],...SPRITES]))}${fld('Speaker name',inp('s.name',s.name||''))}</div>`+
+    fld('Text (blank line = new page)',ta('s.text',pages(s.text),4));
+  (s.choices=s.choices||[]).forEach((c,i)=>{const chkd=c.check||{};const win=c.check?c.win||{}:c.then||{};const lose=c.lose||{};
+    h+=`<div class="choice"><div class="row">${fld('Choice '+(i+1),inp(`c${i}.label`,c.label||''))}<button data-del="${i}" style="flex:0 0 auto;align-self:end">✕</button></div>`+
+      `<div class="row">${fld('Stat check',sel_(`c${i}.stat`,chkd.stat||'',[['','No check'],['body','Body'],['spirit','Spirit'],['mind','Mind']]))}${fld('Difficulty',inp(`c${i}.dc`,chkd.dc||12,'number'))}</div>`+
+      fld(c.check?'If it works: text':'Then: text',ta(`c${i}.wtext`,pages(win.text),2))+
+      `<div class="row">${fld('Gold',inp(`c${i}.wgold`,win.gold||0,'number'))}${fld('XP',inp(`c${i}.wxp`,win.xp||0,'number'))}${fld('Potions',inp(`c${i}.wpot`,win.potion||0,'number'))}</div>`+
+      `<div class="row">${fld('Sets flag',inp(`c${i}.wflag`,win.flag||''))}${fld('Then fight',sel_(`c${i}.wfight`,win.fight||'',[['','—'],...ENEMIES]))}</div>`+
+      chk(`c${i}.wremove`,win.remove,'Person/thing disappears')+chk(`c${i}.repeat`,c.repeat,'Show the choices again after')+
+      (c.check?fld('If it fails: text',ta(`c${i}.ltext`,pages(lose.text),2))+`<div class="row">${fld('Fail: fight',sel_(`c${i}.lfight`,lose.fight||'',[['','—'],...ENEMIES]))}${fld('Fail: lose HP',inp(`c${i}.lhp`,lose.hp?-lose.hp:0,'number'))}</div>`+chk(`c${i}.retry`,c.repeatOnLose,'Can retry after failing'):'')+`</div>`});
+  return h+`<button id="addChoice">+ ADD CHOICE</button>`}
+function bindMap(){P.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{const k=el.dataset.k.slice(2);if(k==='w'||k==='h')return;
+  map[k]=el.type==='checkbox'?el.checked:el.value;if(!map[k]&&el.type!=='checkbox')delete map[k];commit();draw()}))}
+function bindObj(){const o=sel;
+  P.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{const k=el.dataset.k,v=el.type==='checkbox'?el.checked:el.value;
+    if(k.startsWith('s.')){const s=o.script;const f=k.slice(2);if(f==='text')s.text=unpages(v);else if(v)s[f]=v;else delete s[f]}
+    else if(/^c\d+\./.test(k)){const[ci,f]=k.slice(1).split('.');readChoice(o.script.choices[+ci],f,v)}
+    else if(['text','locked'].includes(k)&&o.type!=='chest')o[k]=unpages(v);
+    else if(['tx','ty','gold','potion','smoke'].includes(k))o[k]=+v||0;
+    else if(['weapon','armor'].includes(k)){if(v==='')delete o[k];else o[k]=+v}
+    else if(el.type==='checkbox'){if(v)o[k]=true;else delete o[k];if(k==='hidden')props()}
+    else{if(v==='')delete o[k];else o[k]=v}
+    commit();draw()}));
+  P.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{o.script.choices.splice(+b.dataset.del,1);commit();props()});
+  const add=$('addChoice');if(add)add.onclick=()=>{o.script.choices.push({label:'New choice',then:{text:['...']}});commit();props()}}
+function readChoice(c,f,v){const hasCheck=!!c.check;
+  if(f==='label'){c.label=v;return}
+  if(f==='stat'){if(v){const prev=c.then||{};c.check={stat:v,dc:(c.check&&c.check.dc)||12};c.win=c.win||prev;c.lose=c.lose||{text:['It doesn\'t work.']};delete c.then}
+    else{c.then=c.win||{};delete c.check;delete c.win;delete c.lose;delete c.repeatOnLose}props();return}
+  if(f==='dc'){if(c.check)c.check.dc=+v||10;return}
+  if(f==='repeat'){if(v)c.repeat=true;else delete c.repeat;return}
+  if(f==='retry'){if(v)c.repeatOnLose=true;else delete c.repeatOnLose;return}
+  const W=hasCheck?(c.win=c.win||{}):(c.then=c.then||{});const L=c.lose=hasCheck?(c.lose||{}):undefined;if(!hasCheck)delete c.lose;
+  const set=(t,k,val)=>{if(val===''||val===0||val===false||val==null)delete t[k];else t[k]=val};
+  if(f==='wtext')set(W,'text',unpages(v).length?unpages(v):'');
+  if(f==='wgold')set(W,'gold',+v||0);if(f==='wxp')set(W,'xp',+v||0);if(f==='wpot')set(W,'potion',+v||0);
+  if(f==='wflag')set(W,'flag',v);if(f==='wfight')set(W,'fight',v);if(f==='wremove')set(W,'remove',v);
+  if(L){if(f==='ltext')set(L,'text',unpages(v).length?unpages(v):'');if(f==='lfight')set(L,'fight',v);if(f==='lhp')set(L,'hp',-(Math.abs(+v)||0))}}
+
+/* ---------- top bar ---------- */
+$('mapSel').onchange=e=>open(e.target.value);
+$('newBtn').onclick=()=>{const id=(prompt('Map id (letters, no spaces), e.g. crypt')||'').trim().replace(/[^a-zA-Z0-9_-]/g,'');if(!id)return;
+  if(allIds().includes(id)){alert('That id already exists.');return}
+  const w=Math.max(4,+prompt('Width in tiles',24)||24),h=Math.max(4,+prompt('Height in tiles',16)||16);
+  ws.maps[id]={id,name:id,dark:false,music:'',fill:'#',tiles:Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x===0||y===0||x===w-1||y===h-1?'#':'_').join('')),objects:[{type:'start',x:1,y:1}]};
+  persist();open(id)};
+$('playBtn').onclick=()=>{commit();window.open('index.html?test='+encodeURIComponent(curId),'_blank')};
+function json(){commit();return JSON.stringify(map,null,1)}
+$('exportBtn').onclick=()=>{const b=new Blob([json()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`mini3mc-map-${curId}.json`;a.click()};
+$('copyBtn').onclick=()=>{navigator.clipboard.writeText(json()).then(()=>status('JSON copied'),()=>alert('Copy failed — use DOWNLOAD instead.'))};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const m=JSON.parse(t);if(!m.tiles)throw new Error('no tiles');
+  const id=(m.id||f.name.replace(/\.json$/,'')).replace(/[^a-zA-Z0-9_-]/g,'');m.id=id;ws.maps[id]=m;persist();open(id)}catch(err){alert('Could not read that map: '+err.message)}})};
+$('revertBtn').onclick=()=>{if(!confirm(M3.MAPS[curId]?'Throw away your changes and go back to the game\'s version of this map?':'Delete this map from the editor?'))return;
+  delete ws.maps[curId];delete scratch[curId];persist();open(M3.MAPS[curId]?curId:Object.keys(M3.MAPS)[0])};
+$('zoomIn').onclick=()=>{zoom=Math.min(8,zoom+1);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(1,zoom-1);draw()};
+$('gridBtn').onclick=e=>{showGrid=!showGrid;e.target.classList.toggle('on',showGrid);draw()};
+(document.fonts?document.fonts.load('20px PixelTimes').catch(()=>{}):Promise.resolve()).then(()=>open(Object.keys(ws.maps)[0]||'castle'));
+</script>
+</body>
+</html>

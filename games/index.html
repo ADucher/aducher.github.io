@@ -113,7 +113,7 @@ h1 .blink { animation: blink 1.1s steps(1) infinite; }
     <ul class="slots" id="slots" role="listbox" aria-label="Games">
       <li><button class="slot" id="slot-veney" role="option" aria-selected="true" data-href="/games/shortveney/" data-game="veney"><span class="cur" aria-hidden="true">&#9654;</span><span>01 VENEY<small>A fencing duel on a chessboard</small></span></button></li>
       <li><button class="slot" id="slot-cosmobile" role="option" aria-selected="false" data-href="/games/cosmobile/" data-game="cosmobile"><span class="cur" aria-hidden="true">&#9654;</span><span>02 CLUB COSMOS<small>Hang out on a beat-up spaceship</small></span></button></li>
-      <li><button class="slot empty" role="option" aria-selected="false" aria-disabled="true"><span class="cur" aria-hidden="true">&#9654;</span><span>03 ---------<small>EMPTY SLOT</small></span></button></li>
+      <li><button class="slot" id="slot-mini3mc" role="option" aria-selected="false" data-href="/games/mini3mc/" data-game="mini3mc"><span class="cur" aria-hidden="true">&#9654;</span><span>03 MINI 3MC<small>Escape the Keep. Face the machine.</small></span></button></li>
     </ul>
     <a class="start" id="start" href="/games/shortveney/">&#9654; START</a>
     <section aria-label="Selected game" data-game="veney">
@@ -142,6 +142,20 @@ h1 .blink { animation: blink 1.1s steps(1) infinite; }
           <div><dt>CREW</dt><dd>UP TO 9</dd></div>
           <div><dt>ROOMS</dt><dd>4</dd></div>
           <div><dt>PLAY</dt><dd>ONLINE</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section aria-label="Selected game" data-game="mini3mc" hidden>
+      <div class="screen">
+          <h2 class="title">Mini 3MC</h2>
+          <img class="cosmo-shot" src="/games/mini3mc/assets/preview.webp" alt="The Mini 3MC logo, an eye between two greatswords, beside a black and white map of the open world" width="1024" height="256" style="image-rendering:pixelated">
+      </div>
+      <div class="info">
+        <p>Wake in a cell with no memory. Escape the Black Keep, roam the open world, and decide what to do with the machine under the mountain.</p>
+        <dl class="stats">
+          <div><dt>PLAYERS</dt><dd>1</dd></div>
+          <div><dt>BOSSES</dt><dd>3</dd></div>
+          <div><dt>DEATH</dt><dd>PERMANENT</dd></div>
         </dl>
       </div>
     </section>

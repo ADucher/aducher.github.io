@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Mini 3MC — Archibald Ducher</title>
+<style>
+@font-face{font-family:'PixelTimes';src:url('fonts/PixelTimes.ttf') format('truetype');font-display:block}
+:root{--fg:#fcfcfc;--dim:#7c7c7c;--red:#f83800;--gold:#fcfcfc;--blue:#3c7cfc}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--fg);font-family:'PixelTimes',monospace;font-size:20px;overflow:hidden;
+  -webkit-font-smoothing:none;font-smooth:never;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{position:relative;height:100%;height:100dvh;max-width:600px;margin:0 auto}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.small{font-size:10px}
+/* ---- map screen ---- */
+#mapWrap{flex:2 1 0;position:relative;overflow:hidden;background:#000;touch-action:none;min-height:0;min-width:0}
+#map{position:absolute;left:0;image-rendering:pixelated;image-rendering:crisp-edges}
+#mapName{position:absolute;left:6px;top:6px;background:#000;border:2px solid var(--fg);padding:2px 6px;pointer-events:none}
+#hint{position:absolute;left:50%;bottom:8px;font-size:10px;transform:translateX(-50%);background:#000;border:2px solid #fff;padding:2px 8px;white-space:nowrap;pointer-events:none;transition:opacity .6s;opacity:0}
+#hud{flex:1 1 0;display:flex;flex-direction:column;border-top:4px double var(--fg);padding:6px;gap:6px;min-height:0;min-width:0}
+#stats{display:flex;flex-direction:column;gap:2px;line-height:1}
+#stats .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.low{color:var(--red)}
+.bar{display:inline-block;width:70px;height:10px;border:2px solid var(--fg);vertical-align:middle;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--fg)}
+.bar.hp i{background:var(--red)}
+#log{flex:1;overflow-y:auto;line-height:1.05;color:var(--dim);border:2px solid var(--fg);padding:4px 6px;min-height:0}
+#log div:last-child{color:var(--fg)}
+#actions{display:flex;gap:4px}
+button{font-family:inherit;font-size:20px;line-height:1;background:#000;color:var(--fg);border:2px solid var(--fg);padding:6px 4px;cursor:pointer;border-radius:0}
+button:active:not(:disabled){background:var(--fg);color:#000}
+button:disabled{color:#404040;border-color:#404040;cursor:default}
+#actions button{flex:1}
+#actions button.hot{background:var(--fg);color:#000}
+#actions button.snd{flex:0 0 34px}
+/* ---- dialogue / battle ---- */
+#portrait{flex:1 1 0;position:relative;overflow:hidden;min-height:0;cursor:pointer}
+#sprite{position:absolute;inset:0}
+#who{position:absolute;left:8px;top:6px;line-height:1.1;font-size:10px}
+#you{position:absolute;right:8px;top:6px;text-align:right;line-height:1.1;font-size:10px}
+#who .bar,#you .bar{width:50px;height:8px}
+#dlgRight{flex:2 1 0;display:flex;flex-direction:column;min-height:0;min-width:0}
+#textbox{flex:1 1 0;border:4px double var(--fg);margin:0 6px;padding:8px 10px;line-height:1.1;position:relative;overflow-y:auto;white-space:pre-line;cursor:pointer;min-height:0}
+#more{position:absolute;right:8px;bottom:2px;animation:blink 1s steps(1) infinite}
+#textbox img{image-rendering:pixelated;display:block;margin:6px auto 8px}
+#textbox .sub{color:var(--dim);text-align:center;display:block}
+#choices{flex:1 1 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;align-content:start;overflow-y:auto;min-height:0}
+.choice{text-align:left;padding:6px 8px;line-height:1}
+.choice .n{color:var(--dim);margin-right:6px}
+.choice .s{display:block;color:var(--dim);font-size:10px;margin-top:4px}
+.wide{grid-column:1/-1}
+.prow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.prow span{flex:1}.prow b{width:24px;text-align:center}
+.prow button{width:44px}
+.go{width:100%;margin-top:2px}
+.namebox{display:flex;gap:6px}
+.namebox input{flex:1;font-family:inherit;font-size:20px;background:#000;color:var(--fg);border:2px solid var(--fg);padding:6px 8px;border-radius:0;outline:none}
+@keyframes blink{50%{opacity:0}}
+@keyframes flash{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
+.flash{animation:flash .45s steps(1)}
+.shake{animation:shake .3s}
+/* ---- desktop: map on the left, text on the right ---- */
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+  #app{max-width:none}
+  .screen{flex-direction:row}
+  #hud{flex:0 0 clamp(340px,32vw,480px);border-top:none;border-left:4px double var(--fg)}
+  #portrait{flex:1 1 0}
+  #dlgRight{flex:0 0 clamp(340px,32vw,480px);border-left:4px double var(--fg);padding:6px 0}
+  #textbox{flex:0 1 auto;min-height:40%}
+  #choices{flex:1 1 auto;grid-template-columns:1fr}
+  #who,#you{font-size:20px}#who .bar,#you .bar{width:70px;height:10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="mapScreen" class="screen hidden">
+    <div id="mapWrap"><canvas id="map"></canvas><div id="mapName"></div><div id="hint">TAP &amp; HOLD TO WALK · ARROWS / WASD</div></div>
+    <div id="hud"><div id="stats"></div><div id="log"></div><div id="actions"></div></div>
+  </div>
+  <div id="dlgScreen" class="screen">
+    <div id="portrait"><canvas id="sprite"></canvas><div id="who"></div><div id="you"></div></div>
+    <div id="dlgRight"><div id="textbox"><div id="text"></div><div id="more">&#9660;</div></div><div id="choices"></div></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   MINI 3MC — a tiny 8-bit RPG by Archibald Ducher
+   Music: put mp3s in a "music" folder next to this file:
+   title, castle, world, town, mire, deep, battle, wizard, dragon, golem, death, ending
+   ========================================================= */
+const SAVE_KEY='mini3mc-save-v1', SND_KEY='mini3mc-sound', EDITOR_KEY='mini3mc-editor-v1';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const roll=(n,d,b=0)=>{let t=b;for(let i=0;i<n;i++)t+=rnd(1,d);return t};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=t=>t==null?[]:Array.isArray(t)?t:[t];
+const pick=a=>a[rnd(0,a.length-1)];
+const wpick=list=>{const tot=list.reduce((s,x)=>s+x[1],0);let r=Math.random()*tot;for(const[k,w]of list){if((r-=w)<0)return k}return list[0][0]};
+const STATN={body:'Body',spirit:'Spirit',mind:'Mind'};
+
+/* ---------------- maps (built-ins + editor test maps) ---------------- */
+const TEST=new URLSearchParams(location.search).get('test');
+const MAPS=JSON.parse(JSON.stringify(M3.MAPS));
+if(TEST){try{const ws=JSON.parse(localStorage.getItem(EDITOR_KEY)||'{}');for(const[id,m]of Object.entries(ws.maps||{}))MAPS[id]=m}catch(e){}}
+function prep(m){if(m._rows)return m;const fill=m.fill||'#';const w=Math.max(...m.tiles.map(r=>r.length));
+  m._rows=m.tiles.map(r=>(r+fill.repeat(w)).slice(0,w).split(''));m.w=w;m.h=m._rows.length;m.objects=m.objects||[];return m}
+Object.values(MAPS).forEach(prep);
+
+/* ---------------- tile + icon images ---------------- */
+const PAL=M3.PAL;
+function mk(base,rows,specks,seed){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
+  if(base){x.fillStyle=PAL[base];x.fillRect(0,0,8,8)}
+  (rows||[]).forEach((r,j)=>{for(let i=0;i<8;i++){const ch=r[i];if(ch&&ch!=='.'){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}}});
+  if(specks){let s=seed*7919+17;const nx=()=>{s=(s*1103515245+12345)&0x7fffffff;return s%8};
+    for(const[ch,n]of specks)for(let i=0;i<n;i++){x.fillStyle=PAL[ch];x.fillRect(nx(),nx(),1,1)}}
+  return c}
+const TIMG={};
+for(const[ch,d]of Object.entries(M3.TILES)){
+  if(d.anim)TIMG[ch]=d.anim.map(a=>mk(d.base,a));
+  else if(d.speck)TIMG[ch]=[0,1,2,3].map(v=>mk(d.base,d.art,d.speck,v+1+ch.charCodeAt(0)*13));
+  else TIMG[ch]=[mk(d.base,d.art)]}
+const IIMG={};for(const[k,a]of Object.entries(M3.ICONS))IIMG[k]=mk(null,a);
+const hsh=(x,y)=>(((x*73856093)^(y*19349663))>>>0);
+function tileImg(ch,x,y){const a=TIMG[ch]||TIMG[' '];const d=M3.TILES[ch];return d&&d.anim?a[(frame+x+y)%a.length]:a[hsh(x,y)%a.length]}
+const tdef=ch=>M3.TILES[ch]||M3.TILES[' '];
+
+/* ---------------- sound ---------------- */
+let soundOn=true;try{soundOn=localStorage.getItem(SND_KEY)!=='0'}catch(e){}
+const music=new Audio();music.loop=true;music.volume=.55;let track=null;
+function playMusic(name){if(!name||(track===name&&!music.paused))return;track=name;if(!soundOn)return;music.src='music/'+name+'.mp3';music.play().catch(()=>{})}
+let actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}
+  if(soundOn&&track&&music.paused&&music.src)music.play().catch(()=>{})}
+function tone(f,t0,dur,type='square',vol=.06){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,actx.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+t0+dur);
+  o.connect(g).connect(actx.destination);o.start(actx.currentTime+t0);o.stop(actx.currentTime+t0+dur+.02)}
+function sfx(k){if(!soundOn||!actx)return;try{
+  if(k==='select')tone(880,0,.05);else if(k==='blip')tone(330,0,.02,'square',.012);
+  else if(k==='dice'){for(let i=0;i<6;i++)tone(300+Math.random()*600,i*.04,.035)}
+  else if(k==='hit'){tone(220,0,.06,'sawtooth',.08);tone(110,.05,.1,'sawtooth',.08)}
+  else if(k==='miss'){tone(300,0,.06);tone(200,.06,.08)}
+  else if(k==='hurt')tone(140,0,.18,'sawtooth',.09);
+  else if(k==='fire'){for(let i=0;i<5;i++)tone(600-i*90,i*.03,.05,'triangle',.07)}
+  else if(k==='level'){[523,659,784,1046].forEach((f,i)=>tone(f,i*.09,.12))}
+  else if(k==='heal'){[392,523,659].forEach((f,i)=>tone(f,i*.07,.1,'triangle',.07))}
+  else if(k==='die'){[392,330,262,196,131].forEach((f,i)=>tone(f,i*.18,.22,'triangle',.08))}
+}catch(e){}}
+function toggleSound(){soundOn=!soundOn;try{localStorage.setItem(SND_KEY,soundOn?'1':'0')}catch(e){}
+  if(!soundOn)music.pause();else{unlockAudio();const t=track;track=null;if(t)playMusic(t)}if(S&&mode==='map')hud()}
+
+/* ---------------- state ---------------- */
+let S=null,mode='dlg',busy=false,ents=[],objs=[],frame=0,logLines=[];
+const maxHp=()=>10+3*S.body+2*(S.level-1);
+const maxSp=()=>2+S.spirit;
+const defense=()=>10+S.body+M3.ARMORS[S.armor].def;
+const xpNext=()=>10*S.level;
+const W8=()=>M3.WEAPONS[S.weapon];
+function newState(name,st){return{v:1,name,body:st.body,spirit:st.spirit,mind:st.mind,level:1,xp:0,hp:0,spells:0,gold:0,
+  items:{potion:0,smoke:0},weapon:0,armor:0,map:'castle',x:0,y:0,lastRest:-99,steps:0,kills:0,flags:{},explored:{}}}
+function save(){if(!S||S.dead||S.test)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.v===1&&MAPS[s.map]?s:null}catch(e){return null}}
+function wipeSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+const M=()=>MAPS[S.map];
+const oid=o=>o.id||(o.type+'@'+o.x+','+o.y);
+
+/* ---------------- dialogue screen ---------------- */
+const textEl=$('text'),moreEl=$('more'),choicesEl=$('choices'),whoEl=$('who'),youEl=$('you');
+let advance=null,choiceKey=null,curSprite=null,typeTimer=null;
+const LOGO=new Image();LOGO.src='assets/logo.png';LOGO.onload=()=>{if(curSprite==='logo')drawSprite()};
+function showDlg(sprite,opt={}){mode='dlg';$('mapScreen').classList.add('hidden');$('dlgScreen').classList.remove('hidden');
+  curSprite=sprite;drawSprite();whoEl.innerHTML=opt.name?esc(opt.name):'';youEl.dataset.on=opt.noYou?'0':'1';updateYou();
+  choicesEl.innerHTML='';textEl.textContent='';moreEl.style.visibility='hidden'}
+function bar(v,max,cls=''){return`<span class="bar ${cls}"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`}
+function updateYou(){if(!S||youEl.dataset.on==='0'){youEl.innerHTML='';return}
+  youEl.innerHTML=`${esc(S.name)} · LV ${S.level}<br><span class="${S.hp<=maxHp()/3?'low':''}">HP ${S.hp}/${maxHp()}</span> ${bar(S.hp,maxHp(),'hp')}<br>SPELLS ${S.spells}/${maxSp()}<br>XP ${S.xp}/${xpNext()} ${bar(S.xp,xpNext())}`}
+function foeBar(f){whoEl.innerHTML=`${esc(f.name)}<br>${bar(f.hp,f.max,'hp')}`}
+function drawSprite(){const c=$('sprite'),box=$('portrait');const dpr=window.devicePixelRatio||1;const w=box.clientWidth,h=box.clientHeight;
+  c.width=Math.max(1,w*dpr);c.height=Math.max(1,h*dpr);c.style.width=w+'px';c.style.height=h+'px';
+  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);
+  if(curSprite==='logo'){if(!LOGO.complete||!LOGO.naturalWidth)return;const sc=Math.max(1,Math.floor(Math.min(c.width*.8/LOGO.naturalWidth,c.height*.8/LOGO.naturalHeight)));
+    x.drawImage(LOGO,Math.floor((c.width-LOGO.naturalWidth*sc)/2),Math.floor((c.height-LOGO.naturalHeight*sc)/2),LOGO.naturalWidth*sc,LOGO.naturalHeight*sc);return}
+  if(curSprite==='machine'){const sc=Math.max(1,Math.floor(Math.min(c.width*.7/24,c.height*.72/16)));
+    M3.drawMachine(x,Math.floor((c.width-24*sc)/2),Math.floor((c.height-16*sc)/2+c.height*.06),sc,frame);return}
+  const art=M3.SPRITES[curSprite];if(!art)return;
+  const sc=Math.max(1,Math.floor(Math.min(c.width*.5,c.height*.62)/16));const ox=Math.floor((c.width-16*sc)/2),oy=Math.floor((c.height-16*sc)/2+c.height*.06);
+  art.forEach((r,j)=>{for(let i=0;i<16;i++){const col=M3.SPRITE_COL[r[i]];if(col){x.fillStyle=col;x.fillRect(ox+i*sc,oy+j*sc,sc,sc)}}})}
+function fx(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function say(t){return new Promise(res=>{choicesEl.innerHTML='';choiceKey=null;textEl.textContent='';moreEl.style.visibility='hidden';
+  let i=0,done=false;clearTimeout(typeTimer);t=String(t);
+  const tick=()=>{if(i>=t.length){done=true;moreEl.style.visibility='visible';return}i++;textEl.textContent=t.slice(0,i);if(i%3===0)sfx('blip');typeTimer=setTimeout(tick,15)};
+  tick();
+  advance=()=>{if(!done){clearTimeout(typeTimer);textEl.textContent=t;done=true;moreEl.style.visibility='visible';return}
+    advance=null;moreEl.style.visibility='hidden';res()}})}
+function choose(opts,text){return new Promise(res=>{if(text!==undefined)textEl.textContent=text;advance=null;moreEl.style.visibility='hidden';choicesEl.innerHTML='';
+  const go=i=>{choiceKey=null;sfx('select');res(i)};
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.className='choice'+(o.wide?' wide':'');b.disabled=!!o.disabled;
+    const n=document.createElement('span');n.className='n';n.textContent=i+1;b.appendChild(n);b.appendChild(document.createTextNode(o.label));
+    if(o.sub){const s=document.createElement('span');s.className='s';s.textContent=o.sub;b.appendChild(s)}
+    b.onclick=()=>go(i);choicesEl.appendChild(b)});
+  choiceKey=n=>{if(n>=0&&n<opts.length&&!opts[n].disabled)go(n)}})}
+$('textbox').addEventListener('click',()=>{if(advance)advance()});
+$('portrait').addEventListener('click',()=>{if(advance)advance()});
+
+/* ---------------- map screen ---------------- */
+const canvas=$('map'),ctx=canvas.getContext('2d');let COLS=13,ROWS=13,TPX=24;
+function resize(){const w=$('mapWrap');const W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;
+  COLS=Math.round(W/38);COLS=clamp(COLS,13,31);if(COLS%2===0)COLS++;TPX=W/COLS;ROWS=Math.ceil(H/TPX);if(ROWS%2===0)ROWS++;
+  canvas.width=COLS*8;canvas.height=ROWS*8;canvas.style.width=W+'px';canvas.style.height=(ROWS*TPX)+'px';
+  canvas.style.top=((H-ROWS*TPX)/2)+'px';ctx.imageSmoothingEnabled=false}
+window.addEventListener('resize',()=>{resize();if(mode==='dlg')drawSprite()});
+function cam(){const m=M();const f=(p,n,w)=>w<=n?Math.floor((w-n)/2):clamp(p-(n>>1),0,w-n);return{x:f(S.x,COLS,m.w),y:f(S.y,ROWS,m.h)}}
+function los(x0,y0,x1,y1,m){let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0;
+  while(!(x===x1&&y===y1)){if(!(x===x0&&y===y0)&&tdef(m._rows[y][x]).block&&m._rows[y][x]!=='X')return false;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}return true}
+const lightR=()=>4+(S.mind>=3?1:0);
+const sightR=()=>M().dark?lightR():4+S.mind;
+let visCache={key:'',set:null};
+function visible(){const key=S.map+','+S.x+','+S.y+','+S.mind;if(visCache.key===key)return visCache.set;
+  const m=M(),R=lightR(),set=new Set(),ex=S.explored[S.map]||(S.explored[S.map]={});
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){if(dx*dx+dy*dy>R*R+1)continue;const x=S.x+dx,y=S.y+dy;
+    if(x<0||y<0||x>=m.w||y>=m.h)continue;if(los(S.x,S.y,x,y,m)){const k=x+','+y;set.add(k);ex[k]=1}}
+  visCache={key,set};return set}
+function canSee(x,y){const m=M();if(m.dark)return visible().has(x+','+y);if(!m.open)return true;const R=sightR();return (x-S.x)**2+(y-S.y)**2<=R*R+1}
+function dot(i,j,col,size=4){const o=(8-size)/2;ctx.fillStyle='#000';ctx.fillRect(i*8+o-1,j*8+o-1,size+2,size+2);ctx.fillStyle=col;ctx.fillRect(i*8+o,j*8+o,size,size)}
+function render(){const m=M(),c=cam(),vis=m.dark?visible():null,ex=S.explored[S.map]||{};
+  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+  const shade=(i,j)=>{ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(i*8,j*8,8,8)};
+  const show=(x,y)=>{if(!m.dark)return 1;const k=x+','+y;return vis.has(k)?1:ex[k]?2:0};
+  for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){const x=c.x+i,y=c.y+j;if(x<0||y<0||x>=m.w||y>=m.h)continue;
+    const s=show(x,y);if(!s)continue;const ch=m._rows[y][x];ctx.drawImage(tileImg(ch,x,y),i*8,j*8);if(ch==='=')M3.roadEdges(ctx,tileAt,x,y,i*8,j*8,8);if(s===2)shade(i,j)}
+  for(const o of objs){let s=show(o.x,o.y);if(o.type==='machine')for(let a=0;a<3;a++)for(let b=0;b<2;b++){const t=show(o.x+a,o.y+b);if(t===1||(t&&!s))s=t}if(!s)continue;const i=o.x-c.x,j=o.y-c.y;
+    if(o.type==='chest')ctx.drawImage(S.flags['chest:'+S.map+':'+oid(o)]?IIMG.chestOpen:IIMG.chest,i*8,j*8);
+    else if(o.type==='sign')ctx.drawImage(IIMG.sign,i*8,j*8);
+    else if(o.type==='machine'){M3.drawMachine(ctx,i*8,j*8,1,frame);if(s===2){ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(i*8,j*8,24,16)}continue}
+    else continue;if(s===2)shade(i,j)}
+  for(const e of ents){const i=e.x-c.x,j=e.y-c.y;
+    if(e.hidden){const s=show(e.x,e.y);if(s&&e.tile){ctx.drawImage(tileImg(e.tile,e.x,e.y),i*8,j*8);if(s===2)shade(i,j)}continue}
+    if(!canSee(e.x,e.y))continue;
+    const boss=e.kind==='enemy'&&M3.ENEMIES[e.type].boss;
+    dot(i,j,e.faction==='enemy'?(boss&&frame%2?'#a81000':M3.DOT.enemy):M3.DOT[e.faction]||M3.DOT.friendly,boss?6:4)}
+  const pi=S.x-c.x,pj=S.y-c.y;ctx.fillStyle='#000';ctx.fillRect(pi*8+1,pj*8+1,6,6);ctx.fillStyle='#fcfcfc';ctx.fillRect(pi*8+2,pj*8+2,4,4);ctx.fillStyle='#000';ctx.fillRect(pi*8+3,pj*8+3,2,2)}
+function loop(){if(mode==='map'&&S)render();requestAnimationFrame(loop)}
+setInterval(()=>{frame++;if(mode==='dlg'&&curSprite==='machine')drawSprite()},450);
+
+function log(msg){logLines.push(msg);if(logLines.length>40)logLines.shift();const el=$('log');
+  el.innerHTML=logLines.map(l=>'<div>&gt; '+esc(l)+'</div>').join('');el.scrollTop=el.scrollHeight}
+function hud(){$('stats').innerHTML=`<div class="row"><span>${esc(S.name)} · LV ${S.level}</span><span>${S.gold} GOLD</span></div>
+  <div class="row"><span class="${S.hp<=maxHp()/3?'low':''}">HP ${S.hp}/${maxHp()} ${bar(S.hp,maxHp(),'hp')}</span><span>SPELLS ${S.spells}/${maxSp()}</span></div>
+  <div class="row"><span>XP ${S.xp}/${xpNext()} ${bar(S.xp,xpNext())}</span><span>${S.items.potion} POTION${S.items.potion===1?'':'S'}</span></div>`;
+  $('mapName').textContent=M().name||'';
+  const a=$('actions');a.innerHTML='';const p=placeHere();
+  const add=(label,fn,cls)=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=()=>{unlockAudio();sfx('select');fn()};a.appendChild(b)};
+  if(p)add(p.label,p.fn,'hot');add('LOOK',look);add('REST',rest);add('BAG',bag);add(soundOn?'♪':'×',toggleSound,'snd')}
+function enterMap(){mode='map';$('dlgScreen').classList.add('hidden');$('mapScreen').classList.remove('hidden');resize();playMusic(M().music);hud();render()}
+
+/* ---------------- map loading & entities ---------------- */
+const active=o=>(!o.if||S.flags[o.if])&&(!o.unless||!S.flags[o.unless])&&!S.flags['rm:'+S.map+':'+oid(o)];
+function loadMap(){const m=M();ents=[];objs=[];visCache.key='';
+  for(const o of m.objects){if(!active(o))continue;
+    if(o.type==='enemy'){if(S.flags['slain:'+S.map+':'+oid(o)])continue;ents.push({kind:'enemy',faction:'enemy',type:o.enemy,x:o.x,y:o.y,still:!!o.still,oid:oid(o),lost:0})}
+    else if(o.type==='npc')ents.push({...o,kind:'npc',faction:o.faction||'friendly',oid:oid(o)});
+    else objs.push(o)}
+  if(m.open){for(let i=0;i<4;i++)spawn('enemy');spawn('neutral');spawn('friendly');spawn('friendly')}}
+function goMap(id,x,y){S.map=id;S.x=x;S.y=y;loadMap();save()}
+const tileAt=(x,y)=>{const m=M();return(x<0||y<0||x>=m.w||y>=m.h)?null:m._rows[y][x]};
+const entAt=(x,y)=>ents.find(e=>e.x===x&&e.y===y);
+const objAt=(x,y,types)=>objs.find(o=>o.x===x&&o.y===y&&(!types||types.includes(o.type)));
+function entFree(x,y){const t=tileAt(x,y);if(t===null||tdef(t).block)return false;if(x===S.x&&y===S.y)return false;
+  if(entAt(x,y))return false;if(objAt(x,y))return false;return true}
+function countF(f){return ents.filter(e=>!e.oid&&e.faction===f).length}
+function spawn(f){const m=M();if(!m.open||countF(f)>=M3.SPAWN.max[f])return;
+  const doors=objs.filter(o=>o.type==='door');const bosses=ents.filter(e=>e.still);
+  for(let t=0;t<60;t++){const x=rnd(1,m.w-2),y=rnd(1,m.h-2),ch=m._rows[y][x];
+    if(!entFree(x,y))continue;if(Math.abs(x-S.x)+Math.abs(y-S.y)<9)continue;
+    if(doors.some(d=>Math.abs(d.x-x)+Math.abs(d.y-y)<6))continue;if(bosses.some(b=>Math.abs(b.x-x)+Math.abs(b.y-y)<5))continue;
+    if(f==='enemy'){const table=M3.SPAWN.enemy[ch];if(!table)continue;ents.push({kind:'enemy',faction:'enemy',type:wpick(table),x,y,lost:0});return}
+    const type=wpick(M3.SPAWN[f]);
+    if(type==='caravan'&&ch!=='=')continue;
+    if(f!=='enemy'&&!'.=,T'.includes(ch))continue;
+    ents.push({kind:'npc',faction:f,type,x,y,name:M3.SCRIPTS[type].name,script:{ref:type},approach:f==='neutral',cool:0});return}}
+function stepEnts(){let hit=null;
+  for(const e of ents){if(e.hidden||e.still)continue;const dist=Math.abs(e.x-S.x)+Math.abs(e.y-S.y);let cands=[],chase=false;
+    if(e.kind==='enemy'){const E=M3.ENEMIES[e.type];if(e.lost>0)e.lost--;
+      if(e.lost<=0&&dist<=3+E.mind&&Math.random()<.8)chase=true}
+    else if(e.approach){if(e.cool>0)e.cool--;else if(dist<=5)chase=true}
+    if(chase){const dx=S.x-e.x,dy=S.y-e.y;const a=[Math.sign(dx),0],b=[0,Math.sign(dy)];cands=(Math.abs(dx)>=Math.abs(dy)?[a,b]:[b,a]).filter(c=>c[0]||c[1])}
+    else if(e.type==='caravan'){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const t=tileAt(e.x+a,e.y+b);return(t==='='||t==='b')&&!(e.back&&e.back[0]===-a&&e.back[1]===-b)});
+      if(opts.length&&Math.random()<.6)cands=[pick(opts)]}
+    else if(e.kind==='enemy'||e.wander||!e.oid){if(Math.random()<.33)cands=[[[1,0],[-1,0],[0,1],[0,-1]][rnd(0,3)]]}
+    for(const[cx,cy]of cands){const nx=e.x+cx,ny=e.y+cy;
+      if(nx===S.x&&ny===S.y){if(chase&&!hit)hit=e;break}
+      if(entFree(nx,ny)){e.x=nx;e.y=ny;e.back=[cx,cy];break}}}
+  return hit}
+
+/* ---------------- moving ---------------- */
+let moving=false;
+async function tryMove(dx,dy){if(moving||busy||mode!=='map'||!S)return;moving=true;busy=true;
+  try{await doMove(dx,dy)}finally{moving=false;busy=false}if(S&&!S.dead&&mode==='map'){hud();render()}}
+async function doMove(dx,dy){const nx=S.x+dx,ny=S.y+dy;const t=tileAt(nx,ny);if(t===null)return;
+  const e=entAt(nx,ny);if(e){holdStop();if(e.kind==='enemy')await encounter(e);else await interact(e);return}
+  const o=objAt(nx,ny,['chest','sign']);if(o){holdStop();await useObj(o);return}
+  if(tdef(t).block){const ts=M().tileScripts&&M().tileScripts[t];if(ts){holdStop();await runAndReturn(ts,{})}return}
+  const door=objAt(nx,ny,['door']);
+  if(door&&!door.button&&door.need&&!S.flags[door.need]){holdStop();await runAndReturn({sprite:'door',text:door.locked||'It won\'t open.'},{});return}
+  S.x=nx;S.y=ny;S.steps++;
+  if(door&&!door.button){holdStop();await takeDoor(door);return}
+  if(door&&door.button)log(`${tdef(t).name}. Tap ${door.button}.`);
+  const ev=objAt(nx,ny,['event']);
+  if(ev&&!(ev.once&&S.flags['ev:'+S.map+':'+oid(ev)])){holdStop();if(ev.once)S.flags['ev:'+S.map+':'+oid(ev)]=1;await runAndReturn(ev.script,{obj:ev});if(!S||S.dead)return}
+  save()}
+/* enemies live on their own clock, like Zelda II: they keep moving even when you stand still */
+let ticks=0;
+setInterval(async()=>{if(mode!=='map'||!S||S.dead||busy||moving)return;busy=true;let hit=null;
+  try{ticks++;hit=stepEnts();if(M().open&&ticks%15===0){spawn('enemy');spawn('neutral');spawn('friendly')}
+    if(hit){holdStop();if(hit.kind==='enemy')await encounter(hit);else await interact(hit)}}
+  finally{busy=false}if(hit&&S&&!S.dead&&mode==='map')hud()},380);
+async function takeDoor(d){if(d.need&&!S.flags[d.need]){await runAndReturn({sprite:'door',text:d.locked||'It won\'t open.'},{});return}
+  if(!d.to||!MAPS[d.to]){await runAndReturn({sprite:'door',text:d.locked||'It won\'t open.'},{});return}
+  goMap(d.to,d.tx,d.ty);if(d.text){showDlg(d.sprite||'door');for(const l of lines(d.text))await say(l)}
+  log('— '+(M().name||d.to)+' —');enterMap()}
+function placeHere(){const d=objAt(S.x,S.y,['door']);if(d&&d.button)return{label:d.button,fn:()=>act(()=>takeDoor(d))};return null}
+async function act(fn){if(busy||mode!=='map')return;busy=true;try{await fn()}finally{busy=false}if(S&&!S.dead&&mode==='map')hud()}
+
+/* ---------------- objects & scripts ---------------- */
+async function useObj(o){
+  if(o.type==='sign'){await runAndReturn({sprite:'sign',name:o.name||'',text:o.text},{obj:o});return}
+  if(o.type==='chest'){const k='chest:'+S.map+':'+oid(o);if(S.flags[k]){log('Empty.');return}
+    S.flags[k]=1;const loot={text:o.text||'You open it.',gold:o.gold,potion:o.potion,smoke:o.smoke,weapon:o.weapon,armor:o.armor,xp:o.xp};
+    await runAndReturn({sprite:'chest',name:'Chest',then:loot},{obj:o})}}
+async function interact(e){await runAndReturn(e.script||{text:'...'},{ent:e,name:e.name,sprite:e.sprite})}
+async function runAndReturn(sc,ctx){const r=await runScript(sc,ctx);if(r==='dead'||r==='end'||!S)return;enterMap()}
+function resolve(sc){return sc&&sc.ref?(M3.REFS[sc.ref]||M3.SCRIPTS[sc.ref]||{text:'...'}):sc}
+async function runScript(sc,ctx={}){sc=resolve(sc);const spr=sc.sprite||ctx.sprite||'eye',nm=sc.name||ctx.name||'';
+  showDlg(spr,{name:nm});
+  if(sc.need&&!S.flags[sc.need]){for(const l of lines(sc.locked||'Nothing happens.'))await say(l);return'done'}
+  if(sc.random)await say(pick(sc.random));
+  for(const l of lines(sc.text))await say(l);
+  if(sc.then){const r=await outcome(sc.then,ctx);if(r)return r}
+  if(sc.choices){for(;;){
+    const list=sc.choices.filter(c=>(!c.need||S.flags[c.need])&&(!c.unless||!S.flags[c.unless]));
+    const opts=list.map(c=>({label:c.label,sub:c.check?`${STATN[c.check.stat]} check: d20+${S[c.check.stat]} vs ${c.check.dc}`:c.cost?`${c.cost} gold`:'',disabled:c.cost&&S.gold<c.cost}));
+    const i=await choose(opts,sc.prompt||textEl.textContent);const c=list[i];let o=c.then,won=true;
+    if(c.cost)S.gold-=c.cost;
+    if(c.check){const r=rnd(1,20),st=S[c.check.stat],tot=r+st;won=r===20||(r!==1&&tot>=c.check.dc);sfx('dice');
+      await say(`${STATN[c.check.stat].toUpperCase()} CHECK: d20 (${r}) + ${st} = ${tot} vs ${c.check.dc}${r===20?' · NATURAL 20!':r===1?' · NATURAL 1!':''}\n${won?'Success.':'Failure.'}`);o=won?c.win:c.lose}
+    const r=o?await outcome(o,ctx):null;if(r)return r;
+    if(c.repeat||(!won&&c.repeatOnLose)){showDlg(spr,{name:nm});textEl.textContent=lines(sc.text).slice(-1)[0]||'';continue}
+    break}}
+  return null}
+async function outcome(o,ctx){
+  if(o.random)await say(pick(o.random));
+  for(const l of lines(o.text))await say(l);
+  const got=[];
+  if(o.gold){S.gold+=o.gold;got.push(`${o.gold} gold`)}
+  if(o.potion){S.items.potion+=o.potion;got.push(`${o.potion} potion${o.potion>1?'s':''}`)}
+  if(o.smoke){S.items.smoke+=o.smoke;got.push(`${o.smoke} smoke bomb${o.smoke>1?'s':''}`)}
+  if(o.weapon!=null&&o.weapon>S.weapon){S.weapon=o.weapon;got.push(W8().name)}
+  if(o.armor!=null&&o.armor>S.armor){S.armor=o.armor;got.push(M3.ARMORS[S.armor].name)}
+  if(got.length){sfx('select');await say('You got: '+got.join(', ')+'.')}
+  if(o.flag)for(const f of lines(o.flag))S.flags[f]=1;
+  if(o.heal){S.hp=maxHp();S.spells=maxSp();sfx('heal')}
+  if(o.hp){S.hp=clamp(S.hp+o.hp,0,maxHp());if(o.hp<0){sfx('hurt');fx($('dlgScreen'),'shake')}updateYou();if(S.hp<=0){await die();return'dead'}}
+  if(o.stat==='choose'){const k=await choose([{label:'+1 BODY'},{label:'+1 SPIRIT'},{label:'+1 MIND'}],'Choose a gift.');S[['body','spirit','mind'][k]]++;sfx('level');updateYou()}
+  if(o.shop)await shop(o.shop);
+  if(o.xp&&await gainXp(o.xp)==='dead')return'dead';
+  if(o.save)save();
+  if(o.remove)removeCtx(ctx);
+  if(o.fight){const e=ctx.ent&&ctx.ent.kind==='npc'?ctx.ent:null;const r=await battle(o.fight);
+    if(r==='dead'){await die();return'dead'}
+    if(e){if(r==='win'||r==='talk')removeCtx(ctx);else e.cool=30}
+    return'done'}
+  if(o.ending){await ending(o.ending);return S?'done':'end'}
+  if(o.goto){goMap(o.goto.map,o.goto.x,o.goto.y)}
+  updateYou();return null}
+function removeCtx(ctx){if(ctx.ent){ents=ents.filter(x=>x!==ctx.ent);if(ctx.ent.oid)S.flags['rm:'+S.map+':'+ctx.ent.oid]=1}
+  else if(ctx.obj){objs=objs.filter(x=>x!==ctx.obj);S.flags['rm:'+S.map+':'+oid(ctx.obj)]=1}}
+async function shop(list){for(;;){
+  const opts=list.map(s=>{const it=M3.SHOPITEMS[s.item];const owned=(it.weapon&&S.weapon>=it.weapon)||(it.armor&&S.armor>=it.armor);
+    return{label:it.name.toUpperCase(),sub:owned?'Owned':`${s.price} gold · ${it.desc}`,disabled:owned||S.gold<s.price}});
+  opts.push({label:'DONE',wide:true});
+  const c=await choose(opts,`You have ${S.gold} gold, ${S.items.potion} potions, ${S.items.smoke} smoke bombs.`);if(c===list.length)return;
+  const s=list[c],it=M3.SHOPITEMS[s.item];S.gold-=s.price;
+  if(s.item==='potion')S.items.potion++;else if(s.item==='smoke')S.items.smoke++;else if(it.weapon)S.weapon=it.weapon;else if(it.armor)S.armor=it.armor;
+  sfx('select');save()}}
+
+/* ---------------- actions ---------------- */
+const DIRS=(dx,dy)=>{const a=Math.atan2(dy,dx)*180/Math.PI;const n=['east','south-east','south','south-west','west','north-west','north','north-east'];return n[(Math.round(a/45)+8)%8]};
+function look(){if(busy||mode!=='map')return;const m=M(),t=tileAt(S.x,S.y);
+  log(`${m.name}. ${tdef(t).name}.`);
+  const seen=ents.filter(e=>!e.hidden&&canSee(e.x,e.y)&&(m.open||m.dark));
+  const cnt=f=>seen.filter(e=>e.faction===f).length;const parts=[];
+  if(cnt('enemy'))parts.push(`${cnt('enemy')} red`);if(cnt('neutral'))parts.push(`${cnt('neutral')} gray`);if(cnt('friendly'))parts.push(`${cnt('friendly')} blue`);
+  if(parts.length)log(`Shapes nearby: ${parts.join(', ')}. Red means trouble.`);else if(m.open||m.dark)log('Nothing stirs within sight.');
+  if(m.open){const names={K:'the Keep',H:'a village',M:'a cave mouth',h:'a shack','*':'an old shrine',R:'ruins'};
+    for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const n=names[m._rows[y][x]];if(!n)continue;const dx=x-S.x,dy=y-S.y,dd=Math.abs(dx)+Math.abs(dy);if(dd>0&&dd<=12)log(`You can see ${n} to the ${DIRS(dx,dy)}.`)}}}
+function rest(){act(async()=>{const m=M();
+  if(!m.open){log(m.dark?'Too dangerous to sleep here.':'Find an inn to rest.');return}
+  if(S.steps-S.lastRest<20){log("You're not tired yet. Walk a while first.");return}
+  const R=sightR();if(ents.some(e=>e.faction==='enemy'&&(e.x-S.x)**2+(e.y-S.y)**2<=R*R)){log("You can't rest with something red this close.");return}
+  S.lastRest=S.steps;const h=Math.ceil(maxHp()/2);
+  if(Math.random()<.3){const spots=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[S.x+a,S.y+b]).filter(([x,y])=>entFree(x,y));
+    if(spots.length){const[x,y]=pick(spots);const tbl=M3.SPAWN.enemy[tileAt(x,y)]||M3.SPAWN.enemy['.'];const e={kind:'enemy',faction:'enemy',type:wpick(tbl),x,y,lost:0};ents.push(e);
+      log('You make camp... something finds you in the dark!');await encounter(e);return}}
+  S.hp=Math.min(maxHp(),S.hp+h);S.spells=Math.min(maxSp(),S.spells+1);log(`You sleep a few uneasy hours. +${h} HP, +1 Spell.`);save()})}
+function bag(){act(async()=>{showDlg('hooded',{name:'YOU'});
+  for(;;){const txt=`${esc(S.name)}, level ${S.level}\nWeapon: ${W8().name} (d${W8().die})\nArmor: ${M3.ARMORS[S.armor].name} (+${M3.ARMORS[S.armor].def})\nPotions ${S.items.potion} · Smoke bombs ${S.items.smoke}\nBODY ${S.body}  SPIRIT ${S.spirit}  MIND ${S.mind}  ·  DEF ${defense()}`;
+    const c=await choose([{label:'DRINK POTION',sub:'Heal 2d4+4',disabled:!S.items.potion||S.hp>=maxHp()},{label:'CLOSE'}],txt);
+    if(c===0){const h=roll(2,4,4);S.items.potion--;S.hp=Math.min(maxHp(),S.hp+h);sfx('heal');updateYou();await say(`You drink a potion. +${h} HP.`);save()}else break}
+  enterMap()})}
+
+/* ---------------- combat ---------------- */
+/* bosses: four ways past. FIGHT (Body), TALK DOWN (Spirit), SNEAK PAST (Body+Mind), OUTWIT (Mind).
+   Each boss raises the difficulty. A failed check starts the fight, with the boss striking first. */
+async function bossFace(type){const E=M3.ENEMIES[type],W=E.ways;
+  showDlg(E.sprite,{name:E.name});playMusic(E.music||'battle');
+  for(const l of E.intro||[])await say(l);
+  const sn=S.body+S.mind;
+  const opts=[
+    {k:'fight',label:'FIGHT',sub:'Body · steel against '+E.name.replace(/^The /,'the ')},
+    {k:'talk',label:'TALK DOWN',sub:`Spirit: d20+${S.spirit} vs ${W.talk.dc}`},
+    {k:'sneak',label:'SNEAK PAST',sub:`Body+Mind: d20+${sn} vs ${W.sneak.dc}`},
+    {k:'outwit',label:'OUTWIT',sub:`Mind: d20+${S.mind} vs ${W.outwit.dc}`}];
+  const c=opts[await choose(opts,'How do you get past?')];
+  if(c.k==='fight')return await battle(type,{noStealth:true});
+  const w=W[c.k],bonus=c.k==='talk'?S.spirit:c.k==='sneak'?sn:S.mind,r=rnd(1,20),tot=r+bonus,ok=r===20||(r!==1&&tot>=w.dc);
+  sfx('dice');await say(`${c.label}: d20 (${r}) + ${bonus} = ${tot} vs ${w.dc}${r===20?' · NATURAL 20!':r===1?' · NATURAL 1!':''}\n${ok?'Success.':'Failure.'}`);
+  if(ok){for(const l of lines(w.win))await say(l);await say(`+${E.xp} XP.`);await gainXp(E.xp);return'past'}
+  await say(w.lose);await say(`${E.name.toUpperCase()} ATTACKS!`);
+  return await battle(type,{noStealth:true,foeFirst:true})}
+async function encounter(e){const E0=M3.ENEMIES[e.type];const out=E0.boss&&E0.ways?await bossFace(e.type):await battle(e.type);
+  if(out==='past'){ents=ents.filter(x=>x!==e);if(e.oid)S.flags['slain:'+S.map+':'+e.oid]=1;if(E0.onWin&&E0.onWin.flag)S.flags[E0.onWin.flag]=1;save();if(S&&!S.dead)enterMap();return}
+  if(out==='dead'){await die();return}
+  if(out==='win'||out==='talk'){ents=ents.filter(x=>x!==e);if(e.oid)S.flags['slain:'+S.map+':'+e.oid]=1;
+    const E=M3.ENEMIES[e.type];const after=out==='win'?E.onWin:(E.onTalk||null);
+    if(after){const r=await outcome(after,{});if(r==='dead'||r==='end')return}}
+  else e.lost=16;
+  save();if(S&&!S.dead)enterMap()}
+async function battle(type,o={}){const E=M3.ENEMIES[type];const f={...E,hp:E.hp,max:E.hp};
+  showDlg(E.sprite);foeBar(f);playMusic(E.music||'battle');
+  if(o.noStealth){if(o.foeFirst&&await foeTurn(f))return'dead';for(;;){const r=await yourTurn(f,false);if(r)return r;if(await foeTurn(f))return'dead'}}
+  if(E.intro)for(const l of E.intro)await say(l);else await say(`The red shape comes into view...\nIt's a ${E.name.toUpperCase()}!`);
+  const r=rnd(1,20),tot=r+S.body+S.mind,dc=10+E.mind;sfx('dice');
+  await say(`STEALTH: d20 (${r}) + Body ${S.body} + Mind ${S.mind} = ${tot} vs ${dc}`);
+  let first=false,ambush=false;
+  if(r===20||(r!==1&&tot>=dc)){
+    const opts=E.boss?[]:[{label:'SLIP AWAY',sub:'Leave unseen'}];opts.push({label:'AMBUSH',sub:'Strike first, +2'},{label:'FIGHT',sub:'Face it head on'});
+    const c=await choose(opts,`${r===20?'Perfect. ':''}It hasn't noticed you.`);const p=opts[c].label;
+    if(p==='SLIP AWAY'){await say('You melt back into the shadows.');return'sneak'}
+    first=true;ambush=p==='AMBUSH'}
+  else await say(r===1?'You kick a loose stone. It spots you!':'It spots you!');
+  if(!first&&await foeTurn(f))return'dead';
+  for(;;){const o=await yourTurn(f,ambush);ambush=false;if(o)return o;if(await foeTurn(f))return'dead'}}
+async function yourTurn(f,ambush){
+  for(;;){const atk=S.body+(ambush?2:0),adc=10+f.body,tdc=10+f.spirit-(f.hp<=f.max/2?2:0);
+    const c=await choose([
+      {label:'ATTACK',sub:`d20+${atk} vs ${adc} · d${W8().die}+${S.body} dmg`},
+      {label:'FIREBOLT',sub:S.spells<1?'No Spells left':`d20+${S.mind} vs ${10+f.mind} · 1 Spell`,disabled:S.spells<1},
+      {label:'TALK',sub:f.talk?`d20+${S.spirit} vs ${tdc}`:"It won't listen"},
+      {label:'ITEM',sub:`${S.items.potion} potion · ${S.items.smoke} smoke`,disabled:!S.items.potion&&!S.items.smoke},
+      {label:'FLEE',sub:f.boss?'No escape':`d20+${S.body} vs ${10+f.body}`,disabled:!!f.boss,wide:true}],
+      ambush?'You have the drop on it. Your move.':'Your move.');
+    if(c===0){const r=rnd(1,20),tot=r+atk;sfx('dice');const hit=r===20||(r!==1&&tot>=adc);
+      await say(`You strike with your ${W8().name.toLowerCase()}: d20 (${r}) + ${atk} = ${tot} vs ${adc}`);
+      if(hit){let dmg=roll(1,W8().die,S.body);if(r===20)dmg*=2;await hurtFoe(f,dmg,r===20?'CRITICAL! ':'HIT! ')}else{sfx('miss');await say('Miss.')}}
+    else if(c===1){S.spells--;updateYou();const r=rnd(1,20),tot=r+S.mind,dc=10+f.mind;sfx('dice');const hit=r===20||(r!==1&&tot>=dc);
+      await say(`You hurl a bolt of fire: d20 (${r}) + Mind ${S.mind} = ${tot} vs ${dc}`);
+      if(hit){sfx('fire');let dmg=roll(1,8,S.mind);if(r===20)dmg*=2;let pre=r===20?'CRITICAL! ':'HIT! ';
+        if(f.resistFire){dmg=Math.max(1,Math.floor(dmg/2));pre='The stone barely warms. '}await hurtFoe(f,dmg,pre)}else{sfx('miss');await say('The flames gutter out.')}}
+    else if(c===2){if(!f.talk){await say(f.noTalk||'It does not listen.');return null}
+      const r=rnd(1,20),tot=r+S.spirit;sfx('dice');await say(`You try to reason with it: d20 (${r}) + Spirit ${S.spirit} = ${tot} vs ${tdc}`);
+      if(r===20||(r!==1&&tot>=tdc)){await say(f.talkWin);if(f.bribe){const g=rnd(f.gold[0],f.gold[1]);S.gold+=g}
+        const xp=Math.ceil(f.xp/2);await say(`+${xp} XP.`);if(await gainXp(xp)==='dead')return'dead';return'talk'}
+      await say(f.talkFail)}
+    else if(c===3){const ic=await choose([{label:'POTION',sub:`Heal 2d4+4 · have ${S.items.potion}`,disabled:!S.items.potion},
+        {label:'SMOKE BOMB',sub:f.boss?'Useless here':`Escape · have ${S.items.smoke}`,disabled:!S.items.smoke||!!f.boss},{label:'BACK',wide:true}],'Your bag.');
+      if(ic===2)continue;
+      if(ic===0){const h=roll(2,4,4);S.items.potion--;S.hp=Math.min(maxHp(),S.hp+h);sfx('heal');updateYou();await say(`You drink a potion. +${h} HP.`)}
+      else{S.items.smoke--;await say('You smash the smoke bomb and vanish in the cloud.');return'fled'}}
+    else{const r=rnd(1,20),tot=r+S.body,dc=10+f.body;sfx('dice');await say(`You run: d20 (${r}) + Body ${S.body} = ${tot} vs ${dc}`);
+      if(r===20||(r!==1&&tot>=dc)){await say('You get away.');return'fled'}await say('It cuts you off!')}
+    if(f.hp<=0){await say(f.boss?`${f.name.toUpperCase()} FALLS.`:`The ${f.name.toLowerCase()} falls.`);
+      S.kills++;const g=rnd(f.gold[0],f.gold[1]);S.gold+=g;let msg=`+${f.xp} XP`+(g?`, +${g} gold`:'');
+      if(!f.boss&&Math.random()<.15){S.items.potion++;msg+=', a potion'}await say(msg+'.');if(await gainXp(f.xp)==='dead')return'dead';return'win'}
+    return null}}
+async function hurtFoe(f,dmg,pre){f.hp-=dmg;sfx('hit');fx($('sprite'),'flash');foeBar(f);await say(`${pre}${dmg} damage.`)}
+async function foeTurn(f){const kind=f.atk==='mixed'?(Math.random()<.5?'body':'spirit'):f.atk;const r=rnd(1,20);const nm=f.name.replace(/^The /,'');
+  let tot,dc,txt;
+  if(kind==='body'){tot=r+f.body;dc=defense();txt=`The ${nm} attacks: d20 (${r}) + ${f.body} = ${tot} vs your Defense ${dc}`}
+  else{tot=r+f.spirit;dc=10+S.spirit;txt=`The ${nm} reaches for your soul: d20 (${r}) + ${f.spirit} = ${tot} vs your Spirit ${dc}`}
+  sfx('dice');await say(txt);
+  if(r===20||(r!==1&&tot>=dc)){let dmg=roll(...f.dmg);if(r===20)dmg*=2;S.hp=Math.max(0,S.hp-dmg);
+    let extra='';if(kind==='spirit'&&S.spells>0){S.spells--;extra=' It drains 1 Spell.'}
+    sfx('hurt');fx($('dlgScreen'),'shake');updateYou();await say(`${r===20?'CRITICAL! ':''}You take ${dmg} damage.${extra}`);return S.hp<=0}
+  sfx('miss');await say(kind==='body'?'You dodge.':'You steel your will. It passes through you.');return false}
+async function gainXp(n){S.xp+=n;updateYou();
+  while(S.xp>=xpNext()){S.xp-=xpNext();S.level++;sfx('level');updateYou();
+    const k=await choose([{label:'+1 BODY',sub:'HP, attack, defense, stealth'},{label:'+1 SPIRIT',sub:'Spells, talking, willpower'},{label:'+1 MIND',sub:'Firebolt, stealth, sight',wide:true}],`LEVEL UP! You are now level ${S.level}. Choose a stat to raise.`);
+    S[['body','spirit','mind'][k]]++;S.hp=Math.min(maxHp(),S.hp+5);S.spells=maxSp();updateYou()}}
+async function die(){S.dead=true;if(!S.test)wipeSave();showDlg('grave',{noYou:true});playMusic('death');sfx('die');
+  await say(`${S.name} has fallen.`);await say(`Level ${S.level} · ${S.kills} foe${S.kills===1?'':'s'} defeated.`);
+  await say('Death is permanent. Your save is gone.');await choose([{label:'BEGIN ANEW',wide:true}]);title()}
+async function ending(kind){playMusic('ending');showDlg('machine',{noYou:true});
+  if(kind==='free'){
+    for(const l of['The red heart cracks. The eye goes dark.','For a moment there is no sound at all.','Then the mountain exhales, and the hum is gone.','In Grimhollow, the chapel bell rings for the first time in years. In Mirewick, the fog lifts off the water.','The Reach is free. Nobody will ever know it was you. Maybe that\'s a mercy.'])await say(l);
+    S.flags.ended='free'}
+  else{
+    for(const l of['You lay your hands on the iron. It is warm, and it is glad.','Its power pours into you like light into a dark room.','Across the Ashen Reach, every village goes quiet. Every knight kneels. Every road is yours.','Not peace. Obedience.','The Reach belongs to you now.'])await say(l);
+    S.flags.ended='power'}
+  save();showDlg('logo',{noYou:true});
+  await say(`THE END\n${kind==='free'?'The Reach is free.':'The Reach kneels.'}\n\nThank you for playing Mini 3MC.\nGame & music by Archibald Ducher.`);
+  await choose([{label:'KEEP WANDERING',wide:true}])}
+
+/* ---------------- title & creation ---------------- */
+async function title(){S=null;logLines=[];ents=[];objs=[];showDlg('logo',{noYou:true});playMusic('title');
+  if(TEST){await testStart();return}
+  for(;;){const sv=loadSave();
+    textEl.innerHTML='<img src="assets/title.png" style="width:'+(78*3)+'px;height:'+(15*3)+'px" alt="Mini 3MC"><span class="sub">a tiny 8-bit RPG by Archibald Ducher</span>';
+    const opts=[];if(sv)opts.push({label:'CONTINUE',sub:`${sv.name} · LV ${sv.level} · ${MAPS[sv.map].name}`});
+    opts.push({label:'NEW GAME',sub:sv?'Erases your save':'Wake up'},{label:'HOW TO PLAY'},{label:soundOn?'SOUND: ON':'SOUND: OFF'});
+    const c=await choose(opts);const p=opts[c].label;unlockAudio();
+    if(p==='CONTINUE'){S=sv;S.explored=S.explored||{};logLines=[];log(`Welcome back, ${S.name}.`);loadMap();enterMap();return}
+    if(p==='NEW GAME'){await create();return}
+    if(p==='HOW TO PLAY'){
+      await say('Walk with the arrow keys or WASD, or tap & hold the map.\nBump into people, doors and things to interact.');
+      await say('Dots: RED are enemies, BLUE are friendly, GRAY are neutral. You won\'t know what they are until they\'re close.');
+      await say('Every fight starts with a STEALTH check: d20 + Body + Mind vs 10 + the enemy\'s Mind. Win it and you can slip away or strike first.');
+      await say('BODY: health, attacks, defense.\nSPIRIT: Spells, talking, willpower.\nMIND: Firebolt, stealth, sight.');
+      await say('Win fights to earn XP and level up.\nDeath is permanent. The game saves as you go.')}
+    else toggleSound()}}
+async function create(){showDlg('hooded',{noYou:true});
+  textEl.textContent='You do not remember your name.\nChoose one.';
+  const name=await new Promise(res=>{choicesEl.innerHTML='<div class="wide namebox"><input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false" placeholder="NAME"><button id="nameOk">OK</button></div>';
+    const inp=$('nameIn');setTimeout(()=>inp.focus(),60);
+    const done=()=>{const v=inp.value.replace(/[^\p{L}\p{N} '\-]/gu,'').trim().slice(0,12);sfx('select');res(v||'Nameless')};
+    $('nameOk').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done()}}});
+  textEl.textContent=`${name}. Spend 3 points.\nBODY: health, attacks, defense.\nSPIRIT: Spells, talking, will.\nMIND: Firebolt, stealth, sight.`;
+  const st=await new Promise(res=>{const st={body:1,spirit:1,mind:1};let pts=3;
+    const draw=()=>{choicesEl.innerHTML='';const w=document.createElement('div');w.className='wide';
+      for(const k of['body','spirit','mind']){const row=document.createElement('div');row.className='prow';
+        row.innerHTML=`<span>${k.toUpperCase()}</span><button data-k="${k}" data-d="-1">-</button><b>${st[k]}</b><button data-k="${k}" data-d="1">+</button>`;w.appendChild(row)}
+      const go=document.createElement('button');go.className='go';go.textContent=pts?`${pts} POINT${pts>1?'S':''} LEFT`:'WAKE UP';go.disabled=pts>0;go.onclick=()=>{sfx('select');res(st)};w.appendChild(go);
+      choicesEl.appendChild(w);
+      w.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d;
+        if(d>0&&pts>0&&st[k]<4){st[k]++;pts--}else if(d<0&&st[k]>1){st[k]--;pts++}sfx('select');draw()})};draw()});
+  wipeSave();S=newState(name,st);S.hp=maxHp();S.spells=maxSp();
+  const m=MAPS.castle,s=m.objects.find(o=>o.type==='start');S.map='castle';S.x=s.x;S.y=s.y;
+  logLines=[];log('The Black Keep.');loadMap();
+  const ev=objAt(S.x,S.y,['event']);if(ev){S.flags['ev:castle:'+oid(ev)]=1;await runScript(ev.script,{obj:ev})}
+  enterMap();log('Bump into the cell door to try it.');
+  const h=$('hint');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,6000)}
+async function testStart(){const m=MAPS[TEST];if(!m){await say(`No map called "${TEST}" in the editor.`);return}
+  prep(m);S=newState('Tester',{body:2,spirit:2,mind:2});S.test=true;S.level=3;S.weapon=2;S.items.potion=3;S.gold=50;S.hp=maxHp();S.spells=maxSp();
+  const s=m.objects.find(o=>o.type==='start')||{x:1,y:1};S.map=TEST;S.x=s.x;S.y=s.y;
+  await say(`TEST MODE: ${m.name||TEST}\nNothing is saved. Level 3 tester.`);logLines=[];log('Test mode — nothing is saved.');loadMap();enterMap()}
+
+/* ---------------- input ---------------- */
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+let lastKey=0;
+window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;unlockAudio();
+  if(mode==='map'&&KEYS[e.key]){e.preventDefault();const now=performance.now();if(now-lastKey<95)return;lastKey=now;tryMove(...KEYS[e.key]);return}
+  if(mode==='dlg'){if((e.key==='Enter'||e.key===' '||e.key==='z')&&advance){e.preventDefault();advance();return}
+    if(/^[1-9]$/.test(e.key)&&choiceKey)choiceKey(+e.key-1)}});
+let hold=null,holdTimer=null;
+function holdStop(){hold=null;clearInterval(holdTimer);holdTimer=null}
+function holdDir(){if(!hold||!S)return null;const r=canvas.getBoundingClientRect();const c=cam();
+  const px=(hold.x-r.left)/r.width*COLS,py=(hold.y-r.top)/r.height*ROWS;const dx=px-(S.x-c.x+.5),dy=py-(S.y-c.y+.5);
+  if(Math.abs(dx)<.6&&Math.abs(dy)<.6)return null;return Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]}
+const mw=$('mapWrap');
+mw.addEventListener('pointerdown',e=>{if(mode!=='map')return;e.preventDefault();unlockAudio();$('hint').style.opacity=0;hold={x:e.clientX,y:e.clientY};
+  try{mw.setPointerCapture(e.pointerId)}catch(_){}const d=holdDir();if(d)tryMove(...d);clearInterval(holdTimer);
+  holdTimer=setInterval(()=>{const d=holdDir();if(d)tryMove(...d)},160)});
+mw.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY}});
+['pointerup','pointercancel'].forEach(ev=>mw.addEventListener(ev,holdStop));
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+
+(document.fonts&&document.fonts.load?document.fonts.load('20px PixelTimes').catch(()=>{}):Promise.resolve()).then(()=>{title();loop()});
+</script>
+</body>
+</html>
