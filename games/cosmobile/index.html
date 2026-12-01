@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
+<title>Club Cosmos</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <img src="assets/icon.png" alt="" class="logo-icon">
+    <div class="titles">
+      <span class="logo">CLUB COSMOS</span>
+      <div id="status"><span id="room-name" class="pill"></span><span id="loc" class="pill dim"></span><span id="crew-count" class="pill dim"></span></div>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <h3>CREW</h3>
+    <ul id="crew-list"></ul>
+    <p id="queue-info"></p>
+  </aside>
+
+  <main id="stage">
+    <div id="game-wrap">
+      <canvas id="game"></canvas>
+
+
+      <div id="overlay" hidden>
+        <div id="overlay-panel">
+          <div id="overlay-bar"><span id="overlay-title"></span><button type="button" id="overlay-x" aria-label="Close">X</button></div>
+          <div id="overlay-body"></div>
+        </div>
+      </div>
+      <div id="toast" hidden></div>
+      <div id="notice" hidden>
+        <div class="card warn"><h1 id="notice-title"></h1><p id="notice-text"></p><button id="notice-ok" type="button" class="big">OK</button></div>
+      </div>
+    </div>
+      <!-- chat + pose, under the map -->
+      <form id="chat-form" autocomplete="off">
+        <div id="pose-menu" hidden>
+          <button type="button" data-pose="stand">STAND</button>
+          <button type="button" data-pose="sit">SIT</button>
+          <button type="button" data-pose="sitback">SIT BACK</button>
+          <button type="button" data-pose="turn">TURN</button>
+        </div>
+        <button type="button" id="pose-btn" title="Pose">POSE</button>
+        <input id="chat-input" maxlength="60" placeholder="Say something..." enterkeyhint="send">
+        <button type="submit" id="send-btn">SEND</button>
+      </form>
+  </main>
+
+</div>
+
+<!-- Character select -->
+<div id="select" class="screen">
+  <div class="card drag-card">
+    <div class="drag-handle" title="Drag to move"></div>
+    <img src="assets/icon.png" alt="" class="card-icon">
+    <h1>CLUB COSMOS</h1>
+    <p class="sub">CHOOSE YOUR CREW MEMBER</p>
+    <div class="select-row">
+      <canvas id="preview" width="180" height="240"></canvas>
+      <div class="pickers">
+        <label for="name-input">NAME</label>
+        <input id="name-input" maxlength="9" autocomplete="off" spellcheck="false">
+        <p id="name-error" class="error" hidden></p>
+        <span class="lbl">BODY</span>
+        <div class="opts" id="opt-body"></div>
+        <span class="lbl" id="lbl-skin">SKIN</span>
+        <div class="opts" id="opt-skin"></div>
+        <span class="lbl" id="lbl-hair">HAIR</span>
+        <div class="opts" id="opt-hair"></div>
+      </div>
+    </div>
+    <button id="board" type="button" class="big">SAVE</button>
+  </div>
+</div>
+
+<!-- Waiting list / thrown out -->
+<div id="queue" class="screen" hidden>
+  <div class="card">
+    <h1 id="queue-title">THE SHIP IS FULL</h1>
+    <p id="queue-text"></p>
+    <button id="queue-btn" type="button" class="big" hidden>GET BACK IN LINE</button>
+  </div>
+</div>
+
+<!-- Teleporter: leaving the ship -->
+<div id="leave" class="screen" hidden>
+  <div class="card warn">
+    <h1>LEAVING SHIP</h1>
+    <p>ARE YOU SURE?</p>
+    <div class="row">
+      <button id="leave-no" type="button" class="big alt">STAY ABOARD</button>
+      <a id="leave-yes" class="big btn" href="https://archibaldducher.com/games" target="_top">YES, BEAM ME OUT</a>
+    </div>
+  </div>
+</div>
+
+<!-- AFK warning -->
+<div id="afk" class="screen" hidden>
+  <div class="card warn">
+    <h1>HEY, WAKE UP!</h1>
+    <p>YOU'RE GETTING THROWN OUT OF THE SHIP FOR LAZINESS IN <span id="afk-count">60</span></p>
+    <button id="afk-btn" type="button" class="big">I'M HERE!</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

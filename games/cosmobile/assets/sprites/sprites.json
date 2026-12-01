@@ -1,0 +1,24 @@
+{
+ "frames": [
+  "d0",
+  "d1",
+  "d2",
+  "d3",
+  "u0",
+  "u1",
+  "u2",
+  "u3",
+  "l0",
+  "l1",
+  "l2",
+  "l3",
+  "sitback",
+  "sitside"
+ ],
+ "scale": 0.62,
+ "layers": {},
+ "cellW": 138,
+ "cellH": 206,
+ "anchorX": 69,
+ "anchorY": 205
+}

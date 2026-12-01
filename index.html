@@ -175,6 +175,20 @@ body{padding-bottom:76px}
  .menu a{padding:10px 6px;font-size:12px}
  .lang{order:2}.menu{order:3;width:100%}
 }
+
+
+#flipname{display:inline-block;user-select:none;-webkit-user-select:none;touch-action:pan-y;will-change:transform}
+#flipname.back{transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .35s}
+#flipname.away{transition:transform .45s ease-in,opacity .45s;transform:translateX(110vw)!important;opacity:0}
+#tv{position:fixed;inset:0;z-index:200;background:#000;overflow:hidden}
+#tv .scr2{position:absolute;inset:0;background:#1d2fd6;transform:scale(1,.004);filter:brightness(6);opacity:0}
+#tv.go .scr2{animation:tvon .55s cubic-bezier(.2,.9,.3,1) .05s forwards}
+@keyframes tvon{0%{opacity:1;transform:scale(0,.004);filter:brightness(8)}18%{transform:scale(1,.004);filter:brightness(8)}42%{transform:scale(1,1);filter:brightness(3)}70%{filter:brightness(1.4)}100%{opacity:1;transform:scale(1,1);filter:brightness(1)}}
+#tv .scr2::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);pointer-events:none}
+
+@keyframes fl{50%{opacity:.85}}
+#tv .osd{position:absolute;left:clamp(16px,5vw,64px);top:clamp(16px,6vh,64px);font:clamp(22px,5vw,44px)/1 C64,monospace;color:#3cff5a;background:rgba(0,0,0,.55);padding:.25em .45em;letter-spacing:.06em;text-shadow:0 0 6px rgba(60,255,90,.7);opacity:0;animation:osd .01s 1s forwards}
+@keyframes osd{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -199,7 +213,7 @@ setTimeout(()=>b.classList.add('line'),450);setTimeout(()=>b.classList.add('open
 <header class="hero band" id="top">
  <div class="wrap">
   <div>
-      <h1 class="name" style="margin-bottom:34px">Archibald<br>Ducher</h1>
+      <h1 class="name" style="margin-bottom:34px"><span id="flipname">Archibald<br>Ducher</span></h1>
    <a class="start" id="startbtn" href="#best">&#9654; <span data-t="start">Start listening</span></a>
   </div>
  </div>
@@ -402,6 +416,47 @@ setLang(L);
 document.getElementById('wall').innerHTML=all.map(([k,t,u])=>`<a href="${BC+u}"><img src="img/${k}.jpg" alt="Cover of ${esc(t)}" loading="lazy"><span>${esc(t)}</span></a>`).join('');
 
 
+}
+</script>
+
+<script>
+{
+let ax=null;
+function tvSound(){try{ax=ax||new(window.AudioContext||window.webkitAudioContext)();const t=ax.currentTime+.02;
+ const o=ax.createOscillator(),g=ax.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(38,t+.35);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ax.destination);o.start(t);o.stop(t+.45);
+ const n=ax.createBuffer(1,ax.sampleRate*.25,ax.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+ const b=ax.createBufferSource(),f=ax.createBiquadFilter(),ng=ax.createGain();b.buffer=n;f.type='highpass';f.frequency.value=2500;ng.gain.value=.12;b.connect(f);f.connect(ng);ng.connect(ax.destination);b.start(t+.12);
+ const w=ax.createOscillator(),wg=ax.createGain();w.frequency.value=15600;wg.gain.setValueAtTime(.0001,t+.15);wg.gain.exponentialRampToValueAtTime(.025,t+.3);wg.gain.exponentialRampToValueAtTime(.0001,t+1.4);w.connect(wg);wg.connect(ax.destination);w.start(t+.15);w.stop(t+1.5)}catch(e){}}
+// CRT power-on: black, a bright line opens into a blue input screen, then /games.
+function unlock(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){location.href='/games/';return}
+ tvSound();
+ const c=document.createElement('div');c.id='tv';c.innerHTML='<div class="scr2"></div>';document.body.appendChild(c);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('go')));
+ setTimeout(()=>{location.href='/games/'},1100);
+}
+
+// Slide the big name to the right, like an old "slide to unlock": it follows your finger or mouse.
+// Let go past the threshold: secret jingle + TV turn-on, then /games. Let go early: it springs back.
+{const fb=document.getElementById('flipname');const snd=new Audio('audio/secret-sound.mp3');snd.preload='auto';snd.volume=.4;
+ let gone=0,sx=null,sy=0,dx=0,horiz=null;
+ const need=()=>Math.min(160,fb.offsetWidth*.45);
+ const go=()=>{if(gone)return;gone=1;fb.classList.remove('back');fb.classList.add('away');try{snd.currentTime=0;snd.play().catch(()=>{})}catch(e){}setTimeout(unlock,1850)};
+ const start=(x,y)=>{if(gone)return;sx=x;sy=y;dx=0;horiz=null;fb.classList.remove('back')};
+ const move=(x,y,ev)=>{if(sx===null)return;const mx=x-sx,my=y-sy;
+  if(horiz===null&&(Math.abs(mx)>6||Math.abs(my)>6))horiz=Math.abs(mx)>Math.abs(my);
+  if(!horiz)return;if(ev&&ev.cancelable)ev.preventDefault();
+  dx=Math.max(0,mx);const k=dx>need()?need()+(dx-need())*.35:dx;fb.style.transform='translateX('+k+'px)';fb.style.opacity=String(1-Math.min(.6,dx/(need()*2.2)))};
+ const end=()=>{if(sx===null)return;sx=null;if(horiz&&dx>=need()){go();return}fb.classList.add('back');fb.style.transform='';fb.style.opacity=''};
+ fb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){start(e.clientX,e.clientY);e.preventDefault()}});
+ addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e.clientX,e.clientY)});
+ addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
+ fb.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY)},{passive:true});
+ fb.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY,e)},{passive:false});
+ fb.addEventListener('touchend',end);fb.addEventListener('touchcancel',end);
+ // Coming back with the browser's Back button: clear the TV and put the name back.
+ addEventListener('pageshow',e=>{if(!e.persisted)return;const tv=document.getElementById('tv');if(tv)tv.remove();gone=0;fb.classList.remove('away','back');fb.style.transform='';fb.style.opacity='';try{snd.pause()}catch(x){}});
+}
 }
 </script>
 </body>
