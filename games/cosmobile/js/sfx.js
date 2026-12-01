@@ -108,3 +108,13 @@ function terminalSound() {
   TERMINAL[k](ac.currentTime + 0.02);
 }
 (function loop() { terminalSound(); setTimeout(loop, 3000 + Math.random() * 9000); })();
+
+// SHLEEP: springy little jump
+export function sfxJump() {
+  if (!ac) return;
+  const t = ac.currentTime + 0.005, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = 'square'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(720, t + 0.13);
+  f.type = 'lowpass'; f.frequency.value = 2200;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.2);
+}

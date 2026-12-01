@@ -68,6 +68,7 @@ export function tickShip(dt, pilot) {
     if (pilot) s.thrust = false;
   }
   s.x += s.vx * dt; s.y += s.vy * dt;
+  if (!pilot && (fix.x || fix.y)) { const k = 1 - Math.exp(-6 * dt); s.x += fix.x * k; s.y += fix.y * k; fix.x *= 1 - k; fix.y *= 1 - k; if (Math.abs(fix.x) + Math.abs(fix.y) < 0.5) fix.x = fix.y = 0; }
   const hx = MAP.W / 2 - 150, hy = MAP.H / 2 - 150;
   if (Math.abs(s.x) > hx) { s.x = Math.sign(s.x) * hx; s.vx = 0; }
   if (Math.abs(s.y) > hy) { s.y = Math.sign(s.y) * hy; s.vy = 0; }
@@ -77,7 +78,14 @@ export function tickShip(dt, pilot) {
   }
 }
 
-export function receiveShip(st) { Object.assign(ship, st, { at: Date.now() }); }
+// Other players get the pilot's ship ~4 times a second. Instead of jumping to it, the gap
+// is closed smoothly over the next frames (velocity keeps the ship moving in between).
+const fix = { x: 0, y: 0 };
+export function receiveShip(st) {
+  const ex = st.x - ship.x, ey = st.y - ship.y;
+  Object.assign(ship, st, { x: ship.x, y: ship.y, at: Date.now() });
+  if (Math.hypot(ex, ey) > 2000) { ship.x = st.x; ship.y = st.y; fix.x = fix.y = 0; } else { fix.x = ex; fix.y = ey; }
+}
 export function saveShip() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ x: ship.x, y: ship.y, ang: ship.ang })); } catch (e) { /* ignore */ } }
 export function shipState() { return { x: Math.round(ship.x), y: Math.round(ship.y), vx: Math.round(ship.vx), vy: Math.round(ship.vy), ang: +ship.ang.toFixed(3), thrust: ship.thrust }; }
 

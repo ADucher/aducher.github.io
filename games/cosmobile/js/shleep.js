@@ -1,4 +1,5 @@
 import { connectCloud } from './cloud.js';
+import { sfxJump } from './sfx.js';
 // SHLEEP: counting-sheep minigame, opened by climbing into a bunk.
 // Tap / click / space to jump over fences. Winged alarm clocks fly at jump height: stay on the ground and let them pass.
 // Every obstacle you get past counts one sheep. Top 3 scores ever show on the TOP SHLEEP screen in the bunks.
@@ -151,9 +152,9 @@ export function openShleep(panel, api) {
   reset('ready');
 
   const jump = () => {
-    if (st.mode === 'ready') { reset('play'); st.vy = -150; return; }
+    if (st.mode === 'ready') { reset('play'); st.vy = -150; sfxJump(); return; }
     if (st.mode === 'over') { if (st.t > 0.6) reset('ready'); return; }
-    if (st.y === 0) st.vy = -150;
+    if (st.y === 0) { st.vy = -150; sfxJump(); }
   };
   let holding = false;   // hold = float, let go = drop faster
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); holding = true; jump(); });

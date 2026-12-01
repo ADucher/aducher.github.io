@@ -30,18 +30,23 @@ let aboard = false, spawned = false, roster = { aboard: [], waiting: [], myPlace
 let hovered = null, overlayObj = null, lastInput = Date.now(), afkTimer = null, afkLeft = 0, kicked = false;
 
 // ---------------- layout ----------------
+let lastSize = 0;
 function layout() {
   const stage = $('stage');
   const narrow = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches;
+  // Phone keyboard open (typing in a text box): the screen gets shorter, but keep the game its size.
+  const typing = narrow && lastSize && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') && window.innerWidth - 12 >= lastSize - 2;
+  if (typing) return;
   let size;
   if (narrow) size = Math.min(window.innerWidth - 12, window.innerHeight - 46 - 70 - 120);
   else size = Math.min(window.innerHeight - 56 - 34 - 62, window.innerWidth * 0.75 - 30);
-  size = Math.max(200, Math.floor(size));
+  size = Math.max(200, Math.floor(size)); lastSize = size;
   document.documentElement.style.setProperty('--game-size', size + 'px');
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(size * dpr); canvas.height = Math.round(size * dpr);
 }
 addEventListener('resize', layout);
+addEventListener('focusout', () => setTimeout(layout, 300));   // keyboard closed: fit the screen again
 
 // ---------------- character select ----------------
 function renderPickers() {
@@ -430,7 +435,7 @@ function loop(now) {
   NAV.tickShip(dt, pilot);
   updateShipSound(NAV.speedFrac(), NAV.ship.thrust && NAV.speedFrac() > 0, pilot);
   if (aboard !== lastAmbient) { lastAmbient = aboard; setAmbient(aboard); }
-  if (pilot && now - lastShipSend > 100) { lastShipSend = now; net.shipState(NAV.shipState()); }
+  if (pilot && now - lastShipSend > 250) { lastShipSend = now; net.shipState(NAV.shipState()); }
   if (now - lastShipSave > 1000) { lastShipSave = now; if (pilot || NAV.speedFrac() === 0) NAV.saveShip(); }
   update(dt); render(t); renderPreview(t);
   $('loc').textContent = aboard ? NAV.locationName() : '';
