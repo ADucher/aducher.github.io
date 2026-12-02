@@ -233,7 +233,9 @@ input[type=email],input[type=password]{width:100%;border:1px solid var(--line);b
 <input type="file" id="fileImg" accept="image/*" multiple hidden>
 <input type="file" id="fileBak" accept=".json,application/json" hidden>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
+<script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
 <script src="config.js"></script>
 <script>
 {
@@ -768,7 +770,7 @@ $('#fileBak').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
 /* ---------- boot ---------- */
 {const hd=document.querySelector('header');const set=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');set();new ResizeObserver(set).observe(hd)}
 $$('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;selFig=null;render();scrollTo(0,0)});
-if(sb)enter();else authBox(`<h2>Almost online</h2><p class="hint">This copy isn’t connected to its database yet. Open <b>config.js</b> and paste the Project URL and anon key from Supabase.</p>`);
+if(sb)enter();else authBox(cfgOk?`<h2>Can’t connect</h2><p class="hint">The Supabase library didn’t load. Check your internet connection or ad blocker, then reload.</p>`:`<h2>Almost online</h2><p class="hint">This copy isn’t connected to its database yet: <b>config.js</b> ${window.TMC_CONFIG?'still has placeholder values':'didn’t load'}.</p>`);
 }
 </script>
 </body>
