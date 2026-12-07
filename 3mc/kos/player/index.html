@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Sheet · 3MC:KOS</title>
+<style>
+/* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
+@font-face{font-family:'Departure Mono';src:url('fonts/DepartureMono-Regular.otf') format('opentype');font-weight:normal;font-style:normal;font-display:swap}
+:root{--bg:#000;--fg:#f2f2f2;--dim:#9a9a9a;--line:#555;--hi:#fff;--bad:#ff6b5b;--warn:#e0b04a;--good:#8fd19e;--font:'Departure Mono','Consolas','Courier New',monospace;--track:0.04em}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;letter-spacing:var(--track)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+header .k{font-size:min(11px,1.9vw);letter-spacing:min(.18em,.04em + .2vw);color:var(--dim);text-transform:uppercase;white-space:nowrap}
+header h1{margin:3px 0 0;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line)}
+button{padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--hi);color:var(--hi)}
+button.on{background:var(--fg);color:#000;border-color:var(--fg)}
+button.sm{padding:2px 7px;font-size:12px}
+button.pm{width:26px;height:26px;padding:0;line-height:1}
+button:disabled{opacity:.3;cursor:default}
+button.danger{border-color:var(--bad);color:var(--bad)}
+input,select,textarea{padding:5px 7px;min-width:0}
+input[type=number]{width:64px}
+textarea{width:100%;min-height:90px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grow{flex:1}
+.lbl{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
+.panel{border:1px solid var(--line);padding:12px;margin-bottom:12px}
+.panel h2{font-size:12px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:0 0 10px;font-weight:normal;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabs{display:flex;align-items:stretch;gap:8px;margin:10px 0 12px;position:sticky;top:0;background:#000;z-index:7;padding:8px 0;border-bottom:1px solid var(--line)}
+.tabs .arrow{width:42px;font-size:16px;flex:none}
+.tablist{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.tab{flex:1 1 0;min-width:90px;justify-content:center;display:flex;align-items:center;padding:7px 8px}
+.tab .tt{text-transform:uppercase;letter-spacing:.04em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--fg);color:#000;border-color:var(--fg)}
+.amt{display:grid;grid-template-columns:repeat(2,52px);gap:4px}.amt input{grid-column:1/3;text-align:center;font-size:20px;padding:6px 4px;width:100%;box-sizing:border-box}.amt .sm{padding:4px 0}
+.tabmenu{position:absolute;left:0;right:0;top:100%;z-index:30;background:#000;border:1px solid var(--fg);display:flex;flex-direction:column}.tabmenu button{border:0;border-bottom:1px solid var(--line);text-align:left;padding:10px 12px;text-transform:uppercase;letter-spacing:.04em;font-size:12px}.tabmenu button.on{background:var(--fg);color:#000}
+.combat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px;border:1px solid var(--line);position:sticky;bottom:0;background:#000;z-index:6}.combat.on{border-color:var(--bad)}.combat .go{padding:10px 16px}
+.ab{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:8px 10px;cursor:pointer;text-align:left;background:transparent;width:100%}
+.ab .box{width:16px;height:16px;border:1px solid var(--fg);flex:none;margin-top:2px}
+.ab.on .box{background:var(--fg)}
+.ab.on{border-color:var(--fg);background:#141414;color:var(--fg)}
+.ab .t{flex:1}
+.ab .t b{color:var(--hi)}
+.ab .t .d{color:var(--dim);font-size:13px}
+.ab .t .r{font-size:11px;color:var(--dim);margin-top:3px}
+.ab .c{font-size:12px;white-space:nowrap}
+.ab.off,.ab:disabled{opacity:1;border-color:#333;cursor:default}
+.ab.off .t b,.ab.off .c{color:#8c8c8c}
+.ab.off .t .d,.ab.off .t .dim{color:#7a7a7a}
+.ab.off .box{border-color:#666}
+.ab.off .t .r{color:#8c8c8c}
+.ab.broken{border-color:var(--bad)}
+.ab.broken .t .r{color:var(--bad)}
+.abil{display:flex;flex-direction:column;gap:6px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.nst{min-width:28px;padding:0 6px}
+.rollbar{display:flex;align-items:center;margin-top:10px}
+.cols>div{min-width:0}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.dim{color:var(--dim)}
+.bad{color:var(--bad)}
+.warn{color:var(--warn)}
+.big{font-size:22px;color:var(--hi)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.stat{border:1px solid var(--line);padding:8px;text-align:center}
+.stat .v{font-size:22px;color:var(--hi)}
+.stats.wide{display:flex;flex-wrap:wrap}.stats.wide .stat{flex:1 1 auto}.stats.wide .v{white-space:nowrap}
+.stat .t{font-size:11px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+.aspect{border:1px solid var(--line);margin-bottom:10px}
+.aspect .ah{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);gap:8px}
+.aspect .ah b{text-transform:uppercase;letter-spacing:.14em}
+.aspect.main{border-color:var(--fg)}
+.tag{font-size:10px;letter-spacing:.14em;border:1px solid var(--fg);padding:1px 5px;text-transform:uppercase;margin-left:6px}
+.score{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;gap:8px;border-bottom:1px dashed #222}
+.score:last-child{border-bottom:0}
+.score .nm{flex:1}
+.score .cap{font-size:11px;color:var(--dim)}
+.num{min-width:28px;text-align:center;font-size:16px;color:var(--hi)}
+.num.bad{color:var(--bad)}
+.rollbtn{min-width:64px}
+.pool{font-size:13px}
+.pool b{font-size:18px}
+.list .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed #262626;padding:6px 0;flex-wrap:wrap}
+.list .it:last-child{border-bottom:0}
+.list .it .grow{min-width:140px}
+.list small{color:var(--dim)}
+.cond{display:flex;flex-wrap:wrap;gap:6px}
+.bar{height:8px;border:1px solid var(--line);margin-top:6px}
+.bar i{display:block;height:100%;background:var(--fg)}
+.log{max-height:300px;overflow:auto;font-size:13px}
+.log div{border-bottom:1px dashed #222;padding:4px 0}
+.log .crit{color:var(--good)}
+.log .fumble{color:var(--bad)}
+.log b{color:var(--hi)}
+.rollout{border:1px solid var(--fg);padding:10px;margin-bottom:10px;min-height:48px}
+.rollout .tot{font-size:28px;color:var(--hi)}
+.mode-play .edit-only{display:none!important}
+.mode-edit .play-only{display:none!important}
+.note{color:var(--dim);font-size:12px;border-left:2px solid var(--line);padding-left:8px;margin-top:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--fg);color:#000;padding:7px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.rollpop{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);width:min(420px,92vw);background:#000;border:1px solid var(--fg);padding:10px 14px;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none;z-index:8}
+.rollpop.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.rollpop .tot{font-size:30px;color:var(--hi)}
+.confirm{border:1px solid var(--bad);padding:8px;margin-top:8px}
+.sticky{position:sticky;top:0;background:var(--bg);z-index:5;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.lvlup{border:1px solid var(--good);color:var(--good);padding:8px 10px;margin-bottom:12px}
+.small{font-size:12px}
+label.chk input{accent-color:#fff}
+label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--dim);font-size:12px}
+.hidden{display:none}
+.dd{position:relative}
+.dd-img{width:20px;height:20px;object-fit:contain;flex:none;display:inline-block;vertical-align:middle;margin-right:8px}
+.dd-l{display:flex;align-items:center}
+.dd-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-color:var(--fg);padding:7px 10px}
+.dd-btn .dd-lab{flex:1;text-transform:uppercase;letter-spacing:.12em}
+.dd-meta{color:var(--dim);font-size:12px}
+.dd-list{position:absolute;left:0;right:0;top:100%;z-index:20;background:#000;border:1px solid var(--fg);border-top:0;max-height:340px;overflow:auto}
+.dd-opt{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid #222;text-align:left;padding:8px 10px;background:#000}
+.dd-opt:hover{background:#151515;color:var(--hi)}
+.dd-opt.on{background:var(--fg);color:#000}
+.dd-opt.on .dd-meta{color:#333}
+.sdesc{display:block;font-size:11px;color:#8a8a8a;font-weight:normal;margin-top:2px;line-height:1.3}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="rollpop" id="rollpop" data-act="hidepop"></div>
+<script>
+"use strict";
+/* ===== Rules (3MC 2E chapter 1 + KOS decisions, see design/player-companion.md) ===== */
+const ASPECTS = {
+  body:  {label:"Body",   scores:["agility","stamina","strength"]},
+  mind:  {label:"Mind",   scores:["awareness","insight","resilience"]},
+  spirit:{label:"Spirit", scores:["charisma","conviction","fortune"]}
+};
+const STAT_DESC = {
+  body:"Physical speed, toughness and power.", mind:"Senses, knowledge and mental strength.", spirit:"Personality, faith and luck.",
+  agility:"Speed, reflexes and aim. Hit rolls, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Heavy weapons, carrying, Armor Potential.",
+  awareness:"Noticing things. Senses, spotting danger, aiming at range.", insight:"Understanding. Reading people, maps and tech.", resilience:"Mental toughness. Resisting fear, pain and control.",
+  charisma:"Persuading, leading and deceiving.", conviction:"Faith and resolve. Oaths and holding your ground.", fortune:"Luck. When chance decides."
+};
+const SCORE_LABEL = {agility:"Agility",stamina:"Stamina",strength:"Strength",awareness:"Awareness",insight:"Insight",resilience:"Resilience",charisma:"Charisma",conviction:"Conviction",fortune:"Fortune"};
+const COST = {aspect:3, score:1, ability:1};
+const MAX_LEVEL = 15, SECOND_MAIN_LEVEL = 9;
+const pointsAt = lvl => 6 + 3*(lvl-1);
+const ORIGINS = ["Human (Earth-born)","Human (colony-born)","Red Army clone","Mutant","Variant","Aetherin","Stikrok"];
+const ORIGIN_NOTE = {
+  "Aetherin":"Playable, but you must follow the Aetherin's characteristics. People are surprised to see one.",
+  "Stikrok":"Playable, but you must follow the Stikroks' characteristics. Most humans resent you on sight.",
+  "Mutant":"Agree on the mutation with the GM in one sentence.",
+  "Variant":"Born exceptionally Small or Large."
+};
+const SIZES = ["Small","Medium","Large"];
+/* Weapon frames from the book: default die, Defensive Potential, damage score */
+const FRAMES = {
+  unarmed:{label:"Unarmed", die:"1d4-1", dp:1, dmg:"str"},
+  fast:   {label:"Fast",    die:"1d4",   dp:2, dmg:"agi"},
+  mid:    {label:"Mid",     die:"1d6",   dp:5, dmg:"best"},
+  strong: {label:"Strong",  die:"1d12",  dp:6, dmg:"str"},
+  ultra:  {label:"Ultra",   die:"2d8",   dp:8, dmg:"str"}
+};
+const CONDITIONS = ["Bleeding","Burning","Poisoned","Draining","Paralysed","Crippled leg","Crippled arm","Crippled head","Lost leg","Lost arm","Unconscious"];
+const DOT = {Bleeding:5,Burning:5,Poisoned:5,Draining:10}; // HP lost each round
+
+/* ===== Catalog (items and effects by ID) ===== */
+let CATALOG = {items:{}, effects:{}};
+let CURRENCIES = [];
+fetch("data/currencies.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CURRENCIES=d.currencies||[];if(ch) render()}).catch(()=>{});
+const heldTotal = cid => ch.items.filter(i=>i.holds===cid).reduce((t,i)=>t+(+i.amount||0),0);
+const billsOf = c => {const v=(ch.wallet||{})[c.id]; return v==null?{}:typeof v==="number"?{1:v}:v;};
+const valueOf = c => c.heldIn?heldTotal(c.id):c.bills?Object.entries(billsOf(c)).reduce((t,[d,n])=>t+(+d)*(+n||0),0):(+((ch.wallet||{})[c.id])||0);
+const piecesOf = c => c.heldIn?0:c.bills?Object.values(billsOf(c)).reduce((t,n)=>t+(+n||0),0):(+((ch.wallet||{})[c.id])||0);
+const itemsValue = () => ch.items.filter(i=>!i.ammo).reduce((t,i)=>t+(+(i.worth??((CATALOG.items[i.id]||{}).value))||0)*(+i.qty||0),0)+ch.weapons.reduce((t,w)=>t+(+w.worth||0),0);
+const netWorth = () => CURRENCIES.reduce((t,c)=>t+valueOf(c)*c.rate,0)+itemsValue();
+const moneyWeight = () => CURRENCIES.reduce((t,c)=>t+piecesOf(c)*(c.weight||0),0);
+const moneyVolume = () => CURRENCIES.reduce((t,c)=>t+piecesOf(c)*(c.volume||0),0);
+const unitOf = c => ({drs:"DRS $",scf:"XRP",nfp:"RM",old:"",gold:"Gold",lfs:"IOU",ucc:"ETH"})[c.id]??"";
+const curMeta = c => {const v=valueOf(c);return v?`${fmtG(v)} ${unitOf(c)}`.trim():"none"};
+const tierOfAb = base => [3,2,1].find(t=>ch.abilities.some(a=>a.id===`${base}-${t}`))||0;
+const maxKg = () => Math.max(15,15+10*sc("strength"))+[0,10,20,30][tierOfAb("strong-back")];
+const maxVolL = () => 5000+[0,2000,4000,6000][tierOfAb("pack-mule")];
+const gearWeight = () => ch.items.reduce((t,i)=>t+(+i.weight||0)*(+i.qty||0),0)+ch.weapons.reduce((t,w)=>t+(+w.weight||0),0)+(ch.armors||[]).reduce((t,a)=>t+(+a.weight||0),0)*[1,.75,.5,.25][tierOfAb("armor-training")];
+const gearVolume = () => ch.items.reduce((t,i)=>t+(+i.volume||0)*(+i.qty||0),0)+ch.weapons.reduce((t,w)=>t+(+w.volume||0),0)+(ch.armors||[]).reduce((t,a)=>t+(+a.volume||0),0)*(hasAb("efficient-packer")?.5:1);
+const fmtL = n => (Math.round(n*1000)/1000).toLocaleString("en-US",{maximumFractionDigits:3});
+
+const fmtG = n => (Math.round(n*1000)/1000).toLocaleString("en-US",{maximumFractionDigits:3});
+let FACTIONS=[];
+fetch("data/factions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{FACTIONS=(d.factions||d)||[];if(ch) render()}).catch(()=>{});
+function credCurrency(f){ // a faction's money: its own, or the nearest parent faction's, else Gold
+  for(let x=f,n=0;x&&n<8;x=FACTIONS.find(y=>y.id===x.parent),n++){const c=CURRENCIES.find(c=>c.faction===x.name&&!c.heldIn);if(c) return c}
+  return CURRENCIES.find(c=>c.id==="gold")||{id:"gold",name:"Gold",rate:1};}
+function debtFor(f,gold){const c=credCurrency(f);return {faction:{id:f.id,name:f.name,flag:f.flag||""},currency:c.id,currencyName:c.name,amount:Math.ceil(gold/c.rate*100)/100,gold:Math.round(gold*1000)/1000};}
+/* money in and out of the wallet, in a currency's own units */
+const r2 = n => Math.round(n*100)/100;
+function setBills(c,b){ch.wallet=ch.wallet||{};const o={};for(const d of c.bills) if(b[d]>0) o[d]=b[d];ch.wallet[c.id]=o;}
+function takeMoney(c,amt){ // false if you don't have that much
+  if(amt<=0||valueOf(c)+1e-9<amt) return false;
+  if(c.heldIn){let r=amt;for(const it of ch.items.filter(i=>i.holds===c.id)){const t=Math.min(+it.amount||0,r);it.amount=r2((+it.amount||0)-t);r=r2(r-t);if(r<=0) break}return true}
+  if(c.bills){const b={...billsOf(c)},ds=[...c.bills].sort((x,y)=>y-x);let r=amt;
+    for(const d of ds){while((b[d]||0)>0&&d<=r+1e-9){b[d]--;r=r2(r-d)}}
+    if(r>0){const d=[...c.bills].sort((x,y)=>x-y).find(d=>(b[d]||0)>0&&d>r);if(!d) return false;b[d]--;let ch_=r2(d-r); // break a bigger bill, get change
+      for(const e of ds){while(e<=ch_+1e-9){b[e]=(b[e]||0)+1;ch_=r2(ch_-e)}}}
+    setBills(c,b);return true}
+  ch.wallet=ch.wallet||{};ch.wallet[c.id]=r2((+ch.wallet[c.id]||0)-amt);return true;}
+function giveMoney(c,amt){ // returns what was actually added (bills are whole units)
+  if(amt<=0) return 0;
+  if(c.heldIn){const st_=ch.items.find(i=>i.holds===c.id);if(!st_) return 0;st_.amount=r2((+st_.amount||0)+amt);return amt}
+  if(c.bills){amt=Math.floor(amt);const b={...billsOf(c)};let r=amt;for(const d of [...c.bills].sort((x,y)=>y-x)){while(d<=r){b[d]=(b[d]||0)+1;r-=d}}setBills(c,b);return amt}
+  ch.wallet=ch.wallet||{};ch.wallet[c.id]=r2((+ch.wallet[c.id]||0)+amt);return amt;}
+const fullUnit = c => c.bills?(unitOf(c)||c.name):c.name;
+function renderExchange(){
+  if(!ui.exch) return `<button class="sm" data-act="exch" style="margin-top:8px">Exchange currency</button>`;
+  const cs=CURRENCIES, from=cs.find(c=>c.id===ui.exFrom)||cs[0], to=cs.find(c=>c.id===ui.exTo)||cs[1]||cs[0], amt=+ui.exAmt||0;
+  let get=amt*from.rate/to.rate; get=to.bills?Math.floor(get):r2(get);
+  const noStick=to.heldIn&&!ch.items.some(i=>i.holds===to.id);
+  const ok=amt>0&&from.id!==to.id&&amt<=valueOf(from)+1e-9&&get>0&&!noStick;
+  return `<div class="note" style="margin-top:10px"><b>Exchange currency</b>
+    <div class="warn small" style="margin:6px 0">⚠ You need to be at an exchange post.</div>
+    <div class="row"><span class="dim small">From</span>${dropdown("exfrom",from.id,cs.map(x=>({value:x.id,label:x.name,meta:curMeta(x),img:x.flag||""})))}</div>
+    <div class="row" style="margin-top:6px"><span class="dim small">To</span>${dropdown("exto",to.id,cs.map(x=>({value:x.id,label:x.name,meta:`${x.rate} g`,img:x.flag||""})))}</div>
+    <div class="row" style="margin-top:6px"><input type="number" min="0" step="any" id="exAmt" value="${ui.exAmt||""}" placeholder="0" style="width:110px;text-align:right"><span class="dim small">${esc(fullUnit(from))} → <b id="exGet">${fmtG(get)}</b> ${esc(fullUnit(to))}</span></div>
+    ${noStick?`<div class="bad small">You need an ETH Stick to hold Ethereum.</div>`:amt>valueOf(from)+1e-9?`<div class="bad small">You only have ${fmtG(valueOf(from))} ${esc(fullUnit(from))}.</div>`:""}
+    ${to.bills&&amt>0?`<div class="dim small">Bills only come whole: anything under 1 ${esc(fullUnit(to))} is lost.</div>`:""}
+    <div class="row" style="margin-top:8px"><button class="sm go" data-act="doexch" ${ok?"":"disabled"}>Exchange</button><button class="sm" data-act="noexch">Cancel</button></div></div>`;
+}
+function renderDebt(){
+  const d=ch.debt; if(!d||!d.gold) return "";
+  let h=`<div class="note" style="margin-top:10px;border-color:var(--bad)">Debt <b class="bad">${fmtG(d.amount)}</b> ${esc(d.currencyName)} to <b>${esc(d.faction.name)}</b> <small class="dim">(${fmtG(d.gold)} g of gold)</small>`;
+  if(ui.pay){const c=CURRENCIES.find(x=>x.id===d.currency)||{id:d.currency,name:d.currencyName,rate:1},have=valueOf(c),amt=+ui.payAmt||0;
+    return h+`<div class="small dim" style="margin:8px 0">Pay in ${esc(d.currencyName)}. You have <b>${fmtG(have)}</b> ${esc(fullUnit(c))}.</div>
+    <div class="row"><input type="number" min="0" step="any" id="payAmt" value="${ui.payAmt||""}" placeholder="0" style="width:110px;text-align:right"><span class="dim small">${esc(fullUnit(c))}</span>
+      <button class="sm" data-act="paymax">Max</button></div>
+    ${amt>have+1e-9?`<div class="bad small">You don't have that much ${esc(d.currencyName)}. Exchange some first.</div>`:""}
+    <div class="row" style="margin-top:8px"><button class="sm go" data-act="dopay" ${amt>0&&amt<=have+1e-9&&amt<=d.amount+1e-9?"":"disabled"}>Pay</button><button class="sm" data-act="nopay">Cancel</button></div></div>`;}
+  if(!ui.transfer) return h+` <button class="sm" data-act="pay" style="margin-left:8px">Pay debt</button> <button class="sm" data-act="transfer">Transfer debt</button></div>`;
+  const pick=FACTIONS.find(f=>f.id===ui.transferTo);
+  h+=`<div class="warn small" style="margin:8px 0">⚠ You need your Game Master's approval to transfer a debt.</div>
+    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
+    <div class="row" style="margin-top:8px"><button class="sm go" data-act="dotransfer" ${pick?"":"disabled"}>Transfer${pick?` to ${esc(pick.name)}`:""}</button><button class="sm" data-act="notransfer">Cancel</button></div></div>`;
+  return h;
+}
+fetch("data/items.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CATALOG={items:d.items||{},effects:d.effects||{}}}).catch(()=>{});
+
+/* ===== Storage ===== */
+const KEY="kos-characters-v1", CUR="kos-current-v1";
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+function saveAll(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function getCur(){try{return localStorage.getItem(CUR)}catch(e){return null}}
+function setCur(id){try{localStorage.setItem(CUR,id)}catch(e){}}
+let chars = loadAll();
+let ch = null;
+let mode = "edit";
+let advDice = 0;
+let ui = {confirmDelete:false, lvlup:false, lastRoll:null, importOpen:false, dd:"", curSel:""};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function blank(){
+  return {id:uid(), name:"", player:"", origin:ORIGINS[0], size:"Medium", level:1, main:[],
+    aspects:{body:0,mind:0,spirit:0},
+    scores:{agility:0,stamina:0,strength:0,awareness:0,insight:0,resilience:0,charisma:0,conviction:0,fortune:0},
+    abilities:[], hp:null, vesperite:0, resources:[], conditions:[],
+    weapons:[{id:"",name:"Unarmed",frame:"unarmed",die:"1d4-1",dp:1,ap:0,ep:0,hit:0,dmgBonus:0,equipped:true}],
+    armor:{name:"",ap:0,ep:0}, items:[], effects:[], techniques:[], notes:"", log:[]};
+}
+function persist(){
+  if(!ch) return;
+  const i=chars.findIndex(c=>c.id===ch.id);
+  if(i<0) chars.unshift(ch); else chars[i]=ch;
+  saveAll(chars); setCur(ch.id);
+}
+
+/* ===== Derived ===== */
+function isMain(a){return ch.main.includes(a)}
+function aspectOf(s){for(const a in ASPECTS) if(ASPECTS[a].scores.includes(s)) return a}
+/* ch.aspects / ch.scores are the character's real values; ch.mods holds what the race added (not paid for). */
+const MOD=()=>ch.mods||{aspects:{},capped:{},free:ch.bonus||{}};
+const am=a=>(MOD().aspects||{})[a]||0, fr=s=>(MOD().free||{})[s]||0, cm=s=>(MOD().capped||{})[s]||0;
+const boughtA=a=>ch.aspects[a]-am(a), boughtS=s=>ch.scores[s]-cm(s)-fr(s);
+function baseCap(s){const a=aspectOf(s);return isMain(a)?ch.aspects[a]*2:ch.aspects[a]}
+function scoreCap(s){return Math.max(baseCap(s),0)+fr(s)}
+const overCap=s=>{const c=sc(s)-fr(s);return c>0&&c>baseCap(s)};
+function maxMains(){return ch.level>=SECOND_MAIN_LEVEL?2:1}
+function spent(){
+  let p=0;
+  for(const a in ch.aspects){p+=boughtA(a)*COST.aspect}
+  if(ch.main[0] && boughtA(ch.main[0])>0) p-=COST.aspect; // first point of the first Main Aspect is free
+  for(const s in ch.scores) p+=boughtS(s)*COST.score;
+  for(const ab of ch.abilities) p+=(+ab.pts||0);
+  return p;
+}
+const budget=()=>pointsAt(ch.level);
+const left=()=>budget()-spent();
+const sc=s=>ch.scores[s]||0;
+const MAX_HP = 300; // a player character never has more than 300 HP
+function maxHP(){return Math.min(MAX_HP,(10+sc("stamina"))*ch.level)}
+function movement(){const t=[3,2,1].find(t=>ch.abilities.some(a=>a.id==="sprinter-"+t))||0;return 25+5*sc("stamina")+[0,5,10,15][t]}
+/* ===== Equip: what's in your hands ===== */
+const EQ_SZ={Light:"Small",Medium:"Medium",Heavy:"Heavy",Colossal:"Colossal"};
+const isMeleeLike = w => w.type==="Melee"||w.type==="Shield";
+const eqProf = w => !w.type||!EQ_SZ[w.size]?null:(isMeleeLike(w)?EQ_SZ[w.size].toLowerCase()+"-melee":w.size.toLowerCase()+"-ranged");
+const eqDual = w => !w.type||!EQ_SZ[w.size]?null:(isMeleeLike(w)?"dual-"+EQ_SZ[w.size].toLowerCase():"dual-"+w.size.toLowerCase()+"-ranged");
+const dualName = w => isMeleeLike(w)?`Dual Wield: ${EQ_SZ[w.size]}`:`Dual Wield: ${w.size} Ranged`;
+const profName = w => isMeleeLike(w)?`${EQ_SZ[w.size]} Melee Proficiency`:`${w.size} Ranged Proficiency`;
+function equipBlock(list,i,has,str){ // "" if it can be equipped, else the reason
+  const w=list[i];
+  if(w.type&&w.size==="Heavy"&&(str??0)<1) return "Needs Strength 1 to lift";
+  if(w.type&&w.size==="Colossal"&&(str??0)<2) return "Needs Strength 2 to lift";
+  const on=list.filter((x,k)=>k!==i&&x.equipped&&x.type);
+  if(!w.type||!on.length) return "";
+  if(on.length>=2) return "Both hands are full";
+  const o=on[0];
+  if(w.precision||o.precision) return "Precision type weapons can't be dual wielded";
+  const sh=[w,o].filter(x=>x.type==="Shield");
+  if(sh.length===1) return has(eqDual(sh[0]))?"":`Needs ${dualName(sh[0])}`;
+  for(const x of [w,o]) if(!has(eqDual(x))) return `Needs ${dualName(x)}`;
+  return "";
+}
+const untrained=(w,has)=>{const p=eqProf(w);return !!(p&&!has(p));};
+function fixEquip(list,has,str){ // unequip anything you no longer qualify for
+  let changed=false;
+  for(let k=0;k<list.length;k++){const w=list[k]; if(!w.equipped||!w.type) continue; w.equipped=false; if(equipBlock(list,k,has,str)) changed=true; else w.equipped=true;}
+  return changed;
+}
+function equipToggle(list,i){const w=list[i]; if(w.equipped){w.equipped=false;} else {if(!w.type) list.forEach(x=>x.equipped=false); else list.forEach(x=>{if(!x.type) x.equipped=false}); w.equipped=true;}}
+function eqDPParts(list,dpOf,label){ // equipped: best weapon DP + every shield's DP
+  const on=list.filter(x=>x.equipped), sh=on.filter(x=>x.type==="Shield"), wp=on.filter(x=>x.type!=="Shield").sort((a,b)=>dpOf(b)-dpOf(a));
+  const parts=[...(wp[0]?[wp[0]]:[]),...sh];
+  const total=parts.reduce((t,x)=>t+dpOf(x),0);
+  return {total, text:parts.length?parts.map(x=>`${label(x)} ${dpOf(x)}`).join(" + ")+(parts.length>1?` = ${total}`:""):"Nothing equipped"};
+}
+
+const hasAb = id => ch.abilities.some(a=>a.id===id);
+const eqList = () => ch.weapons.filter(w=>w.equipped);
+function eqWeapon(){return eqList()[0]||null}
+function AP(){return (+ch.armor.ap||0)+sc("strength")+eqList().reduce((t,w)=>t+(+w.ap||0),0)}
+function EP(){return (+ch.armor.ep||0)+sc("agility")+eqList().reduce((t,w)=>t+(+w.ep||0),0)}
+function DP(){return eqDPParts(ch.weapons,w=>+w.dp||0,w=>esc(w.name)).total}
+function PP(){return AP()+DP()+EP()}
+function dmgScore(w){const f=FRAMES[w.frame]||FRAMES.mid;
+  if(f.dmg==="agi") return sc("agility"); if(f.dmg==="str") return sc("strength");
+  return Math.max(sc("agility"),sc("strength"));}
+function problems(){
+  const out=[];
+  if(!ch.main.length) out.push("Pick a Main Aspect.");
+  if(left()<0) out.push(`${-left()} point${left()===-1?"":"s"} over budget.`);
+  for(const s in ch.scores) if(overCap(s)) out.push(`${SCORE_LABEL[s]} is above its cap (${scoreCap(s)}).`);
+  if(ch.main.length>maxMains()) out.push(`A second Main Aspect needs level ${SECOND_MAIN_LEVEL}.`);
+  return out;
+}
+
+/* ===== Dice ===== */
+function rollDie(n){return 1+Math.floor(Math.random()*n)}
+function parseDice(expr){
+  const m=String(expr).replace(/\s/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/i);
+  if(!m) return null; return {n:+(m[1]||1), s:+m[2], mod:+(m[3]||0)};
+}
+function rollD20(label,bonus){
+  const n=1+Math.abs(advDice), rolls=[];for(let i=0;i<n;i++) rolls.push(rollDie(20));
+  const kept=advDice>0?Math.max(...rolls):advDice<0?Math.min(...rolls):rolls[0];
+  const r={label, kind:"d20", rolls, kept, bonus, total:kept+bonus, adv:advDice, t:Date.now()};
+  pushRoll(r);
+}
+function rollDamage(label,expr,bonus){
+  const d=parseDice(expr); if(!d){toast("Bad die: "+expr);return}
+  const rolls=[];for(let i=0;i<d.n;i++) rolls.push(rollDie(d.s));
+  const sum=rolls.reduce((a,b)=>a+b,0);
+  const total=Math.max(0,sum+d.mod+bonus);
+  pushRoll({label, kind:"dmg", expr, rolls, bonus:d.mod+bonus, total, t:Date.now()});
+}
+function pushRoll(r){ch.log.unshift(r);ch.log=ch.log.slice(0,40);ui.lastRoll=r;persist();render();
+  const p=$("rollpop"), nat=r.kind==="d20"&&r.kept===20?" <span class='small' style='color:var(--good)'>NAT 20</span>":r.kind==="d20"&&r.kept===1?" <span class='small bad'>NAT 1</span>":"";
+  p.innerHTML=`<div class="small dim">${esc(r.label)}</div><div class="tot">${r.total}${nat}</div><div class="small dim">${esc(rollText(r))}</div>`;
+  p.classList.add("show");clearTimeout(pushRoll.h);pushRoll.h=setTimeout(()=>p.classList.remove("show"),3500);}
+function rollText(r){
+  if(r.kind==="d20"){
+    const adv=r.adv>0?` adv×${r.adv}`:r.adv<0?` dis×${-r.adv}`:"";
+    return `${r.label}: d20${adv} [${r.rolls.join(", ")}] ${r.bonus>=0?"+":"−"} ${Math.abs(r.bonus)} = ${r.total}`;
+  }
+  return `${r.label}: ${r.expr} [${r.rolls.join(", ")}] ${r.bonus>=0?"+":"−"} ${Math.abs(r.bonus)} = ${r.total}`;
+}
+function rollClass(r){return r.kind==="d20"?(r.kept===20?"crit":r.kept===1?"fumble":""):""}
+
+/* ===== Helpers ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sgn=n=>(n>=0?"+":"−")+Math.abs(n);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),1500)}
+
+/* ===== Render ===== */
+function render(){
+  const app=$("app");
+  if(!ch){app.innerHTML=renderPicker();return}
+  fixEquip(ch.weapons,hasAb,sc("strength")); if(!ch.weapons.some(w=>w.equipped)){const u=ch.weapons.find(w=>!w.type);if(u) u.equipped=true}
+  if(ch.hp===null||ch.hp===undefined) ch.hp=maxHP();
+  const probs=problems();
+  app.className="wrap mode-"+mode;
+  app.innerHTML=`
+  <header>
+    <div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div>
+    <h1>${esc(ch.name||"Unnamed character")}</h1></div>
+    <div class="row">
+      <button data-act="mode" data-v="play" class="${mode==="play"?"on":""}">Play</button>
+      <button data-act="mode" data-v="edit" class="${mode==="edit"?"on":""}">Edit</button>
+      <button data-act="close">Characters</button>
+    </div>
+  </header>
+  ${ui.lvlup?`<div class="lvlup">Level ${ch.level}! You have ${left()} point${left()===1?"":"s"} to spend.${ch.level===SECOND_MAIN_LEVEL?" You can now pick a second Main Aspect.":""} Raise Aspects and scores anywhere in a settlement; learn special abilities at the matching establishment. <button class="sm" data-act="lvlok">OK</button></div>`:""}
+  <div class="sticky">
+    <div class="row">
+      <span class="pool">Points <b class="${left()<0?"bad":""}">${left()}</b> <span class="dim">/ ${budget()} at level ${ch.level}</span></span>
+      <span class="grow"></span>
+      <span class="dim small">Rolls:</span>
+      <button class="sm ${advDice<0?"on":""}" data-act="adv" data-v="-1">Dis</button>
+      <span class="num">${advDice>0?"+"+advDice:advDice<0?advDice:"0"}</span>
+      <button class="sm ${advDice>0?"on":""}" data-act="adv" data-v="1">Adv</button>
+      <button class="sm" data-act="adv" data-v="0">Clear</button>
+    </div>
+    ${probs.length?`<div class="warn small" style="margin-top:6px">${probs.map(esc).join(" ")}</div>`:""}
+  </div>
+
+  ${renderRollBar()}
+  ${sheetTabs()}
+  <div class="tabpanel">${SHEET_TABS[ui.tab||0][1]()}</div>
+  ${combatBar()}`;
+  addSteppers();
+}
+const SHEET_TABS=[["Vitals",()=>renderVitals()],["Weapons & Asterlink",()=>renderWeapons()+renderAsterlink()],["Aspects",()=>renderAspects()],["Special abilities",()=>renderAbilities()],["Carry & gear",()=>renderCarry()+renderGear()],["Wallet",()=>renderWallet()],["Identity, notes & file",()=>renderIdentity()+`<div class="panel"><h2>Notes</h2><textarea data-bind="notes" placeholder="Background, oaths, contacts…">${esc(ch.notes)}</textarea></div>`+renderFile()]];
+function combatBar(){
+  const c=ch.combat;
+  if(!c) return `<div class="combat"><button class="go" data-act="combat" style="width:100%;padding:14px;font-size:16px">Initiate combat</button></div>`;
+  const dot=Object.entries(DOT).filter(([k])=>ch.conditions.includes(k));
+  return `<div class="combat on"><span>Combat · <b>Round ${c.round}</b></span>${dot.length?`<span class="small warn">Each round: ${dot.map(([k,n])=>`${k} −${n}`).join(", ")} HP</span>`:""}
+    <span class="grow"></span><button class="go" data-act="nextround">Next round</button><button data-act="endfight">End fight</button></div>`;
+}
+const WT_M=["Melee","Medium range","Long range","Extreme range","Shield"];
+const WS_M={Light:{weight:500,volume:1,frame:"fast",dp:1},Medium:{weight:1500,volume:6,frame:"mid",dp:2},Heavy:{weight:3000,volume:10,frame:"strong",dp:3},Colossal:{weight:6000,volume:20,frame:"ultra",dp:4}};
+function weaponMaker(){
+  const w=ui.newW=ui.newW||{type:"Melee",size:"Medium",tier:0}, S=WS_M[w.size], ranged=w.type!=="Melee"&&w.type!=="Shield";
+  return `<div style="margin-top:10px;border:1px solid var(--line);padding:10px">
+    <div class="row"><input class="grow nf" data-o="newW" data-f="name" value="${esc(w.name||"")}" placeholder="Weapon name"></div>
+    <textarea class="nf" data-o="newW" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(w.desc||"")}</textarea>
+    <div class="lbl">Type</div><div class="row">${WT_M.map(t=>`<button class="sm ${w.type===t?"on":""}" data-act="nwtype" data-v="${t}">${t}</button>`).join("")}</div>
+    <div class="lbl">Size</div><div class="row">${Object.keys(WS_M).map(z=>`<button class="sm ${w.size===z?"on":""}" data-act="nwsize" data-v="${z}">${z}</button>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><span class="dim small">Weight</span><input type="text" inputmode="decimal" class="nf" data-o="newW" data-f="weight" value="${w.weight??S.weight}" style="width:80px;text-align:right"><span class="dim small">g</span>
+      <span class="dim small">Volume</span><input type="text" inputmode="decimal" class="nf" data-o="newW" data-f="volume" value="${w.volume??S.volume}" style="width:60px;text-align:right"><span class="dim small">L</span>
+      <span class="dim small">Worth</span><input type="text" inputmode="decimal" class="nf" data-o="newW" data-f="worth" value="${w.worth??""}" placeholder="0" style="width:70px;text-align:right"><span class="dim small">g of gold</span></div>
+    <div class="row" style="margin-top:6px"><span class="dim small">DP</span><input type="text" inputmode="numeric" class="nf" data-o="newW" data-f="dp" value="${w.dp??S.dp}" style="width:50px;text-align:right">
+      <span class="dim small">${w.type==="Shield"?"Shield Proficiency doubles it, each tier adds +1":`Damage modifier: ${w.size==="Light"||w.size==="Medium"?"Agility":"Strength"}`}</span></div>
+    ${ranged?`<div class="row" style="margin-top:6px"><span class="dim small">Ammo type</span><input class="grow nf" data-o="newW" data-f="ammo" value="${esc(w.ammo||"")}" placeholder="e.g. 9mm, vesper cell">
+      <span class="dim small">Mag</span><input type="text" inputmode="numeric" class="nf" data-o="newW" data-f="mag" value="${w.mag??""}" placeholder="0" style="width:60px;text-align:right">
+      <button class="sm ${w.precision?"on":""}" data-act="nwprec">${w.precision?"■":"□"} Precision type</button></div>`:""}
+    <div class="lbl">Modifier</div>${tierRow("nwtier",w.tier||0)}
+    <div class="row" style="margin-top:8px"><button data-act="addweapon">Add weapon</button></div>
+  </div>`;
+}
+/* number steppers: − and + on each side, the box can still be typed in */
+let NSID=0;
+function addSteppers(){document.querySelectorAll('#app input[type=number]:not([data-ns])').forEach(inp=>{const k=++NSID;inp.dataset.ns=k; if(!inp.getAttribute("inputmode")) inp.setAttribute("inputmode",(inp.step&&inp.step!=="any"&&!String(inp.step).includes("."))?"numeric":"decimal");
+  inp.insertAdjacentHTML("beforebegin",`<button class="pm nst" data-act="nstep" data-for="${k}" data-d="-1" tabindex="-1">−</button>`);
+  inp.insertAdjacentHTML("afterend",`<button class="pm nst" data-act="nstep" data-for="${k}" data-d="1" tabindex="-1">+</button>`);});}
+function nstep(el){const inp=document.querySelector(`input[data-ns="${el.dataset.for}"]`);if(!inp) return;
+  const stp=(inp.step&&inp.step!=="any")?+inp.step:1, mn=inp.min!==""?+inp.min:-Infinity, mx=inp.max!==""?+inp.max:Infinity;
+  const v=Math.round(((+inp.value||0)+stp*(+el.dataset.d))*1000)/1000; inp.value=Math.min(mx,Math.max(mn,v));
+  inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}
+function sheetTabs(){const t=ui.tab||0;
+  return `<nav class="tabs"><button class="arrow" data-act="tab" data-v="-1" aria-label="Previous">◀</button>
+  <div class="tablist" style="position:relative"><button class="tab on" data-act="tabmenu" aria-expanded="${!!ui.tabMenu}"><span class="tt">${esc(SHEET_TABS[t][0])} ${ui.tabMenu?"▲":"▼"}</span><span class="small" style="margin-left:10px;color:#555">${t+1} / ${SHEET_TABS.length}</span></button>
+  ${ui.tabMenu?`<div class="tabmenu">${SHEET_TABS.map(([n],k)=>`<button class="${k===t?"on":""}" data-act="gotab" data-v="${k}">${String(k+1).padStart(2,"0")} · ${esc(n)}</button>`).join("")}</div>`:""}</div>
+  <button class="arrow" data-act="tab" data-v="1" aria-label="Next">▶</button></nav>`;}
+function renderRollBar(){const r=ui.lastRoll;
+  return `<div class="rollbar"><button class="sm" data-act="rolls" style="min-width:120px">Rolls ${ui.rolls?"▲":"▼"}</button>${r?`<span class="small dim" style="margin-left:10px">Last: ${esc(r.label)} <b style="color:var(--fg)">${r.total}</b></span>`:""}</div>
+  ${ui.rolls?renderRolls():""}`;}
+
+function renderPicker(){
+  return `<header><div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div><h1>Characters</h1></div></header>
+  <div class="panel">
+    <h2>On this device</h2>
+    <div class="list">${chars.length?chars.map(c=>`<div class="it"><div class="grow"><b>${esc(c.name||"Unnamed")}</b> <small>Level ${c.level} · ${esc(c.origin)}${c.faction?" · "+esc(c.faction.abbr||c.faction.name):""}</small></div><button class="sm" data-act="open" data-id="${c.id}">Open</button></div>`).join(""):`<div class="dim">No characters yet.</div>`}</div>
+    <div class="row" style="margin-top:12px">
+      <a href="create/"><button>Create character</button></a>
+      <button data-act="importfile">Import file</button>
+    </div>
+    <div class="note">Characters are saved in this browser only. Make a character in Character creation, then bring its file here with Import file. Use Export on a character to keep a backup or move it to another device.</div>
+  </div>`;
+}
+
+let RACES=[],CHROM={};
+fetch("data/races.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{RACES=d.races||[];if(ch) render()}).catch(()=>{});
+fetch("data/chromosomes.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CHROM=d;if(ch) render()}).catch(()=>{});
+function portraitBlock(){
+  if(ch.portrait) return `<img src="${ch.portrait}" alt="Portrait" style="width:160px;height:160px;object-fit:cover;border:1px solid var(--fg);margin-bottom:10px">`;
+  const r=RACES.find(x=>ch.race&&x.id===ch.race.id), a=r?CHROM[r.art]||{}:{}, art=a[ch.chromosomes]||a.any||Object.values(a)[0];
+  return art?`<div style="overflow-x:auto;margin-bottom:10px;border:1px solid var(--line);padding:6px"><pre class="art" style="font-size:5px;line-height:1;margin:0;font-family:var(--font)">${esc(art)}</pre></div>`:"";
+}
+function renderIdentity(){
+  return `<div class="panel"><h2>Character</h2>
+  <div class="row" style="margin-bottom:8px">
+    <input class="grow" data-bind="name" placeholder="Name" value="${esc(ch.name)}">
+    <input class="grow" data-bind="player" placeholder="Player" value="${esc(ch.player)}">
+  </div>
+  ${portraitBlock()}
+  <div class="row edit-only" style="margin:-4px 0 10px">
+    <label><input type="file" id="portraitIn" accept="image/*" style="display:none"><span class="sm" style="border:1px solid var(--fg);padding:4px 10px;cursor:pointer;display:inline-block">${ch.portrait?"Change picture":"Add image"}</span></label>
+    ${ch.portrait?`<button class="sm" data-act="noportrait">Remove image</button>`:""}<span class="dim small">Shrunk to 256 px and saved in the character file.</span></div>
+  <div class="row">
+    ${ch.race?`<span>${esc(ch.origin)}${ch.chromosomes?` · ${esc(ch.chromosomes)}`:""} · ${esc(ch.size)}</span>`:`<select data-bind="origin">${ORIGINS.map(o=>`<option ${o===ch.origin?"selected":""}>${esc(o)}</option>`).join("")}</select>
+    <select data-bind="size">${SIZES.map(o=>`<option ${o===ch.size?"selected":""}>${o}</option>`).join("")}</select>`}
+    <span class="dim">Level</span><span class="num">${ch.level}</span>
+    <button class="sm edit-only" data-act="lvl" data-v="-1" ${ch.level<=1?"disabled":""}>−</button>
+    <button class="sm" data-act="levelup" ${ch.level>=MAX_LEVEL?"disabled":""}>Level up</button>
+  </div>
+  ${ch.faction?`<div class="row" style="margin-top:8px">${ch.faction.flag?`<img src="${esc(ch.faction.flag)}" alt="" style="width:22px;height:22px;object-fit:contain">`:""}<span>${esc(ch.faction.name)}</span>${ch.background?`<span class="dim">· ${esc(ch.background.name)}</span>`:""}</div>${ch.background&&ch.background.desc?`<div class="note">${esc(ch.background.desc)}</div>`:""}`:""}
+  ${!ch.race&&ORIGIN_NOTE[ch.origin]?`<div class="note">${esc(ORIGIN_NOTE[ch.origin])}</div>`:""}
+  </div>`;
+}
+
+function renderAspects(){
+  let h=`<div class="panel"><h2>Aspects &amp; Ability Scores <span class="dim small edit-only">Aspect ${COST.aspect} pts · score ${COST.score} pt</span></h2>`;
+  for(const a in ASPECTS){
+    const main=isMain(a), canMain=!main&&ch.main.length<maxMains();
+    h+=`<div class="aspect ${main?"main":""}"><div class="ah">
+      <div><b>${ASPECTS[a].label}</b>${main?`<span class="tag">Main</span>`:""}<div class="sdesc">${STAT_DESC[a]}</div></div>
+      <div class="row">
+        <span class="edit-only">${main?`<button class="sm" data-act="unmain" data-a="${a}">Unset main</button>`:canMain?`<button class="sm" data-act="main" data-a="${a}">Set main</button>`:""}</span>
+        <button class="pm edit-only" data-act="asp" data-a="${a}" data-v="-1" ${boughtA(a)<=(main&&ch.main[0]===a?1:0)?"disabled":""}>−</button>
+        <span class="num">${ch.aspects[a]}</span>
+        <button class="pm edit-only" data-act="asp" data-a="${a}" data-v="1">+</button>
+      </div></div>`;
+    for(const s of ASPECTS[a].scores){
+      const v=sc(s), cap=scoreCap(s);
+      h+=`<div class="score">
+        <span class="nm">${SCORE_LABEL[s]} <span class="cap edit-only">max ${cap}</span><span class="sdesc">${STAT_DESC[s]}</span></span>
+        <button class="pm edit-only" data-act="sc" data-s="${s}" data-v="-1" ${boughtS(s)<=0?"disabled":""}>−</button>
+        <span class="num ${overCap(s)?"bad":""}">${v}</span>
+        <button class="pm edit-only" data-act="sc" data-s="${s}" data-v="1" ${v-fr(s)+1>baseCap(s)?"disabled":""}>+</button>
+        <button class="sm rollbtn play-only" data-act="roll" data-s="${s}">d20 ${sgn(v)}</button>
+      </div>`;
+    }
+    h+=`</div>`;
+  }
+  h+=`<div class="note edit-only">An Ability Score can't go above its Aspect, or twice its Aspect under a Main Aspect. The first point of your Main Aspect is free.</div></div>`;
+  return h;
+}
+
+let ABIL=[],ABCATS=[];
+fetch("data/abilities.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{ABIL=d.abilities||[];ABCATS=d.categories||[];if(ch) render()}).catch(()=>{});
+const abById=id=>ABIL.find(a=>a.id===id);
+function abReqParts(r,met){const out=[];
+  for(const k in (r.aspects||{})) if(!met||(ch.aspects[k]||0)<r.aspects[k]) out.push(`${ASPECTS[k].label} ${r.aspects[k]}`);
+  for(const k in (r.scores||{})) if(!met||sc(k)<r.scores[k]) out.push(`${SCORE_LABEL[k]} ${r.scores[k]}`);
+  for(const k of (r.abilities||[])) if(!met||!hasAb(k)) out.push((abById(k)||{name:k}).name);
+  return out;}
+function abMissing(a){const r=a.req||{},m=abReqParts(r,true);if(r.any&&!r.any.some(x=>abReqParts(x,true).length===0)) m.push(r.any.map(x=>abReqParts(x,false).join(" + ")).join(" or "));return m;}
+function abReqText(a){const r=a.req||{},o=abReqParts(r,false);if(r.any) o.push(r.any.map(x=>abReqParts(x,false).join(" + ")).join(" or "));return o.join(", ")||"none";}
+function renderAbilities(){
+  const list=`<div class="list">${ch.abilities.length?ch.abilities.map((ab,i)=>`<div class="it">
+    <div class="grow"><b>${esc(ab.name)}</b> <small>${ab.pts} pt${ab.pts==1?"":"s"}</small>${ab.note?`<div class="small dim">${esc(ab.note)}</div>`:""}</div>
+    ${ab.id&&ABIL.length?"":`<button class="sm edit-only" data-act="del" data-list="abilities" data-i="${i}">Remove</button>`}</div>`).join(""):`<div class="dim">None yet.</div>`}</div>`;
+  if(mode!=="edit"||!ABIL.length) return `<div class="panel"><h2>Special abilities</h2>${list}<div class="note">Special abilities cost 1 point each. Learn new ones at the establishment that teaches them. Click Edit to add or remove them.</div></div>`;
+  const pts=left();
+  const rows=ABIL.map(a=>{const on=hasAb(a.id),miss=abMissing(a),afford=on||a.cost<=pts;return {a,on,miss,ok:on||(miss.length===0&&afford),afford};});
+  const card=r=>{const broken=r.on&&r.miss.length;
+    const why=r.on?(broken?`Missing: ${r.miss.join(", ")}`:`Requires: ${abReqText(r.a)}`):r.miss.length?`Needs: ${r.miss.join(", ")}`:!r.afford?"Not enough points":`Requires: ${abReqText(r.a)}`;
+    return `<button class="ab ${r.on?"on":""} ${!r.ok?"off":""} ${broken?"broken":""}" data-act="abtoggle" data-id="${r.a.id}" ${!r.ok&&!r.on?"disabled":""}>
+      <span class="box"></span><span class="t"><b>${esc(r.a.name)}</b> <span class="dim small">· ${esc(r.a.where||"")}</span><div class="d">${esc(r.a.desc)}</div><div class="r">${esc(why)}</div></span>
+      <span class="c">${r.a.cost} pt${r.a.cost==1?"":"s"}</span></button>`;};
+  const cats=ABCATS.length?ABCATS:[...new Set(ABIL.map(a=>a.category))];
+  if(!cats.includes(ui.abCat)) ui.abCat=cats[0];
+  const inC=(r,c)=>r.a.category===c||(r.a.also||[]).includes(c);
+  const meta=c=>{const rs=rows.filter(r=>inC(r,c));const tk=rs.filter(r=>r.on).length,av=rs.filter(r=>!r.on&&r.ok).length;return [tk?tk+" taken":"",av?av+" available":"",(!tk&&!av)?rs.length+" locked":""].filter(Boolean).join(" · ");};
+  const rs=rows.filter(r=>inC(r,ui.abCat)), sorted=[...rs.filter(r=>r.on),...rs.filter(r=>!r.on&&r.ok),...rs.filter(r=>!r.on&&!r.ok)];
+  const custom=ch.abilities.map((ab,i)=>({ab,i})).filter(x=>!x.ab.id||!abById(x.ab.id));
+  return `<div class="panel"><h2>Special abilities <span class="dim small" style="text-transform:none;letter-spacing:0">${pts} point${pts===1?"":"s"} left</span></h2>
+  ${dropdown("abcat",ui.abCat,cats.map(c=>({value:c,label:c,meta:meta(c)})))}
+  <div class="abil" style="margin-top:10px">${sorted.map(card).join("")||`<div class="dim small">None yet.</div>`}</div>
+  ${custom.length?`<div class="lbl" style="margin-top:10px">Other (from the GM)</div><div class="list">${custom.map(({ab,i})=>`<div class="it"><div class="grow"><b>${esc(ab.name)}</b> <small>${ab.pts} pt</small></div><button class="sm" data-act="del" data-list="abilities" data-i="${i}">Remove</button></div>`).join("")}</div>`:""}
+  <div class="row" style="margin-top:8px">
+    <input class="grow" id="abName" placeholder="Other special ability (from the GM)">
+    <input type="number" id="abPts" value="1" min="1" title="Points">
+    <input class="grow" id="abNote" placeholder="Effect">
+    <button data-act="addab">Add</button>
+  </div></div>`;
+}
+
+const PROTO_LV=["Idle","I","II","III","IV","V","VI","VII","VIII"];
+const PROTO_DMG={"proto-vesper-beam":l=>l===0?"1d6":l===1?"2d6":`${l}d10`,"proto-vesper-surge":l=>l===0?"1d10":l===1?"2d10":`${l+1}d12`};
+const PROTO_ROLL={"proto-vesper-beam":"hit","proto-vesper-surge":"hit","proto-illusion":"roll-off vs Awareness","proto-mind-tap":"roll-off vs Awareness","proto-nightmare-loop":"roll-off vs Resilience"};
+const protoName = a => a.name.replace(/^Protocol: /,"");
+function protoRow(a,top,per,used){
+  ui.plv=ui.plv||{}; const l=Math.min(ui.plv[a.id]??0,top), left=l?per-Math.min(+used[l]||0,per):Infinity, ins=sc("insight"), dmg=PROTO_DMG[a.id], kind=PROTO_ROLL[a.id];
+  return `<div class="it" style="flex-wrap:wrap"><div class="grow" style="min-width:220px"><b>${esc(protoName(a))}</b>${a.note?`<div class="small dim">${esc(a.note)}</div>`:""}</div>
+  <div style="width:100%;margin-top:6px" class="row">
+    ${PROTO_LV.slice(0,top+1).map((n,k)=>`<button class="sm ${k===l?"on":""}" data-act="plv" data-id="${a.id}" data-v="${k}">${n}</button>`).join("")}
+  </div>
+  <div style="width:100%;margin-top:6px" class="row">
+    <button class="sm go" data-act="pcast" data-id="${a.id}" ${left<=0?`disabled title="No ${PROTO_LV[l]} uses left"`:""}>${kind?`${kind==="hit"?"Hit":"Roll-off"} ${sgn(ins+l)}`:"Use"} · ${PROTO_LV[l]}</button>
+    ${dmg?`<button class="sm" data-act="pdmg" data-id="${a.id}">Dmg ${dmg(l)} ${sgn(ins)}</button>`:""}
+    <span class="dim small">${l?`${left} ${PROTO_LV[l]} use${left===1?"":"s"} left`:"Idle: free"}${kind&&kind!=="hit"?` · ${kind}`:""}</span>
+  </div></div>`;
+}
+function renderAsterlink(){
+  const top=Math.max(0,Math.min(8,sc("insight"))), per=Math.max(0,sc("awareness")), used=ch.protoUsed||{};
+  const known=ch.abilities.filter(a=>(a.id||"").startsWith("proto-"));
+  let grid="";
+  for(let l=1;l<=top;l++){const u=Math.min(+used[l]||0,per);
+    grid+=`<div class="row" style="margin:3px 0"><span style="width:44px"><b>${PROTO_LV[l]}</b></span>${Array.from({length:per},(_,k)=>`<button class="sm ${k<u?"on":""}" data-act="proto" data-l="${l}" data-k="${k}" title="${k<u?"Used":"Ready"}">${k<u?"■":"□"}</button>`).join("")}<span class="dim small">${per-u} / ${per} left</span></div>`;}
+  return `<div class="panel"><h2>Asterlink · Protocol usage <button class="sm" data-act="infusion">Infusion (rest)</button></h2>
+  <div class="stats">
+    <div class="stat"><div class="v">${PROTO_LV[top]}</div><div class="t">Highest level (Insight)</div></div>
+    <div class="stat"><div class="v">${per}</div><div class="t">Uses per level (Awareness)</div></div>
+    <div class="stat"><div class="v">${2*sc("resilience")}</div><div class="t">Concentration (rounds)</div></div>
+  </div>
+  <div style="margin-top:10px"><div class="row" style="margin:3px 0"><span style="width:44px"><b>Idle</b></span><span class="dim small">No uses spent</span></div>${grid||`<div class="dim small">Insight 1 unlocks level I protocols.</div>`}</div>
+  <div class="lbl" style="margin-top:10px">Protocols you know</div>
+  <div class="list">${known.length?known.map(a=>protoRow(a,top,per,used)).join(""):`<div class="dim small">None yet: protocols are learned as special abilities.</div>`}
+  ${ch.techniques.map((t,i)=>`<div class="it"><div class="grow"><b>${esc(t.name)}</b>${t.note?`<div class="small dim">${esc(t.note)}</div>`:""}</div><button class="sm edit-only" data-act="del" data-list="techniques" data-i="${i}">×</button></div>`).join("")}</div>
+  <div class="row edit-only" style="margin-top:8px">
+    <input class="grow" id="teName" placeholder="Other protocol (from the GM)">
+    <input class="grow" id="teNote" placeholder="Notes">
+    <button data-act="addte">Add</button>
+  </div>
+  <div class="note">Click a box to mark a use. You can use a protocol at any level up to your Insight. Uses come back with a vesperite infusion, which needs a rest. Idle protocols cost no uses.</div>
+  </div>`;
+}
+
+const RES_DEF=[ // special ability → uses and when they come back
+  {ids:["lucky-3","lucky-2","lucky-1"],name:"Lucky (reroll)",max:id=>+id.slice(-1),reset:"session"},
+  {ids:["close-call"],name:"Close Call",max:()=>1,reset:"fight"},
+  {ids:["absolution"],name:"Absolution",max:()=>1,reset:"rest"},
+  {ids:["second-wind"],name:"Second Wind",max:()=>1,reset:"rest"},
+  {ids:["lorekeeper"],name:"Lorekeeper",max:()=>1,reset:"session"},
+  {ids:["networker"],name:"Networker",max:()=>1,reset:"settlement"}];
+const RESET_TXT={session:"per session",fight:"per fight",rest:"per rest",settlement:"per settlement"};
+function myResources(){const out=[];for(const d of RES_DEF){const id=d.ids.find(hasAb);if(id) out.push({key:d.ids[d.ids.length-1],name:d.name,max:d.max(id),reset:d.reset});}return out;}
+function renderResources(){
+  const rs=myResources(), used=ch.resUsed||{};
+  if(!rs.length) return `<div class="dim small">None. Special abilities like Lucky, Close Call or Absolution show up here.</div>`;
+  return `<div class="list">${rs.map(r=>{const u=Math.min(+used[r.key]||0,r.max);return `<div class="it"><div class="grow"><b>${esc(r.name)}</b> <small>${r.max} ${RESET_TXT[r.reset]}</small></div>
+    ${Array.from({length:r.max},(_,k)=>`<button class="sm ${k<u?"on":""}" data-act="resuse" data-k="${r.key}" data-n="${k}" data-max="${r.max}" title="${k<u?"Used":"Ready"}">${k<u?"■":"□"}</button>`).join("")}
+    <span class="dim small" style="min-width:60px;text-align:right">${r.max-u} left</span></div>`}).join("")}</div>
+  <div class="row" style="margin-top:6px"><button class="sm" data-act="newsession">New session</button><button class="sm" data-act="newsettle">New settlement</button><span class="dim small">Rest and End fight refill the rest.</span></div>`;
+}
+const refill = kinds => {ch.resUsed=ch.resUsed||{};for(const r of myResources()) if(kinds.includes(r.reset)) delete ch.resUsed[r.key];};
+function renderVitals(){
+  const mx=maxHP(), pct=Math.max(0,Math.min(100,ch.hp/mx*100));
+  return `<div class="panel"><h2>Vitals <button class="sm" data-act="rest">Rest</button></h2>
+  <div class="row">
+    <span class="dim">HP</span><span class="big">${ch.hp}</span><span class="dim">/ ${mx}</span>
+    <span class="grow"></span>
+    <div class="amt">
+      <button class="sm" data-act="amt" data-v="10">+10</button><button class="sm" data-act="amt" data-v="1">+1</button>
+      <input type="text" inputmode="numeric" pattern="[0-9]*" id="hpAmt" value="${ui.hpAmt??1}" aria-label="Amount">
+      <button class="sm" data-act="amt" data-v="-10">−10</button><button class="sm" data-act="amt" data-v="-1">−1</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="sm" data-act="hp" data-v="-1">Damage</button><button class="sm" data-act="hp" data-v="1">Heal</button></div>
+  </div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="stats" style="margin-top:10px">
+    <div class="stat"><div class="v">${PP()}</div><div class="t">PP</div></div>
+    <div class="stat"><div class="v">${AP()}</div><div class="t">Armor (AP)</div></div>
+    <div class="stat"><div class="v">${DP()}</div><div class="t">Defense (DP)</div></div>
+    <div class="stat"><div class="v">${EP()}</div><div class="t">Evasion (EP)</div></div>
+    <div class="stat"><div class="v">${AP()+EP()}</div><div class="t">PP vs traps</div></div>
+    <div class="stat"><div class="v">${movement()} ft</div><div class="t">Movement</div></div>
+  </div>
+  <div class="lbl" style="margin-top:12px">Limited uses <span style="text-transform:none;letter-spacing:0">· from your special abilities</span></div>
+  ${renderResources()}
+  <div class="lbl" style="margin-top:12px">Conditions</div>
+  <div class="cond">${CONDITIONS.map(c=>`<button class="sm ${ch.conditions.includes(c)?"on":""}" data-act="cond" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  </div>`;
+}
+
+function renderRolls(){
+  const r=ui.lastRoll;
+  return `<div class="panel"><h2>Rolls <button class="sm" data-act="clearlog">Clear</button></h2>
+  <div class="rollout">${r?`<div class="small dim">${esc(r.label)}</div><div class="tot ${rollClass(r)==="crit"?"good":""}">${r.total}${r.kind==="d20"&&r.kept===20?" <span class='small' style='color:var(--good)'>NAT 20</span>":r.kind==="d20"&&r.kept===1?" <span class='small bad'>NAT 1</span>":""}</div><div class="small dim">${esc(rollText(r))}</div>`:`<span class="dim">Switch to Play and tap a score or weapon to roll.</span>`}</div>
+  <div class="row" style="margin-bottom:8px">${["1d4","1d6","1d8","1d10","1d12","1d20"].map(d=>`<button class="sm" data-act="die" data-d="${d}">${d.slice(1)}</button>`).join("")}</div>
+  <div class="log">${ch.log.slice(r?1:0).map(x=>`<div class="${rollClass(x)}">${esc(rollText(x))}</div>`).join("")}</div>
+  </div>`;
+}
+
+function renderWeapons(){
+  return `<div class="panel"><h2>Weapons</h2>
+  <div class="small dim" style="margin-bottom:6px">In hand (DP): <span style="color:var(--fg)">${eqDPParts(ch.weapons,w=>+w.dp||0,w=>esc(w.name)).text}</span></div>
+  <div class="list">${ch.weapons.map((w,i)=>{const f=FRAMES[w.frame]||FRAMES.mid;const hit=sc("agility")+(+w.hit||0);const db=dmgScore(w)+(+w.dmgBonus||0);
+    return `<div class="it">
+    <div class="grow"><b>${esc(w.name)}</b>${w.tier?` <small style="color:${["#f2f2f2","#4caf50","#3d7bff","#a259ff","#e0b04a","#6fd8ff"][w.tier]}">+${w.tier}</small>`:""} <small>${w.type?esc(w.type)+" · ":""}${f.label} · ${esc(w.die)} · DP ${w.dp}${+w.ap?` · AP ${sgn(+w.ap)}`:""}${+w.ep?` · EP ${sgn(+w.ep)}`:""}${w.id?` · ${esc(w.id)}`:""}${w.ammo?` · ammo: ${esc(w.ammo)}`:""}${(w.mods||[]).length?` · ${w.mods.map(x=>`${({body:"Body",mind:"Mind",spirit:"Spirit"})[x.stat]||SCORE_LABEL[x.stat]||x.stat} ${x.value>0?"+":""}${x.value}`).join(", ")}`:""}${w.worth?` · ${w.worth} g`:""}</small>${w.desc?`<div class="small dim">${esc(w.desc)}</div>`:""}</div>
+    ${(()=>{const why=equipBlock(ch.weapons,i,hasAb,sc("strength"));return (w.equipped?`<button class="sm on" data-act="equip" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="equip" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`)+(untrained(w,hasAb)?` <small class="warn">no proficiency: disadvantage</small>`:"")})()}
+    <button class="sm" data-act="atk" data-i="${i}">Hit ${sgn(hit)}</button>
+    <button class="sm" data-act="dmg" data-i="${i}">Dmg ${esc(w.die)} ${sgn(db)}</button>
+    <button class="sm" data-act="del" data-list="weapons" data-i="${i}">Drop</button>
+    </div>`}).join("")}</div>
+  ${weaponMaker()}
+  <div class="note">Hit = d20 + Agility. Damage adds Agility (Fast), the better of Agility or Strength (Mid), or Strength (Strong, Ultra). The weapon in hand counts toward PP.</div>
+  </div>`;
+}
+
+function renderCarry(){
+  const w=moneyWeight()+gearWeight(), v=moneyVolume()+gearVolume(), kg=w/1000, ow=kg>maxKg(), ov=v>maxVolL();
+  const k=n=>(Math.round(n*100)/100).toLocaleString("en-US"), m3=l=>(Math.round(l)/1000).toLocaleString("en-US",{maximumFractionDigits:3});
+  return `<div class="panel"><h2>Carry</h2>
+  <div class="stats wide">
+    <div class="stat"><div class="v ${ow?"bad":""}">${k(kg)} / ${maxKg()} kg</div><div class="t">Weight</div></div>
+    <div class="stat"><div class="v ${ov?"bad":""}">${m3(v)} / ${m3(maxVolL())} m³</div><div class="t">Volume</div></div>
+  </div>
+  ${ow||ov?`<div class="warn small" style="margin-top:6px">${[ow?"Too heavy: −2 Strength":"",ov?"Too bulky: −2 Agility":""].filter(Boolean).join(" · ")}. Special abilities that need those points stop working.</div>`:""}
+  <div class="small dim" style="margin-top:6px">Money ${k(moneyWeight()/1000)} kg · Gear and armor ${k(gearWeight()/1000)} kg.</div>
+  </div>`;
+}
+
+function renderWallet(){
+  if(!CURRENCIES.some(c=>c.id===ui.curSel)) ui.curSel=(CURRENCIES[0]||{}).id;
+  const c=CURRENCIES.find(x=>x.id===ui.curSel);
+  let body="";
+  if(c){
+    body+=`<div class="note" style="margin:8px 0">${esc(c.mechanic||"")} Worth ${c.rate} g of gold per ${esc(unitOf(c)||"unit")}.</div>`;
+    if(c.bills){const b=billsOf(c);
+      body+=`<div class="list">${c.bills.map(d=>{const n=+b[d]||0;return `<div class="it"><div class="grow"><b>${d}</b> <small>${esc(unitOf(c)||c.name)} bill · = ${fmtG(d*n)}</small></div>
+        <button class="pm" data-act="bill" data-c="${c.id}" data-d="${d}" data-v="-1" ${n<=0?"disabled":""}>−</button><span class="num">${n}</span><button class="pm" data-act="bill" data-c="${c.id}" data-d="${d}" data-v="1">+</button></div>`}).join("")}</div>
+        <div class="small dim">${piecesOf(c)} bills · ${fmtG(valueOf(c))} ${esc(unitOf(c)||c.name)} · weighs ${fmtG(piecesOf(c)*c.weight)} g</div>`;}
+    else if(c.heldIn){const sticks=ch.items.map((it,i)=>({it,i})).filter(x=>x.it.holds===c.id);
+      body+=`<div class="list">${sticks.length?sticks.map(({it,i})=>`<div class="it"><div class="grow"><b>${esc(it.name)}</b></div><input type="number" min="0" step="any" class="held" data-i="${i}" value="${it.amount||""}" placeholder="0" style="width:100px;text-align:right"><small>ETH</small><button class="sm" data-act="del" data-list="items" data-i="${i}">×</button></div>`).join(""):`<div class="dim small">No sticks. Add one with ID ETH-STICK below.</div>`}</div>`;}
+    else body+=`<div class="row"><span class="grow">${esc(c.name)}</span><input type="number" min="0" step="any" class="wal" data-c="${c.id}" value="${(ch.wallet||{})[c.id]??""}" placeholder="0" style="width:120px;text-align:right"></div>`;
+  }
+  return `<div class="panel"><h2>Wallet</h2>
+  ${dropdown("cur",ui.curSel,CURRENCIES.map(x=>({value:x.id,label:x.name,meta:curMeta(x),img:x.flag||""})))}
+  ${body}
+  <div class="row" style="margin-top:8px"><span class="dim">Net worth</span><span class="big ${netWorth()<0?"bad":""}" id="netw">${fmtG(netWorth())}</span><span class="dim">g of gold</span></div>
+  ${renderDebt()}
+  ${renderExchange()}
+  </div>`;
+}
+function dropdown(id,current,options){
+  const open=ui.dd===id, cur=options.find(o=>o.value===current)||options[0]||{label:"",meta:""};
+  return `<div class="dd ${open?"open":""}"><button class="dd-btn" data-act="dd" data-id="${id}">${cur.img!==undefined?(cur.img?`<img class="dd-img" src="${esc(cur.img)}" alt="">`:`<span class="dd-img"></span>`):""}<span class="dd-lab">${esc(cur.label)}</span><span class="dd-meta">${esc(cur.meta||"")}</span><span class="dd-car">${open?"▴":"▾"}</span></button>
+    ${open?`<div class="dd-list" ${id==="abcat"?`style="max-height:none"`:""}>${options.map(o=>`<button class="dd-opt ${o.value===current?"on":""}" data-act="ddpick" data-id="${id}" data-v="${esc(o.value)}"><span class="dd-l">${o.img!==undefined?(o.img?`<img class="dd-img" src="${esc(o.img)}" alt="">`:`<span class="dd-img"></span>`):""}${esc(o.label)}</span><span class="dd-meta">${esc(o.meta||"")}</span></button>`).join("")}</div>`:""}</div>`;
+}
+
+const TIERS_M=[["Common","#f2f2f2"],["Uncommon","#4caf50"],["Rare","#3d7bff"],["Epic","#a259ff"],["Legendary","#e0b04a"],["Mythic","#6fd8ff"]];
+const SLOTS_M=[["head","Head"],["torso","Torso"],["arms","Arms"],["legs","Legs"]];
+const tierRow=(k,cur)=>`<div class="row" style="gap:4px">${TIERS_M.map(([n,c],t)=>`<button class="sm ${cur===t?"on":""}" style="color:${cur===t?"#000":c};border-color:${c};${cur===t?`background:${c}`:""}" data-act="${k}" data-v="${t}">+${t}</button>`).join("")}</div>`;
+function renderGear(){
+  const nf=ui.newItem=ui.newItem||{tier:0}, na=ui.newArmor=ui.newArmor||{slot:"torso",tier:0};
+  const kg=n=>(Math.round(n/10)/100).toLocaleString("en-US");
+  return `<div class="panel"><h2>Armor</h2>
+  <div class="list">${(ch.armors||[]).length?ch.armors.map((a,i)=>`<div class="it"><div class="grow"><b style="color:${TIERS_M[a.tier||0][1]}">${esc(a.name)}</b> <small>${esc(a.slot||"")} · AP ${(+a.ap||0)+(+a.tier||0)} · ${kg(+a.weight||0)} kg · ${(+a.volume||0)/1000} m³</small>${a.desc?`<div class="small dim">${esc(a.desc)}</div>`:""}</div>
+    <button class="sm" data-act="del" data-list="armors" data-i="${i}">Drop</button></div>`).join(""):`<div class="dim small">No armor.</div>`}</div>
+  <div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
+    <div class="row">${SLOTS_M.map(([k,l])=>`<button class="sm ${na.slot===k?"on":""}" data-act="naslot" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><input class="grow nf" data-o="newArmor" data-f="name" value="${esc(na.name||"")}" placeholder="${SLOTS_M.find(x=>x[0]===na.slot)[1]} armor name"></div>
+    <textarea class="nf" data-o="newArmor" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(na.desc||"")}</textarea>
+    <div class="row" style="margin-top:6px"><span class="dim small">AP</span><input type="text" inputmode="numeric" class="nf" data-o="newArmor" data-f="ap" value="${na.ap??""}" placeholder="0" style="width:60px;text-align:right">
+      <span class="dim small">Weight</span><input type="text" inputmode="decimal" class="nf" data-o="newArmor" data-f="kg" value="${na.kg??(na.slot==="torso"?4:2)}" style="width:60px;text-align:right"><span class="dim small">kg</span>
+      <span class="dim small">Volume</span><input type="text" inputmode="decimal" class="nf" data-o="newArmor" data-f="m3" value="${na.m3??(na.slot==="torso"?2:1)}" style="width:60px;text-align:right"><span class="dim small">m³</span></div>
+    <div class="lbl">Modifier (adds AP)</div>${tierRow("natier",na.tier||0)}
+    <div class="row" style="margin-top:8px"><button data-act="addarmor">Add armor${(ch.armors||[]).some(a=>a.slot===na.slot)?" (replaces your "+na.slot+" armor)":""}</button></div>
+  </div></div>
+  <div class="panel"><h2>Items</h2>
+  <div class="list">${ch.items.map((it,i)=>`<div class="it"><div class="grow"><b style="color:${TIERS_M[it.tier||0][1]}">${esc(it.name)}</b> <small>${it.weight!=null?fmtG(it.weight)+" g":"? g"} · ${it.volume!=null?fmtL(it.volume)+" L":"? L"}${it.worth?` · ${fmtG(it.worth)} g of gold`:""}</small>${it.desc?`<div class="small dim">${esc(it.desc)}</div>`:""}</div>
+    ${it.holds?`<input type="number" min="0" step="any" class="held" data-i="${i}" value="${it.amount||""}" placeholder="0" style="width:100px;text-align:right" title="Amount held">`
+      :`<button class="pm" data-act="qty" data-i="${i}" data-v="-1">−</button><span class="num">${it.qty}</span><button class="pm" data-act="qty" data-i="${i}" data-v="1">+</button>`}
+    <button class="sm" data-act="del" data-list="items" data-i="${i}">Drop</button></div>`).join("")||`<div class="dim small">Nothing yet.</div>`}</div>
+  <div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
+    <div class="row"><input class="grow nf" data-o="newItem" data-f="name" value="${esc(nf.name||"")}" placeholder="Item name"></div>
+    <textarea class="nf" data-o="newItem" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(nf.desc||"")}</textarea>
+    <div class="row" style="margin-top:6px"><span class="dim small">Weight</span><input type="text" inputmode="decimal" class="nf" data-o="newItem" data-f="weight" value="${nf.weight??""}" placeholder="0" style="width:80px;text-align:right"><span class="dim small">g</span>
+      <span class="dim small">Volume</span><input type="text" inputmode="decimal" class="nf" data-o="newItem" data-f="volume" value="${nf.volume??""}" placeholder="0" style="width:70px;text-align:right"><span class="dim small">L</span>
+      <span class="dim small">Worth</span><input type="text" inputmode="decimal" class="nf" data-o="newItem" data-f="worth" value="${nf.worth??""}" placeholder="0" style="width:70px;text-align:right"><span class="dim small">g of gold</span></div>
+    <div class="lbl">Modifier</div>${tierRow("nitier",nf.tier||0)}
+    <div class="row" style="margin-top:8px"><button data-act="additem">Add item</button></div>
+  </div>
+  ${ch.effects.length?`<div class="lbl" style="margin-top:12px">Effects</div><div class="list">${ch.effects.map((it,i)=>`<div class="it"><div class="grow"><b>${esc(it.name)}</b>${it.desc?`<div class="small dim">${esc(it.desc)}</div>`:""}</div><button class="sm" data-act="del" data-list="effects" data-i="${i}">×</button></div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+function renderFile(){
+  return `<div class="panel"><h2>File</h2>
+  <div class="row">
+    <button data-act="export">Export file</button>
+    <button data-act="copyjson">Copy as text</button>
+    <button data-act="importfile">Import file</button>
+    <span class="grow"></span>
+    <button class="danger" data-act="askdel">Delete</button>
+  </div>
+  ${ui.confirmDelete?`<div class="confirm">Delete ${esc(ch.name||"this character")} from this device? This can't be undone. <button class="sm danger" data-act="dodel">Delete</button> <button class="sm" data-act="nodel">Cancel</button></div>`:""}
+  </div>`;
+}
+
+/* ===== Actions ===== */
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function act(el){
+  const a=el.dataset.act, v=+el.dataset.v;
+  switch(a){
+    case "new": ch=blank(); mode="edit"; persist(); break;
+    case "open": ch=chars.find(c=>c.id===el.dataset.id); mode="play"; setCur(ch.id); ui.lastRoll=ch.log[0]||null; break;
+    case "close": ch=null; ui.confirmDelete=false; break;
+    case "mode": mode=el.dataset.v; break;
+    case "adv": advDice=el.dataset.v==="0"?0:clamp(advDice+v,-2,2); break;
+    case "lvl": ch.level=clamp(ch.level+v,1,MAX_LEVEL); if(ch.main.length>maxMains()) ch.main=ch.main.slice(0,maxMains()); ch.hp=Math.min(ch.hp,maxHP()); break;
+    case "levelup": if(ch.level<MAX_LEVEL){const old=maxHP();ch.level++;ch.hp+=maxHP()-old;ui.lvlup=true;mode="edit";} break;
+    case "lvlok": ui.lvlup=false; break;
+    case "main": if(!ch.main.includes(el.dataset.a)&&ch.main.length<maxMains()){ch.main.push(el.dataset.a); if(boughtA(el.dataset.a)<1) ch.aspects[el.dataset.a]+=1-boughtA(el.dataset.a);} break;
+    case "unmain": ch.main=ch.main.filter(x=>x!==el.dataset.a); break;
+    case "asp": {const k=el.dataset.a;const min=(ch.main[0]===k)?1:0;if(v<0&&boughtA(k)<=min) break;ch.aspects[k]+=v;break}
+    case "sc": {const s=el.dataset.s;if(v<0&&boughtS(s)<=0) break;if(v>0&&sc(s)-fr(s)+1>baseCap(s)) break;ch.scores[s]+=v; const old=ch.hp; if(s==="stamina") ch.hp=clamp(old+v*ch.level,0,maxHP()); break}
+    case "roll": rollD20(SCORE_LABEL[el.dataset.s]+" check", sc(el.dataset.s)); return;
+    case "die": rollDamage("Roll", el.dataset.d, 0); return;
+    case "atk": {const w=ch.weapons[+el.dataset.i];rollD20(w.name+" hit", sc("agility")+(+w.hit||0));return}
+    case "dmg": {const w=ch.weapons[+el.dataset.i];rollDamage(w.name+" damage", w.die, dmgScore(w)+(+w.dmgBonus||0));return}
+    case "clearlog": ch.log=[]; ui.lastRoll=null; break;
+    case "amt": ui.hpAmt=Math.max(0,(parseInt($("hpAmt").value)||0)+v); break;
+    case "hp": {const n=Math.max(1,parseInt($("hpAmt").value)||1);ui.hpAmt=n;ch.hp=clamp(ch.hp+v*n,0,maxHP());break}
+    case "tab": ui.tabMenu=false; ui.tab=((ui.tab||0)+v+SHEET_TABS.length)%SHEET_TABS.length; window.scrollTo(0,0); break;
+    case "gotab": ui.tab=+el.dataset.v; ui.tabMenu=false; break;
+    case "combat": ch.combat={round:1}; toast("Combat started: round 1"); break;
+    case "nextround": {if(!ch.combat) break; let lost=0;const why=[];for(const [k,n] of Object.entries(DOT)) if(ch.conditions.includes(k)){lost+=n;why.push(k+" −"+n);}
+      ch.hp=Math.max(0,ch.hp-lost); ch.combat.round++; toast(`Round ${ch.combat.round}`+(lost?` · ${why.join(", ")} HP (${ch.hp} left)`:"")); break}
+    case "endfight": ch.combat=null; refill(["fight"]); toast("Fight over"); break;
+    case "abtoggle": {const id=el.dataset.id,a=abById(id); if(!a) break; const k=ch.abilities.findIndex(x=>x.id===id);
+      if(k>=0){const gone=new Set([id]);let grew=true;while(grew){grew=false;for(const x of ch.abilities){if(x.id&&!gone.has(x.id)&&((abById(x.id)||{}).req||{}).abilities?.some(r=>gone.has(r))){gone.add(x.id);grew=true}}}ch.abilities=ch.abilities.filter(x=>!gone.has(x.id));} else ch.abilities.push({id,name:a.name,pts:a.cost,note:a.desc,where:a.where||""}); break}
+    case "nstep": nstep(el); return;
+    case "noportrait": ch.portrait=""; break;
+    case "tabmenu": ui.tabMenu=!ui.tabMenu; break;
+    case "rolls": ui.rolls=!ui.rolls; break;
+    case "rest": ch.hp=maxHP(); refill(["rest"]); toast("Rested: HP and per-rest uses restored"); break;
+    case "resuse": {ch.resUsed=ch.resUsed||{};const k=el.dataset.k,n=+el.dataset.n,u=+ch.resUsed[k]||0;ch.resUsed[k]=n<u?n:n+1;break}
+    case "newsession": refill(["session"]); toast("New session: per-session uses restored"); break;
+    case "newsettle": refill(["settlement"]); toast("Per-settlement uses restored"); break;
+    case "plv": ui.plv=ui.plv||{}; ui.plv[el.dataset.id]=+el.dataset.v; break;
+    case "pcast": {const a=ch.abilities.find(x=>x.id===el.dataset.id); if(!a) break; const top=Math.max(0,Math.min(8,sc("insight"))), l=Math.min((ui.plv||{})[a.id]??0,top), per=Math.max(0,sc("awareness"));
+      ch.protoUsed=ch.protoUsed||{}; if(l){if((+ch.protoUsed[l]||0)>=per){toast("No "+PROTO_LV[l]+" uses left");break} ch.protoUsed[l]=(+ch.protoUsed[l]||0)+1;}
+      if(PROTO_ROLL[a.id]){rollD20(`${protoName(a)} ${PROTO_LV[l]} ${PROTO_ROLL[a.id]==="hit"?"hit":"roll-off"}`, sc("insight")+l);return}
+      toast(`${protoName(a)} used at ${PROTO_LV[l]}`); break}
+    case "pdmg": {const a=ch.abilities.find(x=>x.id===el.dataset.id), top=Math.max(0,Math.min(8,sc("insight"))), l=Math.min((ui.plv||{})[a.id]??0,top); rollDamage(`${protoName(a)} ${PROTO_LV[l]} damage`, PROTO_DMG[a.id](l), sc("insight")); return}
+    case "infusion": ch.protoUsed={}; toast("Infusion: all protocol uses restored"); break;
+    case "proto": {const l=+el.dataset.l,k=+el.dataset.k;ch.protoUsed=ch.protoUsed||{};const u=+ch.protoUsed[l]||0;ch.protoUsed[l]=k<u?k:k+1;break}
+    case "res": {const r=ch.resources[+el.dataset.i];r.cur=clamp(r.cur+v,0,r.max);break}
+    case "addres": {const n=$("rsName").value.trim();if(!n) return toast("Name the resource");const m=Math.max(1,+$("rsMax").value||1);ch.resources.push({name:n,max:m,cur:m,daily:$("rsDaily").checked});break}
+    case "cond": {const c=el.dataset.c;ch.conditions=ch.conditions.includes(c)?ch.conditions.filter(x=>x!==c):[...ch.conditions,c];break}
+    case "addab": {const n=$("abName").value.trim();if(!n) return toast("Name the ability");ch.abilities.push({name:n,pts:Math.max(0,+$("abPts").value||1),note:$("abNote").value.trim()});break}
+    case "addte": {const n=$("teName").value.trim();if(!n) return toast("Name the technique");ch.techniques.push({name:n,note:$("teNote").value.trim()});break}
+    case "nwtype": ui.newW.type=el.dataset.v; if(ui.newW.type==="Melee"||ui.newW.type==="Shield"){ui.newW.precision=false;} break;
+    case "nwsize": {const z=el.dataset.v;ui.newW.size=z;delete ui.newW.weight;delete ui.newW.volume;delete ui.newW.dp;break}
+    case "nwprec": ui.newW.precision=!ui.newW.precision; break;
+    case "nwtier": ui.newW.tier=v; break;
+    case "addweapon": {const w=ui.newW,S=WS_M[w.size],F=FRAMES[S.frame],ranged=w.type!=="Melee"&&w.type!=="Shield";
+      let dp=+(w.dp??S.dp)||0; if(w.type==="Shield") dp=dp*(hasAb("shield")?2:1)+(w.tier||0);
+      const ammo=ranged?(w.ammo||"").trim():"";
+      ch.weapons.push({id:"",name:(w.name||"").trim()||`${w.size} ${w.type==="Shield"?"shield":w.type.toLowerCase()+" weapon"}`,frame:S.frame,die:F.die,dp,ap:0,ep:0,hit:0,dmgBonus:0,equipped:false,
+        type:w.type,size:w.size,desc:w.desc||"",worth:+w.worth||0,weight:+(w.weight??S.weight)||0,volume:+(w.volume??S.volume)||0,ammo,mag:ranged?(+w.mag||0):0,tier:w.tier||0,precision:ranged&&!!w.precision});
+      if(ammo&&!ch.items.some(i=>i.ammo&&i.name===ammo)) ch.items.push({id:"",name:ammo,desc:"Ammo",qty:0,weight:0,volume:0,ammo:true});
+      ui.newW={type:w.type,size:w.size,tier:0}; break}
+    case "equip": equipToggle(ch.weapons,+el.dataset.i); if(!ch.weapons.some(w=>w.equipped)){const u=ch.weapons.find(w=>!w.type);if(u) u.equipped=true} break;
+    case "del": ch[el.dataset.list].splice(+el.dataset.i,1); if(el.dataset.list==="weapons"&&!ch.weapons.some(w=>w.equipped)&&ch.weapons[0]) ch.weapons[0].equipped=true; break;
+    case "qty": {const it=ch.items[+el.dataset.i];it.qty=Math.max(0,it.qty+v);break}
+    case "naslot": ui.newArmor.slot=el.dataset.v; delete ui.newArmor.kg; delete ui.newArmor.m3; break;
+    case "natier": ui.newArmor.tier=v; break;
+    case "nitier": ui.newItem.tier=v; break;
+    case "addarmor": {const a=ui.newArmor,t=a.slot==="torso";ch.armors=(ch.armors||[]).filter(x=>x.slot!==a.slot);
+      ch.armors.push({slot:a.slot,name:(a.name||"").trim()||SLOTS_M.find(x=>x[0]===a.slot)[1]+" armor",desc:a.desc||"",ap:+a.ap||0,tier:a.tier||0,weight:(a.kg!=null?+a.kg:(t?4:2))*1000,volume:(a.m3!=null?+a.m3:(t?2:1))*1000});
+      ui.newArmor={slot:a.slot,tier:0}; break}
+    case "additem": {const it=ui.newItem; if(!(it.name||"").trim()) return toast("Name the item");
+      ch.items.push({id:"",name:it.name.trim(),desc:it.desc||"",weight:+it.weight||0,volume:+it.volume||0,worth:+it.worth||0,tier:it.tier||0,qty:1}); ui.newItem={tier:0}; break}
+    case "export": exportFile(); return;
+    case "copyjson": copyText(JSON.stringify(ch,null,1)); return;
+    case "importfile": importFile(); return;
+    case "askdel": ui.confirmDelete=true; break;
+    case "nodel": ui.confirmDelete=false; break;
+    case "dodel": chars=chars.filter(c=>c.id!==ch.id); saveAll(chars); ch=null; ui.confirmDelete=false; render(); return;
+    case "dd": ui.dd=ui.dd===el.dataset.id?"":el.dataset.id; break;
+    case "ddpick": {const k=el.dataset.id; if(k==="abcat") ui.abCat=el.dataset.v; else if(k==="credto") ui.transferTo=el.dataset.v; else if(k==="exfrom") ui.exFrom=el.dataset.v; else if(k==="exto") ui.exTo=el.dataset.v; else ui.curSel=el.dataset.v; ui.dd=""; break}
+    case "pay": ui.pay=true; ui.payAmt=""; ui.transfer=false; break;
+    case "nopay": ui.pay=false; break;
+    case "paymax": {const d=ch.debt,c=CURRENCIES.find(x=>x.id===d.currency);ui.payAmt=String(Math.min(d.amount,c?valueOf(c):0));break}
+    case "dopay": {const d=ch.debt,c=CURRENCIES.find(x=>x.id===d.currency),amt=+ui.payAmt||0; if(!c||amt<=0||amt>d.amount+1e-9||!takeMoney(c,amt)) break;
+      d.amount=r2(d.amount-amt); d.gold=Math.round(d.amount*c.rate*1000)/1000; if(d.amount<=0) ch.debt=null; ui.pay=false; ui.payAmt=""; ch.netWorth=Math.round(netWorth()*1000)/1000; break}
+    case "exch": ui.exch=true; ui.exFrom=ui.exFrom||ui.curSel; ui.exTo=ui.exTo||"gold"; ui.exAmt=""; break;
+    case "noexch": ui.exch=false; break;
+    case "doexch": {const f=CURRENCIES.find(x=>x.id===ui.exFrom),t=CURRENCIES.find(x=>x.id===ui.exTo),amt=+ui.exAmt||0; if(!f||!t||f.id===t.id) break;
+      let get=amt*f.rate/t.rate; get=t.bills?Math.floor(get):r2(get); if(get<=0||(t.heldIn&&!ch.items.some(i=>i.holds===t.id))) break;
+      if(!takeMoney(f,amt)) break; giveMoney(t,get); ui.exch=false; ui.exAmt=""; ch.netWorth=Math.round(netWorth()*1000)/1000; break}
+    case "transfer": ui.transfer=true; ui.transferTo=""; break;
+    case "notransfer": ui.transfer=false; ui.transferTo=""; break;
+    case "dotransfer": {const f=FACTIONS.find(x=>x.id===ui.transferTo); if(!f||!ch.debt) break; 
+      ch.debt=debtFor(f,ch.debt.gold); ui.transfer=false; ui.transferTo=""; break}
+    case "bill": {const c=CURRENCIES.find(x=>x.id===el.dataset.c);const b={...billsOf(c)};const d=el.dataset.d;const n=Math.max(0,(+b[d]||0)+v);if(n) b[d]=n; else delete b[d];ch.wallet=ch.wallet||{};ch.wallet[c.id]=b;ch.netWorth=Math.round(netWorth()*1000)/1000;break}
+    case "hidepop": $("rollpop").classList.remove("show"); return;
+    default: return;
+  }
+  persist(); render();
+}
+function addById(raw){
+  const id=String(raw||"").trim().toUpperCase(); if(!id) return;
+  const it=CATALOG.items[id], ef=CATALOG.effects[id];
+  if(it){
+    if(it.type==="weapon"){const F=FRAMES[it.frame]||FRAMES.mid;
+      ch.weapons.push({id,name:it.name,frame:it.frame||"mid",die:it.die||F.die,dp:it.dp??F.dp,ap:it.ap||0,ep:it.ep||0,hit:it.hit||0,dmgBonus:it.dmgBonus||0,equipped:false,weight:it.weight??null,volume:it.volume??null});}
+    else if(it.type==="armor"){ch.armor={name:it.name,ap:it.ap||0,ep:it.ep||0,weight:it.weight??null,volume:it.volume??null};}
+    else if(it.holds){const n=ch.items.filter(x=>x.id===id).length+1; ch.items.push({id,name:`${it.name} #${n}`,desc:it.desc||"",qty:1,weight:it.weight??null,volume:it.volume??null,holds:it.holds,amount:0});}
+    else{const ex=ch.items.find(x=>x.id===id); if(ex) ex.qty++; else ch.items.push({id,name:it.name,desc:it.desc||"",qty:1,weight:it.weight??null,volume:it.volume??null});}
+    toast("Added "+it.name);
+  } else if(ef){
+    if(!ch.effects.some(x=>x.id===id)) ch.effects.push({id,name:ef.name,desc:ef.desc||""});
+    toast("Added "+ef.name);
+  } else { toast("Unknown ID"); return; }
+  persist(); render();
+}
+function exportFile(){
+  const blob=new Blob([JSON.stringify(ch,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=(ch.name||"character").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".kos.json";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function importFile(){
+  const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";
+  inp.onchange=()=>{const f=inp.files[0];if(!f) return;f.text().then(t=>{
+    try{const c=Object.assign(blank(),JSON.parse(t));if(!c.scores||!c.aspects) throw 0;
+      if(chars.some(x=>x.id===c.id)) c.id=uid();
+      ch=c;mode="play";ui.lastRoll=ch.log[0]||null;persist();render();toast("Imported "+(c.name||"character"));
+    }catch(e){toast("Not a character file")}})};
+  inp.click();
+}
+function copyText(t){
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied"),()=>{
+    const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast("Copied")}catch(e){toast("Copy failed")}ta.remove();});
+}
+
+/* ===== Events ===== */
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");
+  if(ui.dd&&!e.target.closest(".dd")){ui.dd="";if(!el){render();return}}
+  if(!el||el.type==="radio") return;act(el)});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.classList&&el.classList.contains("wal")){render();return}
+  if(el.dataset.act==="equip"){act(el);return}
+  if(!el.dataset.bind||!ch) return;
+  const path=el.dataset.bind.split("."), val=("num" in el.dataset)?(+el.value||0):el.value;
+  let o=ch;for(let i=0;i<path.length-1;i++) o=o[path[i]];
+  o[path[path.length-1]]=val; persist();
+  if(el.tagName==="SELECT"||("num" in el.dataset)||el.dataset.bind==="name") render();
+});
+document.addEventListener("change",e=>{if(e.target.id!=="portraitIn"||!e.target.files[0]||!ch) return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ch.portrait=c.toDataURL("image/jpeg",0.85);persist();render();};im.src=r.result;};
+  r.readAsDataURL(e.target.files[0]);});
+document.addEventListener("input",e=>{
+  if(e.target.classList&&e.target.classList.contains("nf")){ui[e.target.dataset.o][e.target.dataset.f]=e.target.value;return}
+  if(e.target.id==="hpAmt"){e.target.value=e.target.value.replace(/[^0-9]/g,"");ui.hpAmt=e.target.value===""?"":+e.target.value;return}
+  if(e.target.id==="payAmt"||e.target.id==="exAmt"){const id=e.target.id;ui[id]=e.target.value;render();const n=$(id);if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(x){}}return}
+  const el=e.target;
+  if(el.classList&&el.classList.contains("held")&&ch){const it=ch.items[+el.dataset.i];const v=parseFloat(el.value);it.amount=isNaN(v)||v<0?0:v;ch.netWorth=Math.round(netWorth()*1000)/1000;persist();$("netw").textContent=fmtG(netWorth());const h=document.querySelector(`[data-heldtotal="${it.holds}"]`);if(h)h.textContent=fmtG(heldTotal(it.holds));return}
+  if(el.classList&&el.classList.contains("wal")&&ch){ch.wallet=ch.wallet||{};const v=parseFloat(el.value);if(isNaN(v)||v<=0) delete ch.wallet[el.dataset.c]; else ch.wallet[el.dataset.c]=v;ch.netWorth=Math.round(netWorth()*1000)/1000;persist();$("netw").textContent=fmtG(netWorth());return} if(!el.dataset.bind||!ch||el.tagName==="SELECT") return;
+  const path=el.dataset.bind.split("."); if("num" in el.dataset) return;
+  let o=ch;for(let i=0;i<path.length-1;i++) o=o[path[i]];
+  o[path[path.length-1]]=el.value; persist();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.target.tagName!=="INPUT") return;
+  const map={idIn:"addid",miscIn:"addmisc",abName:"addab",abNote:"addab",teName:"addte",teNote:"addte",wpName:"addwp",rsName:"addres"};
+  const a=map[e.target.id]; if(a){const b=document.querySelector(`[data-act="${a}"]`); if(b) act(b);}
+});
+
+/* ===== Start ===== */
+(function(){const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
+</script>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.1</footer>
+</body>
+</html>

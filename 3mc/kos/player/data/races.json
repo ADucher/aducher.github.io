@@ -1,0 +1,211 @@
+{
+ "note": "Playable races. options = a sub-choice the player must pick. size = default size, sizes = sizes the player may pick. chromosomes = true shows the XX / XY choice. art = which ASCII art from chromosomes.json to show. mods.aspects = added to (or taken from) an Aspect. mods.free = extra Ability Score points that don't follow the Aspect cap. mods.capped = extra points that do count toward the cap. sizeBonus = free points by size. custom = the player builds the modifiers (Mutant). optionMods = modifiers that depend on the sub-choice; choice = an extra +1 the player places on one of the listed scores. Every race can be Small (Agility +1, Strength −1), Medium, or Large (Strength +1, Agility −1).",
+ "races": [
+  {
+   "id": "human",
+   "name": "Human",
+   "size": "Medium",
+   "options": [
+    "Ground-based",
+    "Space-bound"
+   ],
+   "desc": "Survivors of Earth and their children in the colonies. Ground-based: Strength +1, Agility −1, Resilience −1, and +1 to a Spirit score of your choice. Space-bound: Agility +1, Strength −1, Resilience −1, and +1 to a Mind score of your choice.",
+   "chromosomes": true,
+   "art": "human",
+   "optionMods": {
+    "Ground-based": {
+     "free": {
+      "strength": 1,
+      "agility": -1,
+      "resilience": -1
+     },
+     "choice": {
+      "label": "Spirit boost",
+      "scores": [
+       "charisma",
+       "conviction",
+       "fortune"
+      ],
+      "amount": 1
+     }
+    },
+    "Space-bound": {
+     "free": {
+      "agility": 1,
+      "strength": -1,
+      "resilience": -1
+     },
+     "choice": {
+      "label": "Mind boost",
+      "scores": [
+       "awareness",
+       "insight",
+       "resilience"
+      ],
+      "amount": 1
+     }
+    }
+   },
+   "sizes": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  },
+  {
+   "id": "clone",
+   "name": "Clone",
+   "size": "Medium",
+   "desc": "Grown rather than born, often for the Red Army of Sol. Say whose DNA you carry, or keep it a mystery. Body +1, Spirit −1, Resilience +1.",
+   "chromosomes": true,
+   "art": "human",
+   "mods": {
+    "aspects": {
+     "body": 1,
+     "spirit": -1
+    },
+    "free": {
+     "resilience": 1
+    }
+   },
+   "sizes": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  },
+  {
+   "id": "mutant",
+   "name": "Mutant",
+   "sizes": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "size": "Medium",
+   "desc": "Born with a mutation. Build it yourself: take points away from Aspects and Ability Scores to put them in others (Aspect = 3 points, score = 1). A score still can't go above its Aspect. Describe the mutation in one sentence and agree on it with the GM.",
+   "chromosomes": true,
+   "art": "human",
+   "custom": true,
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  },
+  {
+   "id": "variant",
+   "name": "Variant",
+   "sizes": [
+    "Small",
+    "Large"
+   ],
+   "size": "Small",
+   "desc": "A human born exceptionally small or large. Small: Agility +1, Strength −1. Large: Strength +1, Agility −1. These are free points and don't need a matching Aspect.",
+   "chromosomes": true,
+   "art": "human",
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  },
+  {
+   "id": "aetherin",
+   "name": "Aetherin",
+   "size": "Medium",
+   "desc": "A genderless sentient humanoid robot. Most Aetherin left the Solar System; the few who stayed remain loyal to humans they judged morally good. People are surprised to see one. You must play by the Aetherin's nature. Mind +1, Spirit −1, Charisma −1, Conviction +1.",
+   "art": "aetherin",
+   "chromosomes": false,
+   "mods": {
+    "aspects": {
+     "mind": 1,
+     "spirit": -1
+    },
+    "free": {
+     "charisma": -1,
+     "conviction": 1
+    }
+   },
+   "sizes": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  },
+  {
+   "id": "stikrok",
+   "name": "Stikrok",
+   "size": "Medium",
+   "desc": "One of the people who invaded Earth in 2019. Most humans resent you on sight. You must play by the Stikroks' nature. Strength +2, Stamina +2, Agility +2 (free points), Mind −1, Spirit −1.",
+   "art": "stikrok",
+   "chromosomes": true,
+   "mods": {
+    "aspects": {
+     "mind": -1,
+     "spirit": -1
+    },
+    "free": {
+     "strength": 2,
+     "stamina": 2,
+     "agility": 2
+    }
+   },
+   "sizes": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  }
+ ]
+}

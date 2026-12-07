@@ -210,13 +210,13 @@ $('textbox').addEventListener('click',()=>{if(advance)advance()});
 $('portrait').addEventListener('click',()=>{if(advance)advance()});
 
 /* ---------------- map screen ---------------- */
-const canvas=$('map'),ctx=canvas.getContext('2d');let COLS=13,ROWS=13,TPX=24;
+const canvas=$('map'),ctx=canvas.getContext('2d');let COLS=13,ROWS=13,TPX=24,HID=0;
 function resize(){const w=$('mapWrap');const W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;
   COLS=Math.round(W/38);COLS=clamp(COLS,13,31);if(COLS%2===0)COLS++;TPX=W/COLS;ROWS=Math.ceil(H/TPX);if(ROWS%2===0)ROWS++;
   canvas.width=COLS*8;canvas.height=ROWS*8;canvas.style.width=W+'px';canvas.style.height=(ROWS*TPX)+'px';
-  canvas.style.top=((H-ROWS*TPX)/2)+'px';ctx.imageSmoothingEnabled=false}
+  canvas.style.top=((H-ROWS*TPX)/2)+'px';HID=Math.ceil(((ROWS*TPX-H)/2)/TPX-1e-6);ctx.imageSmoothingEnabled=false}
 window.addEventListener('resize',()=>{resize();if(mode==='dlg')drawSprite()});
-function cam(){const m=M();const f=(p,n,w)=>w<=n?Math.floor((w-n)/2):clamp(p-(n>>1),0,w-n);return{x:f(S.x,COLS,m.w),y:f(S.y,ROWS,m.h)}}
+function cam(){const m=M();const f=(p,n,w,h=0)=>w<=n?Math.floor((w-n)/2):clamp(p-(n>>1),-h,w-n+h);return{x:f(S.x,COLS,m.w),y:f(S.y,ROWS,m.h,HID)}} // h = rows hidden off the top/bottom edge, so the map's last row stays on screen
 function los(x0,y0,x1,y1,m){let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0;
   while(!(x===x1&&y===y1)){if(!(x===x0&&y===y0)&&tdef(m._rows[y][x]).block&&m._rows[y][x]!=='X')return false;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}return true}
 const lightR=()=>4+(S.mind>=3?1:0);

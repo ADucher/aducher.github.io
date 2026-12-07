@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settlement Generator · 3MC:KOS</title>
+<style>
+/* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
+@font-face{font-family:'Departure Mono';src:url('../lore/fonts/DepartureMono-Regular.otf') format('opentype');font-weight:normal;font-style:normal;font-display:swap}
+:root{--bg:#000;--fg:#f2f2f2;--dim:#9a9a9a;--line:#555;--hi:#fff;--font:'Departure Mono','Consolas','Courier New',monospace;--track:0.04em}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;letter-spacing:var(--track)}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+header .k{font-size:12px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:22px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.panel{border:1px solid var(--line);padding:14px;margin-bottom:16px}
+.lbl{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);padding:7px 11px;cursor:pointer;letter-spacing:.04em}
+button:hover{border-color:var(--hi);color:var(--hi)}
+button.on{background:var(--fg);color:#000;border-color:var(--fg)}
+button.small{padding:3px 8px;font-size:12px}
+button.go{border-color:var(--fg);font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-right:12px;cursor:pointer}
+.opt input{accent-color:#fff}
+.out-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.out-head h2{margin:0;font-size:20px;text-transform:uppercase;letter-spacing:.06em}
+.meta{color:var(--dim);font-size:13px;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.est{border:1px solid var(--line);padding:10px 12px;position:relative}
+.est .t{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.est .n{font-size:16px;color:var(--hi);margin:3px 0 6px;font-weight:600}
+.est .p{font-size:14px}
+.est .p span{color:var(--dim)}
+.est .f{font-size:12px;color:var(--dim);margin-top:4px}
+.est .r{position:absolute;top:8px;right:8px}
+.note{color:var(--dim);font-size:13px;margin-top:12px;border-left:2px solid var(--line);padding-left:10px}
+.empty{color:var(--dim);padding:20px 0;text-align:center}
+.saved .item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0}
+.saved .item b{font-weight:600}
+.saved .item small{color:var(--dim)}
+.flag{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:7px}
+button.kind{display:inline-flex;align-items:center}
+.hflag{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:10px}
+.out-head h2{display:flex;align-items:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--fg);color:#000;padding:7px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.blink::after{content:"_";animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+@media (max-width:560px){header h1{font-size:18px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="k">Kingdom of Sol · Galactic Archives · GM Tools</div>
+  <h1 class="blink">Settlement Generator</h1>
+</header>
+
+<div class="panel">
+  <div class="lbl">1 · World</div>
+  <div class="chips" id="worlds"></div>
+  <div class="lbl">2 · Settlement type</div>
+  <div class="chips" id="kinds"></div>
+  <div class="row">
+    <label class="opt"><input type="checkbox" id="mixed"> Mixed crowd (NPCs from any faction on this world)</label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="go" id="gen">Generate</button>
+  </div>
+</div>
+
+<div class="panel" id="out"><div class="empty">Pick a world and a settlement type, then Generate.</div></div>
+
+<div class="panel saved">
+  <div class="lbl">Saved settlements</div>
+  <div id="saved"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let NAMES = null; // loaded from ../data/names.json
+
+const WORLDS = {
+  Venus:   {kinds:["drs","scf","breakline","knos"], ucc:false},
+  Mars:    {kinds:["drs","scf","breakline","knos"], ucc:false},
+  Jupiter: {kinds:["ucc","hokushin","breakline","knos"], ucc:true, gas:true},
+  Saturn:  {kinds:["ucc","hokushin","breakline","knos"], ucc:true, gas:true},
+  Uranus:  {kinds:["ucc","breakline","knos"], ucc:true, gas:true},
+  Neptune: {kinds:["nfp","breakline","knos"], ucc:false, gas:true},
+  Pluto:   {kinds:["nfp","breakline","knos"], ucc:false}
+};
+
+// settlement-type words per faction
+const SETTLE = {
+  drs:["Colony","Township","Settlement","Station","Heights","Landing"],
+  scf:["Commune","Kombinat","Collective","Station","Works","Settlement"],
+  ucc:["Plaza","Hub","Arcology","Station","Exchange","Terminal"],
+  hokushin:["Garrison","Post","Station","Compound","Ward"],
+  nfp:["Hold","Camp","Block","Compound","Yard"],
+  breakline:["Squat","Den","Hideout","Camp","Crossing"],
+  knos:["Outpost","Watch","Keep","Post"]
+};
+// space-station names for gas giants, per faction
+const STATION = {
+  ucc:["Orbital","Station","Platform","Exchange Ring","Skyport","Tower Station"],
+  hokushin:["Orbital Garrison","Guard Station","Watch Ring","Security Platform"],
+  nfp:["Orbital Hold","Penal Station","Cellblock Platform","Detention Ring"],
+  breakline:["Drift","Derelict","Hulk","Junk Ring","Ghost Station"],
+  knos:["Orbital Outpost","Watch Station","Sun Ring","Bastion Platform"]
+};
+const FLAG = {drs:"drs",scf:"scf",ucc:"ucc",uccco:"ucc",hokushin:"hokushin",nfp:"nfp",breakline:"breakline",knos:"knos"};
+const flag = (k,c) => `<img class="${c||'flag'}" src="flags/${FLAG[k]}.png" alt="">`;
+// establishment names: per establishment, generic patterns plus faction overrides
+const EST = {
+  "Medtech":       {role:"Medtech", pats:["{p} Medtech","{p} Clinic","{p} Infirmary","{l}'s Medtech Shop"],
+                    over:{scf:["Polyclinic No. {n}","{p} Polyclinic"],ucc:["{c} Health","{p} MedSuite"],nfp:["{p} Sickbay","Block Medic"],breakline:["Back-Alley Doc","{p} Patch-Up"],knos:["{p} Hospice","Order Infirmary"]}},
+  "Simulator":     {role:"Instructor", pats:["{p} Simulator","{p} Sim Center","{p} Training Simulator"],
+                    over:{scf:["Simulator No. {n}","{p} Technical Simulator"],ucc:["{c} SimCenter"],hokushin:["{p} Sim Dōjō"],nfp:["{p} Drill Simulator"],breakline:["The Sim Den","{p} Rig Room"],knos:["{p} Sim Hall"]}},
+  "Temple":        {role:"Oath-keeper", pats:["{p} Temple","{p} Chapel","{p} Sanctuary"],
+                    over:{scf:["{p} House of Oaths","Hall of the Fallen"],ucc:["{p} Quiet Room","{p} Reflection Suite"],hokushin:["{p} Shrine"],nfp:["{p} Oath Wall"],breakline:["The Memorial","{p} Vigil"],knos:["{p} Oath Hall","Chapel of the Sun"]}},
+  "Dojo":          {role:"Sensei", pats:["{p} Dojo","{p} Combat Dojo","{l}'s Dojo"],
+                    over:{scf:["Dojo No. {n}","{p} People's Dojo"],ucc:["{c} Dojo"],hokushin:["{p} Dōjō"],nfp:["{p} Drill Dojo"],breakline:["The Pit","{p} Street Dojo"],knos:["{p} Order Dojo"]}},
+  "Gym":           {role:"Coach", pats:["{p} Gym","{p} Athletic Club","{l}'s Gym","{p} Training Hall"],
+                    over:{scf:["Gymnasium No. {n}","{p} People's Sports Hall"],ucc:["{c} Fitness"],hokushin:["{p} Taiikukan"],nfp:["{p} Drill Yard"],breakline:["The Iron Pit","{p} Sweat Shack"],knos:["{p} Squire Grounds"]}},
+  "General store": {role:"Shopkeeper", pats:["{p} Supply","{p} Trading Post","{l}'s General","{p} Goods"],
+                    over:{scf:["State Store No. {n}","{p} Cooperative"],ucc:["{c} Mart","{c} Outlet"],hokushin:["{p} Konbini"],nfp:["Commissary {n}","{p} Commissary"],breakline:["The Swap","{p} Market"],knos:["{p} Quartermaster"]}},
+  "Bank":          {role:"Banker", pats:["{p} Bank","{p} Savings & Loan","{p} Exchange Post","{l} & Sons Bank"],
+                    over:{scf:["People's Bank No. {n}","{p} State Bank"],ucc:["{c} Bank","{c} Exchange"],hokushin:["{p} Ginkō"],nfp:["{p} Treasury","Paymaster {n}"],breakline:["The Stash","{p} Lockbox"],knos:["Royal Mint of {p}","{p} Treasury"]}},
+  "Vesperite station": {role:"Attendant", pats:["{p} Vesperite","{p} Fuel Stop","{l}'s Vesperite","{p} Refuel"],
+                    over:{scf:["Fuel Depot No. {n}","{p} People's Vesperite"],ucc:["{c} Vesperite","{c} Fuel"],hokushin:["{p} Nenryō"],nfp:["{p} Fuel Ration Point"],breakline:["The Purple Pump","{p} Glow Stop"],knos:["{p} Royal Fuel Hall"]}},
+  "Inn":           {role:"Innkeeper", pats:["{p} Inn","The {p} Lodge","{l}'s Rest","{p} Hostel"],
+                    over:{scf:["Hostel No. {n}","{p} Dormitory"],ucc:["{c} Suites","{p} Capsule Hotel"],hokushin:["{p} Ryokan"],nfp:["{p} Bunkhouse"],breakline:["The Crash Pad","{p} Flophouse"],knos:["{p} Hall","Pilgrim's Rest"]}}
+};
+const LABEL = k => k==="uccco" ? "UCC company station" : k==="breakline" ? "Liberation Front of Sol" : NAMES.styles[k].label;
+const SHORT = {drs:"DRS",scf:"SCF",ucc:"UCC",hokushin:"Hokushin",nfp:"NFP",breakline:"LFS",knos:"KnOS outpost",uccco:"UCC company station"};
+const FIXED = {
+  Venus:["Vesperite City","The Bastion"],
+  Mars:["Red Meridian"],
+  Jupiter:["New Concord"]
+};
+
+let state = {world:null, kind:null, cur:null};
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nameStyle = k => k==="uccco" ? "ucc" : k;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1400)}
+
+function renderWorlds(){
+  $("worlds").innerHTML = Object.keys(WORLDS).map(w=>`<button data-w="${w}" class="${state.world===w?'on':''}">${w}</button>`).join("");
+  $("worlds").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.world=b.dataset.w;state.kind=null;renderWorlds();renderKinds()});
+}
+function kindsFor(w){const W=WORLDS[w];const k=[...W.kinds];if(W.ucc)k.push("uccco");return k}
+function renderKinds(){
+  if(!state.world){$("kinds").innerHTML='<span class="meta">Choose a world first.</span>';return}
+  $("kinds").innerHTML = kindsFor(state.world).map(k=>`<button data-k="${k}" class="kind ${state.kind===k?'on':''}">${flag(k)}${SHORT[k]}</button>`).join("");
+  $("kinds").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.kind=b.dataset.k;renderKinds()});
+}
+
+function npcStyle(s){
+  if($("mixed").checked){return pick(WORLDS[s.world].kinds)}
+  return nameStyle(s.kind);
+}
+function person(style){const S=NAMES.styles[style];return {first:pick(S.first),last:pick(S.last),style}}
+function fill(pat,ctx){
+  return pat.replace("{p}",ctx.place).replace("{l}",ctx.last).replace("{c}",ctx.company).replace("{n}",String(1+Math.floor(Math.random()*48)));
+}
+function makeEst(type,s){
+  const E=EST[type], fk=s.kind==="uccco"?"ucc":s.kind;
+  const st=npcStyle(s), who=person(st);
+  const S=NAMES.styles[nameStyle(s.kind)];
+  const pats=[...E.pats, ...((E.over[fk])||[]), ...((E.over[fk])||[])]; // weight faction flavour
+  const ctx={place:pick(S.places), last:who.last, company:s.company||pick(NAMES.styles.ucc.companies)};
+  return {type, name:fill(pick(pats),ctx), role:E.role, npc:who.first+" "+who.last, npcFaction:st};
+}
+function makeSettlement(world,kind){
+  const s={world,kind};
+  const S=NAMES.styles[nameStyle(kind)];
+  const gas=WORLDS[world].gas;
+  if(kind==="uccco"){s.company=pick(NAMES.styles.ucc.companies);s.name=s.company+" "+pick(gas?["Station","Orbital","Platform","Refinery Platform","Skyport"]:["Station","Works","Platform","Depot","Refinery Annex"])}
+  else if(gas){const pl=pick(S.places);const st=STATION[kind]||["Station"];
+    s.name=/\b(Station|Orbital|Platform|Ring)\b/.test(pl)?pl:pl+" "+pick(st);}
+  else{const pl=pick(S.places);const words=["Outpost","Station","Hold","Camp","Block","Watch","Keep","Post","Colony","Plaza","Hub","Gate","Yard","Den"];
+    s.name=words.some(w=>pl.split(" ").includes(w))?pl:pl+" "+pick(SETTLE[kind]);}
+  const ldr=person(nameStyle(kind));
+  s.leader={npc:ldr.first+" "+ldr.last, role:{drs:"Mayor",scf:"Commissar",ucc:"Site Manager",uccco:"Station Director",hokushin:"Commander",nfp:"Warden",breakline:"Boss",knos:"Knight-Warden"}[kind]};
+  const sh=person(nameStyle(kind));s.sheriff=sh.first+" "+sh.last;
+  s.ests=NAMES.establishments.map(t=>makeEst(t,s));
+  s.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  return s;
+}
+
+function render(){
+  const s=state.cur; if(!s) return;
+  const fixed=(FIXED[s.world]||[]);
+  $("out").innerHTML=`
+  <div class="out-head">
+    <div>
+      <h2>${flag(s.kind,'hflag')}${esc(s.name)}</h2>
+      <div class="meta">${esc(s.world)} · ${esc(LABEL(s.kind))}${s.company?` · operated by ${esc(s.company)}`:""}</div>
+      <div class="meta">${esc(s.leader.role)}: <span style="color:var(--fg)">${esc(s.leader.npc)}</span> <button class="small" data-r="leader">↻</button> <button class="small" data-r="name">↻ name</button></div>
+      <div class="meta">Sheriff: <span style="color:var(--fg)">${esc(s.sheriff||"")}</span> <button class="small" data-r="sheriff">↻</button></div>
+    </div>
+    <div class="row">
+      <button id="again">Reroll all</button>
+      <button id="copy">Copy</button>
+      <button id="save">Save</button>
+    </div>
+  </div>
+  <div class="grid">${s.ests.map((e,i)=>`
+    <div class="est">
+      <button class="small r" data-i="${i}" title="Reroll">↻</button>
+      <div class="t">${esc(e.type)}</div>
+      <div class="n">${esc(e.name)}</div>
+      <div class="p"><span>${esc(e.role)}:</span> ${esc(e.npc)}</div>
+      ${e.npcFaction!==nameStyle(s.kind)?`<div class="f">${esc(SHORT[e.npcFaction])} background</div>`:""}
+    </div>`).join("")}
+  </div>
+  ${fixed.length?`<div class="note">KOSGA places on ${esc(s.world)} (${fixed.map(esc).join(", ")}) will have fixed NPCs and establishments. Don't generate those.</div>`:""}`;
+  $("again").onclick=()=>{state.cur=makeSettlement(s.world,s.kind);render()};
+  $("copy").onclick=copy;
+  $("save").onclick=save;
+  $("out").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;s.ests[i]=makeEst(s.ests[i].type,s);render()});
+  $("out").querySelector('[data-r="leader"]').onclick=()=>{const p=person(nameStyle(s.kind));s.leader.npc=p.first+" "+p.last;render()};
+  $("out").querySelector('[data-r="sheriff"]').onclick=()=>{const p=person(nameStyle(s.kind));s.sheriff=p.first+" "+p.last;render()};
+  $("out").querySelector('[data-r="name"]').onclick=()=>{const n=makeSettlement(s.world,s.kind);s.name=n.name;if(n.company){s.company=n.company}render()};
+}
+function asText(s){
+  return [`${s.name} — ${s.world}, ${LABEL(s.kind)}${s.company?` (${s.company})`:""}`,
+    `${s.leader.role}: ${s.leader.npc}`,
+    `Sheriff: ${s.sheriff||""}`,
+    ...s.ests.map(e=>`- ${e.type}: ${e.name} — ${e.role} ${e.npc}`)].join("\n");
+}
+function copy(){
+  const t=asText(state.cur);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied"),()=>{
+    const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast("Copied")}catch(e){toast("Copy failed")}ta.remove();
+  });
+}
+const KEY="kos-settlements-v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+function store(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function save(){const a=load();const s=JSON.parse(JSON.stringify(state.cur));a.unshift(s);store(a);renderSaved();toast("Saved")}
+function renderSaved(){
+  const a=load();
+  if(!a.length){$("saved").innerHTML='<div class="meta">Nothing saved yet. Saved settlements stay in this browser.</div>';return}
+  $("saved").innerHTML=a.map((s,i)=>`<div class="item"><div>${flag(s.kind)}<b>${esc(s.name)}</b> <small>${esc(s.world)} · ${esc(SHORT[s.kind])}</small></div>
+    <div class="row"><button class="small" data-o="${i}">Open</button><button class="small" data-d="${i}">Remove</button></div></div>`).join("");
+  $("saved").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{state.cur=load()[+b.dataset.o];state.world=state.cur.world;state.kind=state.cur.kind;renderWorlds();renderKinds();render();window.scrollTo({top:0,behavior:"smooth"})});
+  $("saved").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const x=load();x.splice(+b.dataset.d,1);store(x);renderSaved()});
+}
+
+$("gen").onclick=()=>{
+  if(!state.world){toast("Pick a world");return}
+  if(!state.kind){state.kind=pick(kindsFor(state.world));renderKinds()}
+  state.cur=makeSettlement(state.world,state.kind);render();
+};
+fetch("../data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d;renderWorlds();renderKinds();renderSaved();})
+  .catch(()=>{$("out").innerHTML='<div class="empty">Could not load ../data/names.json</div>'});
+</script>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.1</footer>
+</body>
+</html>

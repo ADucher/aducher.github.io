@@ -1,0 +1,3790 @@
+{
+ "presets": [
+  {
+   "role": "Knight",
+   "levels": {
+    "1": {
+     "role": "Knight",
+     "lvl": 1,
+     "name": "Sir Aldric Hale",
+     "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "conviction",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-knights-of-sol",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 0,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 2,
+      "stamina": 0,
+      "strength": 1,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "medium-melee",
+      "shield",
+      "small-melee"
+     ],
+     "weapons": [
+      {
+       "name": "Arming Sword",
+       "desc": "",
+       "type": "Melee",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Buckler",
+       "desc": "",
+       "type": "Shield",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": false
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Padded Gambeson",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "3": {
+     "role": "Knight",
+     "lvl": 3,
+     "name": "Sir Aldric Hale",
+     "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "conviction",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-knights-of-sol",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 0,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 3,
+      "stamina": 0,
+      "strength": 1,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "medium-melee",
+      "parry",
+      "shield",
+      "small-melee",
+      "dual-small"
+     ],
+     "weapons": [
+      {
+       "name": "Arming Sword",
+       "desc": "",
+       "type": "Melee",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Buckler",
+       "desc": "",
+       "type": "Shield",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Padded Gambeson",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "5": {
+     "role": "Knight",
+     "lvl": 5,
+     "name": "Sir Aldric Hale",
+     "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "conviction",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-knights-of-sol",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 0,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 2,
+      "strength": 2,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "medium-melee",
+      "parry",
+      "shield",
+      "small-melee",
+      "dual-small",
+      "riposte",
+      "thick-skin-1"
+     ],
+     "weapons": [
+      {
+       "name": "Arming Sword",
+       "desc": "",
+       "type": "Melee",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Buckler",
+       "desc": "",
+       "type": "Shield",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Padded Gambeson",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "8": {
+     "role": "Knight",
+     "lvl": 8,
+     "name": "Sir Aldric Hale",
+     "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "conviction",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-knights-of-sol",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 3,
+      "stamina": 0,
+      "strength": 2,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 3,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "medium-melee",
+      "parry",
+      "shield",
+      "small-melee",
+      "dual-small",
+      "brace",
+      "heavy-melee"
+     ],
+     "weapons": [
+      {
+       "name": "Arming Sword",
+       "desc": "",
+       "type": "Melee",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Buckler",
+       "desc": "",
+       "type": "Shield",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Padded Gambeson",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 1
+      }
+     ],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "12": {
+     "role": "Knight",
+     "lvl": 12,
+     "name": "Sir Aldric Hale",
+     "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "conviction",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-knights-of-sol",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "body",
+      "spirit"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 3,
+      "spirit": 1
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 2,
+      "strength": 3,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 3,
+      "charisma": 0,
+      "conviction": 1,
+      "fortune": 0
+     },
+     "abilities": [
+      "medium-melee",
+      "parry",
+      "shield",
+      "small-melee",
+      "dual-small",
+      "brace",
+      "riposte",
+      "thick-skin-1",
+      "heavy-melee",
+      "sworn-oath",
+      "unbreakable-1"
+     ],
+     "weapons": [
+      {
+       "name": "Arming Sword",
+       "desc": "",
+       "type": "Melee",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Buckler",
+       "desc": "",
+       "type": "Shield",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Padded Gambeson",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "15": {
+     "role": "Knight",
+     "lvl": 15,
+     "name": "Sir Aldric Hale",
+     "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "conviction",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-knights-of-sol",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "body",
+      "spirit"
+     ],
+     "aspects": {
+      "body": 3,
+      "mind": 3,
+      "spirit": 1
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 4,
+      "strength": 5,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 3,
+      "charisma": 0,
+      "conviction": 1,
+      "fortune": 0
+     },
+     "abilities": [
+      "medium-melee",
+      "parry",
+      "shield",
+      "small-melee",
+      "dual-small",
+      "brace",
+      "riposte",
+      "thick-skin-1",
+      "heavy-melee",
+      "sworn-oath",
+      "thick-skin-2",
+      "unbreakable-1",
+      "breaker"
+     ],
+     "weapons": [
+      {
+       "name": "Arming Sword",
+       "desc": "",
+       "type": "Melee",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Buckler",
+       "desc": "",
+       "type": "Shield",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Padded Gambeson",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {},
+     "ammoInfo": {}
+    }
+   }
+  },
+  {
+   "role": "Gunslinger",
+   "levels": {
+    "1": {
+     "role": "Gunslinger",
+     "lvl": 1,
+     "name": "Della Cross",
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "variant",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Small",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 1,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": false
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "3": {
+     "role": "Gunslinger",
+     "lvl": 3,
+     "name": "Della Cross",
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "variant",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Small",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged",
+      "dual-light-ranged",
+      "quick-reflexes-1"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "5": {
+     "role": "Gunslinger",
+     "lvl": 5,
+     "name": "Della Cross",
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "variant",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Small",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 2,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged",
+      "dual-light-ranged",
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover",
+      "return-fire",
+      "low-caliber-1",
+      "disengage"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "8": {
+     "role": "Gunslinger",
+     "lvl": 8,
+     "name": "Della Cross",
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "variant",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Small",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 2,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged",
+      "dual-light-ranged",
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover",
+      "return-fire",
+      "low-caliber-1",
+      "low-caliber-2",
+      "quick-reflexes-2",
+      "disengage"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 1,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 1,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "12": {
+     "role": "Gunslinger",
+     "lvl": 12,
+     "name": "Della Cross",
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "variant",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Small",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 4,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 7,
+      "stamina": 1,
+      "strength": 0,
+      "awareness": 4,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged",
+      "dual-light-ranged",
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover",
+      "return-fire",
+      "low-caliber-1",
+      "low-caliber-2",
+      "quick-reflexes-2",
+      "disengage",
+      "low-caliber-3",
+      "quick-reflexes-3"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Gunslinger",
+     "lvl": 15,
+     "name": "Della Cross",
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "variant",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Small",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 4,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 8,
+      "stamina": 4,
+      "strength": 0,
+      "awareness": 6,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged",
+      "dual-light-ranged",
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover",
+      "return-fire",
+      "low-caliber-1",
+      "low-caliber-2",
+      "quick-reflexes-2",
+      "disengage",
+      "low-caliber-3",
+      "quick-reflexes-3"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    }
+   }
+  },
+  {
+   "role": "Sniper",
+   "levels": {
+    "1": {
+     "role": "Sniper",
+     "lvl": 1,
+     "name": "Kit Mercer",
+     "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "keen-eye-1",
+      "precision-ranged",
+      "marksman-1",
+      "targeting-assist"
+     ],
+     "weapons": [
+      {
+       "name": "UCC Marksman Rifle",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "6.5mm",
+       "mag": 30,
+       "precision": true,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Ghillie Poncho",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "6.5mm": 60
+     },
+     "ammoInfo": {
+      "6.5mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "3": {
+     "role": "Sniper",
+     "lvl": 3,
+     "name": "Kit Mercer",
+     "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "keen-eye-1",
+      "precision-ranged",
+      "marksman-1",
+      "medium-ranged",
+      "targeting-assist",
+      "danger-sense"
+     ],
+     "weapons": [
+      {
+       "name": "UCC Marksman Rifle",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "6.5mm",
+       "mag": 30,
+       "precision": true,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Ghillie Poncho",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "6.5mm": 60
+     },
+     "ammoInfo": {
+      "6.5mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "5": {
+     "role": "Sniper",
+     "lvl": 5,
+     "name": "Kit Mercer",
+     "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 3,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "keen-eye-1",
+      "precision-ranged",
+      "marksman-1",
+      "medium-ranged",
+      "weak-spot",
+      "targeting-assist"
+     ],
+     "weapons": [
+      {
+       "name": "UCC Marksman Rifle",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "6.5mm",
+       "mag": 30,
+       "precision": true,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Ghillie Poncho",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "6.5mm": 60
+     },
+     "ammoInfo": {
+      "6.5mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "8": {
+     "role": "Sniper",
+     "lvl": 8,
+     "name": "Kit Mercer",
+     "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 2,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 3,
+      "insight": 3,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "keen-eye-1",
+      "precision-ranged",
+      "marksman-1",
+      "medium-ranged",
+      "weak-spot",
+      "targeting-assist",
+      "marksman-2",
+      "keen-eye-2",
+      "silent-step",
+      "danger-sense"
+     ],
+     "weapons": [
+      {
+       "name": "UCC Marksman Rifle",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "6.5mm",
+       "mag": 30,
+       "precision": true,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Ghillie Poncho",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "6.5mm": 60
+     },
+     "ammoInfo": {
+      "6.5mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "12": {
+     "role": "Sniper",
+     "lvl": 12,
+     "name": "Kit Mercer",
+     "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "mind",
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 3,
+      "stamina": 0,
+      "strength": 1,
+      "awareness": 6,
+      "insight": 5,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "keen-eye-1",
+      "precision-ranged",
+      "marksman-1",
+      "medium-ranged",
+      "weak-spot",
+      "targeting-assist",
+      "marksman-2",
+      "keen-eye-2",
+      "silent-step",
+      "marksman-3",
+      "danger-sense",
+      "keen-eye-3"
+     ],
+     "weapons": [
+      {
+       "name": "UCC Marksman Rifle",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "6.5mm",
+       "mag": 30,
+       "precision": true,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Ghillie Poncho",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "6.5mm": 60
+     },
+     "ammoInfo": {
+      "6.5mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Sniper",
+     "lvl": 15,
+     "name": "Kit Mercer",
+     "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "mind",
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 4,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 0,
+      "strength": 3,
+      "awareness": 8,
+      "insight": 6,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "keen-eye-1",
+      "precision-ranged",
+      "marksman-1",
+      "medium-ranged",
+      "weak-spot",
+      "targeting-assist",
+      "marksman-2",
+      "keen-eye-2",
+      "silent-step",
+      "marksman-3",
+      "danger-sense",
+      "keen-eye-3"
+     ],
+     "weapons": [
+      {
+       "name": "UCC Marksman Rifle",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "6.5mm",
+       "mag": 30,
+       "precision": true,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Ghillie Poncho",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "6.5mm": 60
+     },
+     "ammoInfo": {
+      "6.5mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    }
+   }
+  },
+  {
+   "role": "Heavy gunner",
+   "levels": {
+    "1": {
+     "role": "Heavy gunner",
+     "lvl": 1,
+     "name": "Brakka",
+     "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
+     "race": "stikrok",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-stikrok-empire",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 0,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 2,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "heavy-caliber-1",
+      "thick-skin-1",
+      "strong-back-1",
+      "heavy-caliber-2"
+     ],
+     "weapons": [
+      {
+       "name": "Hive Repeater",
+       "desc": "",
+       "type": "Long range",
+       "size": "Heavy",
+       "weight": 3000,
+       "volume": 10,
+       "dp": 3,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "Stikrok Slug Belt",
+       "mag": 100,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Chitin Plate",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 2,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "Stikrok Slug Belt": 200
+     },
+     "ammoInfo": {
+      "Stikrok Slug Belt": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "3": {
+     "role": "Heavy gunner",
+     "lvl": 3,
+     "name": "Brakka",
+     "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
+     "race": "stikrok",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-stikrok-empire",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 1,
+      "awareness": 1,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "heavy-caliber-1",
+      "heavy-ranged",
+      "thick-skin-1",
+      "strong-back-1"
+     ],
+     "weapons": [
+      {
+       "name": "Hive Repeater",
+       "desc": "",
+       "type": "Long range",
+       "size": "Heavy",
+       "weight": 3000,
+       "volume": 10,
+       "dp": 3,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "Stikrok Slug Belt",
+       "mag": 100,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Chitin Plate",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 2,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "Stikrok Slug Belt": 200
+     },
+     "ammoInfo": {
+      "Stikrok Slug Belt": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "5": {
+     "role": "Heavy gunner",
+     "lvl": 5,
+     "name": "Brakka",
+     "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
+     "race": "stikrok",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-stikrok-empire",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 1,
+      "strength": 2,
+      "awareness": 1,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "heavy-caliber-1",
+      "heavy-ranged",
+      "thick-skin-1",
+      "strong-back-1",
+      "heavy-caliber-2",
+      "pack-mule-1",
+      "armor-training-1"
+     ],
+     "weapons": [
+      {
+       "name": "Hive Repeater",
+       "desc": "",
+       "type": "Long range",
+       "size": "Heavy",
+       "weight": 3000,
+       "volume": 10,
+       "dp": 3,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "Stikrok Slug Belt",
+       "mag": 100,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Chitin Plate",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 2,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "Stikrok Slug Belt": 200
+     },
+     "ammoInfo": {
+      "Stikrok Slug Belt": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "8": {
+     "role": "Heavy gunner",
+     "lvl": 8,
+     "name": "Brakka",
+     "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
+     "race": "stikrok",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-stikrok-empire",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 4,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "heavy-caliber-1",
+      "heavy-ranged",
+      "thick-skin-1",
+      "strong-back-1",
+      "heavy-caliber-2",
+      "pack-mule-1",
+      "colossal-ranged",
+      "armor-training-1",
+      "heavy-caliber-3"
+     ],
+     "weapons": [
+      {
+       "name": "Hive Repeater",
+       "desc": "",
+       "type": "Long range",
+       "size": "Heavy",
+       "weight": 3000,
+       "volume": 10,
+       "dp": 3,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "Stikrok Slug Belt",
+       "mag": 100,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Chitin Plate",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 2,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "Stikrok Slug Belt": 200
+     },
+     "ammoInfo": {
+      "Stikrok Slug Belt": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "12": {
+     "role": "Heavy gunner",
+     "lvl": 12,
+     "name": "Brakka",
+     "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
+     "race": "stikrok",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-stikrok-empire",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 3,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 3,
+      "strength": 5,
+      "awareness": 3,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "heavy-caliber-1",
+      "heavy-ranged",
+      "thick-skin-1",
+      "strong-back-1",
+      "heavy-caliber-2",
+      "pack-mule-1",
+      "colossal-ranged",
+      "armor-training-1",
+      "heavy-caliber-3",
+      "strong-back-2",
+      "dual-heavy-ranged",
+      "thick-skin-2"
+     ],
+     "weapons": [
+      {
+       "name": "Hive Repeater",
+       "desc": "",
+       "type": "Long range",
+       "size": "Heavy",
+       "weight": 3000,
+       "volume": 10,
+       "dp": 3,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "Stikrok Slug Belt",
+       "mag": 100,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Chitin Plate",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 2,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "Stikrok Slug Belt": 200
+     },
+     "ammoInfo": {
+      "Stikrok Slug Belt": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Heavy gunner",
+     "lvl": 15,
+     "name": "Brakka",
+     "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
+     "race": "stikrok",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-stikrok-empire",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 4,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 2,
+      "stamina": 5,
+      "strength": 7,
+      "awareness": 4,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "heavy-caliber-1",
+      "heavy-ranged",
+      "thick-skin-1",
+      "strong-back-1",
+      "heavy-caliber-2",
+      "pack-mule-1",
+      "colossal-ranged",
+      "armor-training-1",
+      "heavy-caliber-3",
+      "strong-back-2",
+      "dual-heavy-ranged",
+      "thick-skin-2"
+     ],
+     "weapons": [
+      {
+       "name": "Hive Repeater",
+       "desc": "",
+       "type": "Long range",
+       "size": "Heavy",
+       "weight": 3000,
+       "volume": 10,
+       "dp": 3,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "Stikrok Slug Belt",
+       "mag": 100,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Chitin Plate",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 2,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "Stikrok Slug Belt": 200
+     },
+     "ammoInfo": {
+      "Stikrok Slug Belt": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    }
+   }
+  },
+  {
+   "role": "Medic",
+   "levels": {
+    "1": {
+     "role": "Medic",
+     "lvl": 1,
+     "name": "Dr. Ines Ward",
+     "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
+     "race": "clone",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-democratic-republic-of-sol",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 1,
+      "strength": 0,
+      "awareness": 1,
+      "insight": 2,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "first-aid-1",
+      "stabilize"
+     ],
+     "weapons": [
+      {
+       "name": "Service Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Medic Vest",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "3": {
+     "role": "Medic",
+     "lvl": 3,
+     "name": "Dr. Ines Ward",
+     "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
+     "race": "clone",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-democratic-republic-of-sol",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 1,
+      "insight": 3,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "first-aid-1",
+      "stabilize",
+      "field-medic",
+      "light-ranged"
+     ],
+     "weapons": [
+      {
+       "name": "Service Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Medic Vest",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "5": {
+     "role": "Medic",
+     "lvl": 5,
+     "name": "Dr. Ines Ward",
+     "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
+     "race": "clone",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-democratic-republic-of-sol",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 1,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 4,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "first-aid-1",
+      "stabilize",
+      "field-medic",
+      "light-ranged",
+      "first-aid-2",
+      "chemist-1",
+      "lie-detector"
+     ],
+     "weapons": [
+      {
+       "name": "Service Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Medic Vest",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "8": {
+     "role": "Medic",
+     "lvl": 8,
+     "name": "Dr. Ines Ward",
+     "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
+     "race": "clone",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-democratic-republic-of-sol",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 1,
+      "strength": 0,
+      "awareness": 3,
+      "insight": 6,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "first-aid-1",
+      "stabilize",
+      "field-medic",
+      "light-ranged",
+      "first-aid-2",
+      "chemist-1",
+      "surgeon",
+      "chemist-2",
+      "first-aid-3",
+      "lie-detector"
+     ],
+     "weapons": [
+      {
+       "name": "Service Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Medic Vest",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "12": {
+     "role": "Medic",
+     "lvl": 12,
+     "name": "Dr. Ines Ward",
+     "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
+     "race": "clone",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-democratic-republic-of-sol",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "mind",
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 4,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 4,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 8,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "first-aid-1",
+      "stabilize",
+      "field-medic",
+      "light-ranged",
+      "first-aid-2",
+      "chemist-1",
+      "surgeon",
+      "chemist-2",
+      "first-aid-3",
+      "lie-detector",
+      "chemist-3",
+      "second-wind"
+     ],
+     "weapons": [
+      {
+       "name": "Service Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Medic Vest",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Medic",
+     "lvl": 15,
+     "name": "Dr. Ines Ward",
+     "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
+     "race": "clone",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-democratic-republic-of-sol",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "mind",
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 5,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 3,
+      "stamina": 4,
+      "strength": 0,
+      "awareness": 4,
+      "insight": 10,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "first-aid-1",
+      "stabilize",
+      "field-medic",
+      "light-ranged",
+      "first-aid-2",
+      "chemist-1",
+      "surgeon",
+      "chemist-2",
+      "first-aid-3",
+      "lie-detector",
+      "chemist-3",
+      "second-wind"
+     ],
+     "weapons": [
+      {
+       "name": "Service Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Medic Vest",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    }
+   }
+  },
+  {
+   "role": "Linkrunner",
+   "levels": {
+    "1": {
+     "role": "Linkrunner",
+     "lvl": 1,
+     "name": "Sable Ithren",
+     "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
+     "race": "aetherin",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "",
+     "size": "Medium",
+     "faction": "fac-corven-applied-science",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 3,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "proto-vesper-beam",
+      "proto-neural-message",
+      "hacker-1"
+     ],
+     "weapons": [],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "3": {
+     "role": "Linkrunner",
+     "lvl": 3,
+     "name": "Sable Ithren",
+     "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
+     "race": "aetherin",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "",
+     "size": "Medium",
+     "faction": "fac-corven-applied-science",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 2,
+      "resilience": 2,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "proto-vesper-beam",
+      "proto-neural-message",
+      "hacker-1",
+      "proto-kinetic-field",
+      "firewall-1",
+      "vesperite-sense"
+     ],
+     "weapons": [],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "5": {
+     "role": "Linkrunner",
+     "lvl": 5,
+     "name": "Sable Ithren",
+     "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
+     "race": "aetherin",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "",
+     "size": "Medium",
+     "faction": "fac-corven-applied-science",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 4,
+      "resilience": 2,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "proto-vesper-beam",
+      "proto-neural-message",
+      "hacker-1",
+      "proto-kinetic-field",
+      "firewall-1",
+      "vesperite-sense",
+      "hacker-2",
+      "proto-mind-tap",
+      "signal-jammer",
+      "proto-vesper-surge"
+     ],
+     "weapons": [],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "8": {
+     "role": "Linkrunner",
+     "lvl": 8,
+     "name": "Sable Ithren",
+     "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
+     "race": "aetherin",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "",
+     "size": "Medium",
+     "faction": "fac-corven-applied-science",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 3
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 4,
+      "resilience": 2,
+      "charisma": 0,
+      "conviction": 2,
+      "fortune": 0
+     },
+     "abilities": [
+      "proto-vesper-beam",
+      "proto-neural-message",
+      "hacker-1",
+      "proto-kinetic-field",
+      "firewall-1",
+      "vesperite-sense",
+      "steady-mind",
+      "hacker-2"
+     ],
+     "weapons": [],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "12": {
+     "role": "Linkrunner",
+     "lvl": 12,
+     "name": "Sable Ithren",
+     "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
+     "race": "aetherin",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "",
+     "size": "Medium",
+     "faction": "fac-corven-applied-science",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "mind",
+      "spirit"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 1,
+      "spirit": 3
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 3,
+      "insight": 4,
+      "resilience": 4,
+      "charisma": 3,
+      "conviction": 2,
+      "fortune": 0
+     },
+     "abilities": [
+      "proto-vesper-beam",
+      "proto-neural-message",
+      "hacker-1",
+      "proto-kinetic-field",
+      "firewall-1",
+      "vesperite-sense",
+      "proto-illusion",
+      "steady-mind",
+      "hacker-2",
+      "proto-mind-tap",
+      "overclock-1",
+      "signal-jammer",
+      "proto-vesper-surge",
+      "ghost-signal"
+     ],
+     "weapons": [],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "15": {
+     "role": "Linkrunner",
+     "lvl": 15,
+     "name": "Sable Ithren",
+     "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
+     "race": "aetherin",
+     "raceOpt": "",
+     "raceChoice": "",
+     "chrom": "",
+     "size": "Medium",
+     "faction": "fac-corven-applied-science",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "mind",
+      "spirit"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 3,
+      "spirit": 3
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 7,
+      "resilience": 4,
+      "charisma": 3,
+      "conviction": 2,
+      "fortune": 0
+     },
+     "abilities": [
+      "proto-vesper-beam",
+      "proto-neural-message",
+      "hacker-1",
+      "proto-kinetic-field",
+      "firewall-1",
+      "vesperite-sense",
+      "proto-illusion",
+      "steady-mind",
+      "hacker-2",
+      "proto-mind-tap",
+      "overclock-1",
+      "signal-jammer",
+      "proto-vesper-surge",
+      "ghost-signal",
+      "hacker-3"
+     ],
+     "weapons": [],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    }
+   }
+  },
+  {
+   "role": "Face",
+   "levels": {
+    "1": {
+     "role": "Face",
+     "lvl": 1,
+     "name": "Lord Cassian Vey",
+     "notes": "Face: talks first. Diplomat and Rally come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "charisma",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-kingdom-of-sol",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "spirit"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 0,
+      "spirit": 1
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 2,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "silver-tongue-1",
+      "rally",
+      "haggler-1",
+      "taunt"
+     ],
+     "weapons": [
+      {
+       "name": "Court Dagger",
+       "desc": "",
+       "type": "Melee",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "3": {
+     "role": "Face",
+     "lvl": 3,
+     "name": "Lord Cassian Vey",
+     "notes": "Face: talks first. Diplomat and Rally come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "charisma",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-kingdom-of-sol",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "spirit"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 0,
+      "spirit": 2
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 3,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "silver-tongue-1",
+      "rally",
+      "haggler-1",
+      "taunt",
+      "commander",
+      "silver-tongue-2"
+     ],
+     "weapons": [
+      {
+       "name": "Court Dagger",
+       "desc": "",
+       "type": "Melee",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "5": {
+     "role": "Face",
+     "lvl": 5,
+     "name": "Lord Cassian Vey",
+     "notes": "Face: talks first. Diplomat and Rally come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "charisma",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-kingdom-of-sol",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "spirit"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 2,
+      "spirit": 1
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 2,
+      "resilience": 0,
+      "charisma": 2,
+      "conviction": 1,
+      "fortune": 1
+     },
+     "abilities": [
+      "silver-tongue-1",
+      "rally",
+      "diplomat",
+      "haggler-1",
+      "taunt",
+      "networker"
+     ],
+     "weapons": [
+      {
+       "name": "Court Dagger",
+       "desc": "",
+       "type": "Melee",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "8": {
+     "role": "Face",
+     "lvl": 8,
+     "name": "Lord Cassian Vey",
+     "notes": "Face: talks first. Diplomat and Rally come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "charisma",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-kingdom-of-sol",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "spirit"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 3,
+      "spirit": 2
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 3,
+      "resilience": 0,
+      "charisma": 3,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "silver-tongue-1",
+      "rally",
+      "diplomat",
+      "haggler-1",
+      "taunt",
+      "commander",
+      "silver-tongue-2",
+      "networker",
+      "interrogator"
+     ],
+     "weapons": [
+      {
+       "name": "Court Dagger",
+       "desc": "",
+       "type": "Melee",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "12": {
+     "role": "Face",
+     "lvl": 12,
+     "name": "Lord Cassian Vey",
+     "notes": "Face: talks first. Diplomat and Rally come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "charisma",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-kingdom-of-sol",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "spirit",
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 2,
+      "spirit": 3
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 4,
+      "resilience": 0,
+      "charisma": 6,
+      "conviction": 4,
+      "fortune": 1
+     },
+     "abilities": [
+      "silver-tongue-1",
+      "rally",
+      "diplomat",
+      "haggler-1",
+      "taunt",
+      "commander",
+      "silver-tongue-2",
+      "networker",
+      "interrogator",
+      "battle-cry",
+      "silver-tongue-3",
+      "haggler-2"
+     ],
+     "weapons": [
+      {
+       "name": "Court Dagger",
+       "desc": "",
+       "type": "Melee",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    },
+    "15": {
+     "role": "Face",
+     "lvl": 15,
+     "name": "Lord Cassian Vey",
+     "notes": "Face: talks first. Diplomat and Rally come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "charisma",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-kingdom-of-sol",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "spirit",
+      "mind"
+     ],
+     "aspects": {
+      "body": 0,
+      "mind": 3,
+      "spirit": 4
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 0,
+      "insight": 5,
+      "resilience": 0,
+      "charisma": 7,
+      "conviction": 5,
+      "fortune": 1
+     },
+     "abilities": [
+      "silver-tongue-1",
+      "rally",
+      "diplomat",
+      "haggler-1",
+      "taunt",
+      "commander",
+      "silver-tongue-2",
+      "networker",
+      "interrogator",
+      "battle-cry",
+      "silver-tongue-3",
+      "haggler-2"
+     ],
+     "weapons": [
+      {
+       "name": "Court Dagger",
+       "desc": "",
+       "type": "Melee",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "",
+       "mag": 0,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [],
+     "ammo": {},
+     "ammoInfo": {}
+    }
+   }
+  },
+  {
+   "role": "Scout",
+   "levels": {
+    "1": {
+     "role": "Scout",
+     "lvl": 1,
+     "name": "Wren Ashby",
+     "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "fortune",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-liberation-front-of-sol",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 0,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 1,
+      "stamina": 2,
+      "strength": 1,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "sprinter-1",
+      "climber-1"
+     ],
+     "weapons": [
+      {
+       "name": "Scout Carbine",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "5.56mm",
+       "mag": 30,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Light Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "5.56mm": 60
+     },
+     "ammoInfo": {
+      "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "3": {
+     "role": "Scout",
+     "lvl": 3,
+     "name": "Wren Ashby",
+     "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "fortune",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-liberation-front-of-sol",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 0,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 2,
+      "strength": 1,
+      "awareness": 0,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "sprinter-1",
+      "free-runner"
+     ],
+     "weapons": [
+      {
+       "name": "Scout Carbine",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "5.56mm",
+       "mag": 30,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Light Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "5.56mm": 60
+     },
+     "ammoInfo": {
+      "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "5": {
+     "role": "Scout",
+     "lvl": 5,
+     "name": "Wren Ashby",
+     "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "fortune",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-liberation-front-of-sol",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 2,
+      "strength": 1,
+      "awareness": 1,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "sprinter-1",
+      "free-runner",
+      "medium-ranged",
+      "acrobat-1"
+     ],
+     "weapons": [
+      {
+       "name": "Scout Carbine",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "5.56mm",
+       "mag": 30,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Light Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 0
+      }
+     ],
+     "ammo": {
+      "5.56mm": 60
+     },
+     "ammoInfo": {
+      "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "8": {
+     "role": "Scout",
+     "lvl": 8,
+     "name": "Wren Ashby",
+     "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "fortune",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-liberation-front-of-sol",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 4,
+      "strength": 1,
+      "awareness": 2,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "sprinter-1",
+      "free-runner",
+      "keen-eye-1",
+      "medium-ranged",
+      "acrobat-1",
+      "silent-step",
+      "sprinter-2"
+     ],
+     "weapons": [
+      {
+       "name": "Scout Carbine",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "5.56mm",
+       "mag": 30,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Light Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "5.56mm": 60
+     },
+     "ammoInfo": {
+      "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "12": {
+     "role": "Scout",
+     "lvl": 12,
+     "name": "Wren Ashby",
+     "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "fortune",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-liberation-front-of-sol",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 3,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 5,
+      "stamina": 4,
+      "strength": 1,
+      "awareness": 3,
+      "insight": 2,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "sprinter-1",
+      "free-runner",
+      "keen-eye-1",
+      "medium-ranged",
+      "acrobat-1",
+      "silent-step",
+      "sprinter-2",
+      "climber-1",
+      "forager-1",
+      "tracker",
+      "disengage",
+      "acrobat-2"
+     ],
+     "weapons": [
+      {
+       "name": "Scout Carbine",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "5.56mm",
+       "mag": 30,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Light Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "5.56mm": 60
+     },
+     "ammoInfo": {
+      "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Scout",
+     "lvl": 15,
+     "name": "Wren Ashby",
+     "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
+     "race": "human",
+     "raceOpt": "Ground-based",
+     "raceChoice": "fortune",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-liberation-front-of-sol",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 4,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 6,
+      "stamina": 7,
+      "strength": 1,
+      "awareness": 4,
+      "insight": 2,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "sprinter-1",
+      "free-runner",
+      "keen-eye-1",
+      "medium-ranged",
+      "acrobat-1",
+      "silent-step",
+      "sprinter-2",
+      "climber-1",
+      "forager-1",
+      "tracker",
+      "disengage",
+      "sprinter-3",
+      "acrobat-2"
+     ],
+     "weapons": [
+      {
+       "name": "Scout Carbine",
+       "desc": "",
+       "type": "Long range",
+       "size": "Medium",
+       "weight": 1500,
+       "volume": 6,
+       "dp": 2,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "5.56mm",
+       "mag": 30,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Light Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "ap": 1,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "5.56mm": 60
+     },
+     "ammoInfo": {
+      "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    }
+   }
+  }
+ ]
+}

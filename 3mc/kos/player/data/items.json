@@ -1,0 +1,40 @@
+{
+ "note": "Items and effects players add by typing their ID. IDs are case-insensitive (stored upper-case). type: weapon | armor | gear. weight in grams, volume in liters (both per item; missing = not set yet). Weapon frame: unarmed | fast | mid | strong | ultra; die, dp, ap, ep, hit and dmgBonus override the frame defaults. Effects only need name and desc. holds = a currency id: each copy of the item is kept separately and holds its own amount of that currency (ETH Sticks). value = what the item is worth in grams of gold; it counts toward net worth.",
+ "items": {
+  "ETH-STICK": {
+   "type": "gear",
+   "name": "ETH Stick",
+   "weight": 5,
+   "volume": 0.01,
+   "desc": "A physical wallet for Ethereum. Each stick holds its own amount of ETH, so spread your ETH over several sticks in case you get robbed.",
+   "holds": "ucc",
+   "value": 5
+  },
+  "W-UNARMED": {
+   "type": "weapon",
+   "name": "Unarmed",
+   "frame": "unarmed"
+  },
+  "W-FAST": {
+   "type": "weapon",
+   "name": "Fast weapon",
+   "frame": "fast"
+  },
+  "W-MID": {
+   "type": "weapon",
+   "name": "Mid weapon",
+   "frame": "mid"
+  },
+  "W-STRONG": {
+   "type": "weapon",
+   "name": "Strong weapon",
+   "frame": "strong"
+  },
+  "W-ULTRA": {
+   "type": "weapon",
+   "name": "Ultra weapon",
+   "frame": "ultra"
+  }
+ },
+ "effects": {}
+}

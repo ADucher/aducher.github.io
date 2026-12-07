@@ -1,0 +1,1131 @@
+{
+ "note": "Pickable factions for character creation, generated from the KOSGA archive (Syndicate and its subfactions left out). visible_from decides when a faction appears for the campaign date. Edit backgrounds freely. politics = the groups the faction is listed under on the creation page (a faction can be in several); politics (top level) = the order of the groups.",
+ "factions": [
+  {
+   "id": "fac-breakline",
+   "name": "Breakline",
+   "abbr": "",
+   "parent": "fac-liberation-front-of-sol",
+   "visible_from": "2027-02-12",
+   "hidden_from": "",
+   "summary": "An anarchist clan based in The Bastion on Venus, with ties to the Liberation Front of Sol.",
+   "flag": "flags/fac-breakline.png",
+   "backgrounds": [
+    {
+     "name": "Miner",
+     "desc": "You dug iron and sulfate out of The Bastion's tunnels before and after the Iron Curtain fell."
+    },
+    {
+     "name": "Death-runner",
+     "desc": "You drove the convoys between The Bastion and Vesperite City, and came back alive more than once."
+    },
+    {
+     "name": "Curtain-breaker",
+     "desc": "You were in the streets on February 12, 2027, and you still have the scars to show it."
+    }
+   ],
+   "politics": [
+    "Anarchist"
+   ]
+  },
+  {
+   "id": "fac-canada",
+   "name": "Canada",
+   "abbr": "CAN",
+   "parent": "",
+   "visible_from": "1867-07-01",
+   "hidden_from": "2023-03-13",
+   "summary": "Federation in North America.",
+   "flag": "flags/fac-canada.png",
+   "backgrounds": [
+    {
+     "name": "Canadian Forces",
+     "desc": "You served in the Canadian military before the invasion."
+    },
+    {
+     "name": "Northern survivor",
+     "desc": "You know how to live through cold, isolation and short supplies."
+    },
+    {
+     "name": "Civil servant",
+     "desc": "You kept the paperwork of a nation moving, right up to the end."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-china",
+   "name": "People's Republic of China",
+   "abbr": "PRC",
+   "parent": "",
+   "visible_from": "1949-10-01",
+   "hidden_from": "2025-02-23",
+   "summary": "Most populous country in the world in 2000.",
+   "flag": "flags/fac-china.png",
+   "backgrounds": [
+    {
+     "name": "People's Liberation Army",
+     "desc": "You served in the PLA before the invasion."
+    },
+    {
+     "name": "Engineer",
+     "desc": "You built infrastructure at a scale the rest of the world envied."
+    },
+    {
+     "name": "Party official",
+     "desc": "You know how a one-party state really runs."
+    }
+   ],
+   "politics": [
+    "Communist"
+   ]
+  },
+  {
+   "id": "fac-civic-union-party",
+   "name": "Civic Union Party",
+   "abbr": "",
+   "parent": "fac-democratic-republic-of-sol",
+   "visible_from": "2026-09-24",
+   "hidden_from": "",
+   "summary": "A DRS party that favors a stronger federal government.",
+   "flag": "flags/fac-civic-union-party.png",
+   "backgrounds": [
+    {
+     "name": "Organizer",
+     "desc": "You knocked on doors across the colonies for a stronger republic."
+    },
+    {
+     "name": "Public works",
+     "desc": "You built the farms, air plants and roads the party fought to fund."
+    },
+    {
+     "name": "Rights advocate",
+     "desc": "You took colonies to court when they denied residents the essentials."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-corven-applied-science",
+   "name": "Corven Applied Science",
+   "abbr": "CAS",
+   "parent": "fac-united-states",
+   "visible_from": "1999",
+   "hidden_from": "",
+   "summary": "A South African manufacturer and applied science company.",
+   "flag": "flags/fac-corven-applied-science.png",
+   "backgrounds": [
+    {
+     "name": "Weapons engineer",
+     "desc": "You designed gear that other people would carry into battle."
+    },
+    {
+     "name": "Test operator",
+     "desc": "You fired the prototypes before anyone else was allowed to."
+    },
+    {
+     "name": "Sales rep",
+     "desc": "You know every buyer in Sol, and what they can afford."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-csa",
+   "name": "Canadian Space Agency",
+   "abbr": "CSA",
+   "parent": "fac-canada",
+   "visible_from": "1989-03-01",
+   "hidden_from": "2020-09-20",
+   "summary": "Space agency of Canada.",
+   "flag": "flags/fac-csa.png",
+   "backgrounds": [
+    {
+     "name": "Astronaut",
+     "desc": "You trained for orbit with the Canadian Space Agency."
+    },
+    {
+     "name": "Robotics engineer",
+     "desc": "You worked on the arms and machines that built the station."
+    },
+    {
+     "name": "Mission control",
+     "desc": "You know how to talk someone through the worst day of their life."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-democratic-armed-forces",
+   "name": "Democratic Armed Forces",
+   "abbr": "DAF",
+   "parent": "fac-democratic-republic-of-sol",
+   "visible_from": "2026-09-12",
+   "hidden_from": "",
+   "summary": "The military of the Democratic Republic of Sol, formed from independent battalions.",
+   "flag": "flags/fac-democratic-armed-forces.png",
+   "backgrounds": [
+    {
+     "name": "Battalion veteran",
+     "desc": "You fought in one of the independent battalions before they merged into the DAF."
+    },
+    {
+     "name": "Marine",
+     "desc": "You were trained to land on hostile ground and hold it."
+    },
+    {
+     "name": "Military police",
+     "desc": "You kept order among soldiers, which is harder than it sounds."
+    }
+   ],
+   "politics": [
+    "Democratic",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-democratic-republic-of-sol",
+   "name": "Democratic Republic of Sol",
+   "abbr": "DRS",
+   "parent": "fac-kingdom-of-sol",
+   "visible_from": "2026-09-12",
+   "hidden_from": "",
+   "summary": "A democratic republic active across Venus and Mars.",
+   "flag": "flags/fac-democratic-republic-of-sol.png",
+   "backgrounds": [
+    {
+     "name": "Colonist",
+     "desc": "You helped raise one of the Republic's settlements out of the dust."
+    },
+    {
+     "name": "Deputy",
+     "desc": "You wore a badge for a colony that governs itself."
+    },
+    {
+     "name": "Merchant",
+     "desc": "You trade between Venus and Mars, and you vote with your wallet."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-esa",
+   "name": "European Space Agency",
+   "abbr": "ESA",
+   "parent": "fac-european-union",
+   "visible_from": "1975-05-30",
+   "hidden_from": "2024-05-14",
+   "summary": "Intergovernmental space agency of European states.",
+   "flag": "flags/fac-esa.png",
+   "backgrounds": [
+    {
+     "name": "Astronaut",
+     "desc": "You trained for orbit with the European Space Agency."
+    },
+    {
+     "name": "Launch technician",
+     "desc": "You prepared rockets in French Guiana."
+    },
+    {
+     "name": "Scientist",
+     "desc": "You ran experiments meant for the stars."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-european-union",
+   "name": "European Union",
+   "abbr": "EU",
+   "parent": "",
+   "visible_from": "1993-11-01",
+   "hidden_from": "2024-02-03",
+   "summary": "Union of 15 European member states in 2000.",
+   "flag": "flags/fac-european-union.png",
+   "backgrounds": [
+    {
+     "name": "Diplomat",
+     "desc": "You spent your career getting nations to agree on anything at all."
+    },
+    {
+     "name": "Soldier",
+     "desc": "You served in a European army before the invasion."
+    },
+    {
+     "name": "Refugee",
+     "desc": "You crossed more borders than you can count once the invasion began."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-france",
+   "name": "French Republic",
+   "abbr": "FRA",
+   "parent": "fac-european-union",
+   "visible_from": "1958-10-04",
+   "hidden_from": "2020-10-23",
+   "summary": "Republic in Western Europe.",
+   "flag": "flags/fac-france.png",
+   "backgrounds": [
+    {
+     "name": "Légionnaire",
+     "desc": "You served in the Foreign Legion and took a new name to do it."
+    },
+    {
+     "name": "Doctor",
+     "desc": "You practiced medicine in France before the world ended."
+    },
+    {
+     "name": "Résistant",
+     "desc": "You hid, sabotaged and survived after the invasion."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-hokushin-security",
+   "name": "Hokushin Security",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "2012",
+   "hidden_from": "",
+   "summary": "A Japanese defense company governed by the Hokushin family.",
+   "flag": "flags/fac-hokushin-security.png",
+   "backgrounds": [
+    {
+     "name": "Contractor",
+     "desc": "You guarded what the Hokushin family told you to guard."
+    },
+    {
+     "name": "Enforcer",
+     "desc": "You applied the company's rules, whatever you thought of them."
+    },
+    {
+     "name": "Trainee",
+     "desc": "You went through Hokushin's academy and were shaped by it."
+    }
+   ],
+   "politics": [
+    "Corporate",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-home-rule-party",
+   "name": "Home Rule Party",
+   "abbr": "",
+   "parent": "fac-democratic-republic-of-sol",
+   "visible_from": "2026-10-03",
+   "hidden_from": "",
+   "summary": "A DRS party that favors greater autonomy for the colonies.",
+   "flag": "flags/fac-home-rule-party.png",
+   "backgrounds": [
+    {
+     "name": "Colony councillor",
+     "desc": "You sat on your colony's council and defended its right to decide."
+    },
+    {
+     "name": "Organizer",
+     "desc": "You campaigned for lower taxes and a smaller federal mandate."
+    },
+    {
+     "name": "Frontier settler",
+     "desc": "You moved to the edge of the Republic to be left alone."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-jupiter-hokushin-fortress-police",
+   "name": "Jupiter Hokushin Fortress Police",
+   "abbr": "",
+   "parent": "fac-jupiter-hokushin-fortress",
+   "visible_from": "2047-10-06",
+   "hidden_from": "",
+   "summary": "Local police for the hub.",
+   "flag": "flags/fac-jupiter-hokushin-fortress-police.png",
+   "backgrounds": [
+    {
+     "name": "Patrol officer",
+     "desc": "You walked the corridors of the Jupiter fortress."
+    },
+    {
+     "name": "Investigator",
+     "desc": "You solved crimes the company preferred solved quietly."
+    },
+    {
+     "name": "Jailer",
+     "desc": "You held the people the fortress wanted held."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-jupiter-hokushin-fortress",
+   "name": "Jupiter Hokushin Fortress",
+   "abbr": "",
+   "parent": "fac-hokushin-security",
+   "visible_from": "2047-10-06",
+   "hidden_from": "",
+   "summary": "The Jupiter command of Hokushin Security, equal to its Saturn counterpart.",
+   "flag": "flags/fac-jupiter-hokushin-fortress.png",
+   "backgrounds": [
+    {
+     "name": "Fortress guard",
+     "desc": "You stood watch over the Jupiter command."
+    },
+    {
+     "name": "Pilot",
+     "desc": "You flew patrols around Jupiter."
+    },
+    {
+     "name": "Court servant",
+     "desc": "You served close to Emperor Renji Hokushin and learned to read his moods."
+    }
+   ],
+   "politics": [
+    "Corporate",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-kingdom-of-sol",
+   "name": "Kingdom of Sol",
+   "abbr": "KOS",
+   "parent": "",
+   "visible_from": "2025-07-01",
+   "hidden_from": "",
+   "summary": "Kingdom of Sol dossier.",
+   "flag": "flags/fac-kingdom-of-sol.png",
+   "backgrounds": [
+    {
+     "name": "Royal courier",
+     "desc": "You carried the Kingdom's messages between colonies."
+    },
+    {
+     "name": "Colonial administrator",
+     "desc": "You helped finance and organize a colony for the Kingdom."
+    },
+    {
+     "name": "Courtier",
+     "desc": "You know the people around the throne."
+    }
+   ],
+   "politics": [
+    "Royalist"
+   ]
+  },
+  {
+   "id": "fac-knights-of-sol",
+   "name": "Knights of Sol",
+   "abbr": "KnOS",
+   "parent": "fac-kingdom-of-sol",
+   "visible_from": "2025-07-01",
+   "hidden_from": "",
+   "summary": "Knights of Sol dossier.",
+   "flag": "flags/fac-knights-of-sol.png",
+   "backgrounds": [
+    {
+     "name": "Squire",
+     "desc": "You trained under a Knight and swore the oath to defend humanity's survival."
+    },
+    {
+     "name": "Knight",
+     "desc": "You hunted groups the Kingdom named terrorist."
+    },
+    {
+     "name": "Insurgency veteran",
+     "desc": "You fought the Stikroks before the Knights existed."
+    }
+   ],
+   "politics": [
+    "Royalist",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-liberation-front-of-sol",
+   "name": "Liberation Front of Sol",
+   "abbr": "LFS",
+   "parent": "",
+   "visible_from": "2025-07-02",
+   "hidden_from": "",
+   "summary": "An alliance of anarchist groups founded the day after the Kingdom of Sol.",
+   "flag": "flags/fac-liberation-front-of-sol.png",
+   "backgrounds": [
+    {
+     "name": "Agitator",
+     "desc": "You stir up trouble wherever there is a hierarchy to tear down."
+    },
+    {
+     "name": "Smuggler",
+     "desc": "You move people and goods where the authorities don't want them."
+    },
+    {
+     "name": "Medic",
+     "desc": "You patch up comrades with whatever you can find."
+    }
+   ],
+   "politics": [
+    "Anarchist"
+   ]
+  },
+  {
+   "id": "fac-maggies-mall-police",
+   "name": "Maggie’s Mall Police",
+   "abbr": "",
+   "parent": "fac-maggies-mall",
+   "visible_from": "2046-06-02",
+   "hidden_from": "",
+   "summary": "Local police for the hub.",
+   "flag": "flags/fac-maggies-mall-police.png",
+   "backgrounds": [
+    {
+     "name": "Patrol officer",
+     "desc": "You keep the peace at Maggie's Mall."
+    },
+    {
+     "name": "Union liaison",
+     "desc": "You settle disputes between workers and shops before they turn violent."
+    },
+    {
+     "name": "Customs officer",
+     "desc": "You check what comes into the Mall and what goes out."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-maggies-mall",
+   "name": "Maggie's",
+   "abbr": "",
+   "parent": "fac-united-companies-conglomeration",
+   "visible_from": "2046-06-02",
+   "hidden_from": "",
+   "summary": "A cultural company owned by Maggie, based at Maggie’s Mall.",
+   "flag": "flags/fac-maggies-mall.png",
+   "backgrounds": [
+    {
+     "name": "Artist",
+     "desc": "You perform, paint or play at Maggie's Mall."
+    },
+    {
+     "name": "Shopkeeper",
+     "desc": "You run a stall on fair-trade terms."
+    },
+    {
+     "name": "Union rep",
+     "desc": "You speak for the workers, and Maggie listens."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-nasa",
+   "name": "National Aeronautics and Space Administration",
+   "abbr": "NASA",
+   "parent": "fac-united-states",
+   "visible_from": "1958-07-29",
+   "hidden_from": "2024-02-10",
+   "summary": "Civil space agency of the United States.",
+   "flag": "flags/fac-nasa.png",
+   "backgrounds": [
+    {
+     "name": "Astronaut",
+     "desc": "You trained for orbit with NASA."
+    },
+    {
+     "name": "Flight engineer",
+     "desc": "You kept the shuttles flying."
+    },
+    {
+     "name": "Scientist",
+     "desc": "You studied the planets humanity would later settle."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-national-fascist-powers",
+   "name": "National Fascist Powers",
+   "abbr": "NFP",
+   "parent": "",
+   "visible_from": "2033-11",
+   "hidden_from": "",
+   "summary": "A political bloc that emerged from a prison-state uprising in the Neptune–Pluto region.",
+   "flag": "flags/fac-national-fascist-powers.png",
+   "backgrounds": [
+    {
+     "name": "Uprising veteran",
+     "desc": "You took part in the Neptune Prison Uprising."
+    },
+    {
+     "name": "Guard",
+     "desc": "You keep forced labourers in line."
+    },
+    {
+     "name": "Defector",
+     "desc": "You grew up under the NFP and got out."
+    }
+   ],
+   "politics": [
+    "Fascist"
+   ]
+  },
+  {
+   "id": "fac-nato",
+   "name": "North Atlantic Treaty Organization",
+   "abbr": "NATO",
+   "parent": "",
+   "visible_from": "1949-04-04",
+   "hidden_from": "2021-01-04",
+   "summary": "Military alliance of 19 member states in 2000.",
+   "flag": "flags/fac-nato.png",
+   "backgrounds": [
+    {
+     "name": "Officer",
+     "desc": "You served in an allied command before the invasion."
+    },
+    {
+     "name": "Special forces",
+     "desc": "You were trained for missions no one would ever hear about."
+    },
+    {
+     "name": "Analyst",
+     "desc": "You read intelligence for a living."
+    }
+   ],
+   "politics": [
+    "Internationalist",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-new-concord-police-department",
+   "name": "New Concord Police Department",
+   "abbr": "NCPD",
+   "parent": "fac-democratic-republic-of-sol",
+   "visible_from": "2026-09-12",
+   "hidden_from": "",
+   "summary": "New Concord’s civilian police department. It enforces local laws and responds to threats to public safety.",
+   "flag": "flags/fac-new-concord-police-department.png",
+   "backgrounds": [
+    {
+     "name": "Patrol officer",
+     "desc": "You keep the streets of New Concord safe."
+    },
+    {
+     "name": "Detective",
+     "desc": "You investigate crimes in the Republic's capital."
+    },
+    {
+     "name": "SWAT",
+     "desc": "You go in when it gets ugly."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-red-army-of-sol",
+   "name": "Red Army of Sol",
+   "abbr": "RAS",
+   "parent": "",
+   "visible_from": "2023-06-12",
+   "hidden_from": "",
+   "summary": "A clone army founded by Yuri Serov.",
+   "flag": "flags/fac-red-army-of-sol.png",
+   "backgrounds": [
+    {
+     "name": "Clone soldier",
+     "desc": "You were grown for the Red Army and trained from the start."
+    },
+    {
+     "name": "Battalion staff",
+     "desc": "You serve under a Che clone and keep the battalion running."
+    },
+    {
+     "name": "Deserter",
+     "desc": "You walked away from the Army, and it may still be looking for you."
+    }
+   ],
+   "politics": [
+    "Communist",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-red-meridian-militsiya",
+   "name": "Red Meridian Militsiya",
+   "abbr": "",
+   "parent": "fac-social-communist-federation",
+   "visible_from": "2026-04-18",
+   "hidden_from": "",
+   "summary": "Red Meridian’s local police force. It enforces the settlement’s laws and maintains public order.",
+   "flag": "flags/fac-red-meridian-militsiya.png",
+   "backgrounds": [
+    {
+     "name": "Militsiya officer",
+     "desc": "You keep public order in Red Meridian."
+    },
+    {
+     "name": "Investigator",
+     "desc": "You hunt saboteurs and profiteers."
+    },
+    {
+     "name": "Informant handler",
+     "desc": "You know who reports on whom."
+    }
+   ],
+   "politics": [
+    "Communist"
+   ]
+  },
+  {
+   "id": "fac-rosaviakosmos",
+   "name": "Russian Aviation and Space Agency",
+   "abbr": "Rosaviakosmos",
+   "parent": "fac-russian-federation",
+   "visible_from": "1992-02-25",
+   "hidden_from": "2020-10-25",
+   "summary": "Space agency of the Russian Federation.",
+   "flag": "flags/fac-rosaviakosmos.png",
+   "backgrounds": [
+    {
+     "name": "Cosmonaut",
+     "desc": "You trained in Star City and flew Soyuz."
+    },
+    {
+     "name": "Baikonur engineer",
+     "desc": "You launched rockets from the steppe."
+    },
+    {
+     "name": "Mir crew",
+     "desc": "You lived aboard Mir and know how to fix anything with tape."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-russian-federation",
+   "name": "Russian Federation",
+   "abbr": "RUS",
+   "parent": "",
+   "visible_from": "1991-12-25",
+   "hidden_from": "2022-01-04",
+   "summary": "Largest country in the world, successor state of the Soviet Union.",
+   "flag": "flags/fac-russian-federation.png",
+   "backgrounds": [
+    {
+     "name": "Soldier",
+     "desc": "You served in the Russian army before the invasion."
+    },
+    {
+     "name": "Scientist",
+     "desc": "You worked in a research institute, perhaps in Siberia."
+    },
+    {
+     "name": "Black-market trader",
+     "desc": "You made a living in the cracks of the nineties."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-saturn-hokushin-fortress-police",
+   "name": "Saturn Hokushin Fortress Police",
+   "abbr": "",
+   "parent": "fac-saturn-hokushin-fortress",
+   "visible_from": "2047-10-06",
+   "hidden_from": "",
+   "summary": "Local police for the hub.",
+   "flag": "flags/fac-saturn-hokushin-fortress-police.png",
+   "backgrounds": [
+    {
+     "name": "Patrol officer",
+     "desc": "You walked the corridors of the Saturn fortress."
+    },
+    {
+     "name": "Investigator",
+     "desc": "You solved crimes the company preferred solved quietly."
+    },
+    {
+     "name": "Jailer",
+     "desc": "You held the people the fortress wanted held."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-saturn-hokushin-fortress",
+   "name": "Saturn Hokushin Fortress",
+   "abbr": "",
+   "parent": "fac-hokushin-security",
+   "visible_from": "2047-10-06",
+   "hidden_from": "",
+   "summary": "The Saturn command of Hokushin Security, equal to its Jupiter counterpart.",
+   "flag": "flags/fac-saturn-hokushin-fortress.png",
+   "backgrounds": [
+    {
+     "name": "Fortress guard",
+     "desc": "You stood watch over the Saturn command."
+    },
+    {
+     "name": "Pilot",
+     "desc": "You flew patrols around Saturn."
+    },
+    {
+     "name": "Court servant",
+     "desc": "You served close to Emperor Takumi Hokushin and learned to read his moods."
+    }
+   ],
+   "politics": [
+    "Corporate",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-social-communist-federation",
+   "name": "Social Communist Federation",
+   "abbr": "SCF",
+   "parent": "fac-kingdom-of-sol",
+   "visible_from": "2026-04-18",
+   "hidden_from": "",
+   "summary": "A social-communist federation active across Venus and Mars.",
+   "flag": "flags/fac-social-communist-federation.png",
+   "backgrounds": [
+    {
+     "name": "Worker",
+     "desc": "You built the Federation with your hands, on Venus or Mars."
+    },
+    {
+     "name": "Party member",
+     "desc": "You carry a party card and the duties that come with it."
+    },
+    {
+     "name": "Collective farmer",
+     "desc": "You grew the food that kept the colonies alive."
+    }
+   ],
+   "politics": [
+    "Communist"
+   ]
+  },
+  {
+   "id": "fac-sol-correction-bureau",
+   "name": "Sol Correction Bureau",
+   "abbr": "SCB",
+   "parent": "fac-knights-of-sol",
+   "visible_from": "2025-07-01",
+   "hidden_from": "",
+   "summary": "The authority that administered the Kingdom’s prison territories under the Knights of Sol.",
+   "flag": "flags/fac-sol-correction-bureau.png",
+   "backgrounds": [
+    {
+     "name": "Prison guard",
+     "desc": "You worked the prison states of the Neptune–Pluto region."
+    },
+    {
+     "name": "Warden's aide",
+     "desc": "You kept the records of who was held, and why."
+    },
+    {
+     "name": "Transport officer",
+     "desc": "You flew prisoners to the edge of the system."
+    }
+   ],
+   "politics": [
+    "Royalist"
+   ]
+  },
+  {
+   "id": "fac-star-base-ii-police",
+   "name": "Star Base Police",
+   "abbr": "",
+   "parent": "fac-star-base-ii",
+   "visible_from": "2030-08-17",
+   "hidden_from": "",
+   "summary": "Shared police department for the Star Base facilities in Jupiter orbit.",
+   "flag": "flags/fac-star-base-ii-police.png",
+   "backgrounds": [
+    {
+     "name": "Patrol officer",
+     "desc": "You keep the peace on the Star Base stations."
+    },
+    {
+     "name": "Dock officer",
+     "desc": "You inspect cargo coming in from all over the system."
+    },
+    {
+     "name": "Investigator",
+     "desc": "You look into theft, fraud and worse in Jupiter orbit."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-star-base-ii",
+   "name": "Ludlow Food and Supply Services",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "2000-01-01",
+   "hidden_from": "",
+   "summary": "A food and supply business that began as a family grocery store.",
+   "flag": "flags/fac-star-base-ii.png",
+   "backgrounds": [
+    {
+     "name": "Stock clerk",
+     "desc": "You know every shelf and every shortage."
+    },
+    {
+     "name": "Supply hauler",
+     "desc": "You fly food and supplies to stations that need them."
+    },
+    {
+     "name": "Store manager",
+     "desc": "You run a branch and answer to the Ludlow family."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-stikrok-empire",
+   "name": "Stikrok Empire",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "2019-12-24",
+   "hidden_from": "",
+   "summary": "Empire that invaded Earth on the night of 2019-12-24.",
+   "flag": "flags/fac-stikrok-empire.png",
+   "backgrounds": [
+    {
+     "name": "Invasion soldier",
+     "desc": "You came to Earth on December 24, 2019."
+    },
+    {
+     "name": "Stranded",
+     "desc": "Your unit is gone. You stayed behind among humans."
+    },
+    {
+     "name": "Defector",
+     "desc": "You turned on the Empire, and neither side fully trusts you."
+    }
+   ],
+   "politics": [
+    "Alien",
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-the-insurgency",
+   "name": "The Insurgency",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "2020-03-21",
+   "hidden_from": "",
+   "summary": "Earth-based military force formed to counter the Stikrok invasion.",
+   "flag": "flags/fac-the-insurgency.png",
+   "backgrounds": [
+    {
+     "name": "Insurgent",
+     "desc": "You answered Solarus Rex's call and fought the Stikroks on Earth."
+    },
+    {
+     "name": "Survivalist",
+     "desc": "You led or joined a civilian community that allied with the Insurgency."
+    },
+    {
+     "name": "Last stand",
+     "desc": "You were there for the final battle in December 2024."
+    }
+   ],
+   "politics": [
+    "Military"
+   ]
+  },
+  {
+   "id": "fac-united-companies-conglomeration",
+   "name": "United Companies Conglomeration",
+   "abbr": "UCC",
+   "parent": "",
+   "visible_from": "2030-08-17",
+   "hidden_from": "",
+   "summary": "A political bloc organized around companies.",
+   "flag": "flags/fac-united-companies-conglomeration.png",
+   "backgrounds": [
+    {
+     "name": "Company employee",
+     "desc": "You work for one of the member companies, and it owns your housing too."
+    },
+    {
+     "name": "Corporate security",
+     "desc": "You protect company property in the outer system."
+    },
+    {
+     "name": "Executive",
+     "desc": "You climbed the ladder and know how the board makes decisions."
+    }
+   ],
+   "politics": [
+    "Corporate"
+   ]
+  },
+  {
+   "id": "fac-united-kingdom",
+   "name": "United Kingdom of Great Britain and Northern Ireland",
+   "abbr": "UK",
+   "parent": "fac-european-union",
+   "visible_from": "1801-01-01",
+   "hidden_from": "2025-02-13",
+   "summary": "Sovereign state of Great Britain and Northern Ireland.",
+   "flag": "flags/fac-united-kingdom.png",
+   "backgrounds": [
+    {
+     "name": "Soldier",
+     "desc": "You served in the British Army before the invasion."
+    },
+    {
+     "name": "Intelligence officer",
+     "desc": "You worked for one of the services that never officially existed."
+    },
+    {
+     "name": "Londoner",
+     "desc": "You lived through the invasion in London."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-united-nations",
+   "name": "United Nations",
+   "abbr": "UN",
+   "parent": "",
+   "visible_from": "1945-10-24",
+   "hidden_from": "2022-12-31",
+   "summary": "Intergovernmental organization of 188 member states in 2000.",
+   "flag": "flags/fac-united-nations.png",
+   "backgrounds": [
+    {
+     "name": "Peacekeeper",
+     "desc": "You wore the blue helmet."
+    },
+    {
+     "name": "Relief worker",
+     "desc": "You brought food and medicine to places that needed both."
+    },
+    {
+     "name": "Interpreter",
+     "desc": "You speak more languages than most people know exist."
+    }
+   ],
+   "politics": [
+    "Internationalist"
+   ]
+  },
+  {
+   "id": "fac-united-states",
+   "name": "United States of America",
+   "abbr": "USA",
+   "parent": "",
+   "visible_from": "1776-07-04",
+   "hidden_from": "2022-03-03",
+   "summary": "Federal republic of 50 states in North America.",
+   "flag": "flags/fac-united-states.png",
+   "backgrounds": [
+    {
+     "name": "Soldier",
+     "desc": "You served in the US military before the invasion."
+    },
+    {
+     "name": "First responder",
+     "desc": "You were a firefighter, paramedic or cop when it all began."
+    },
+    {
+     "name": "Prepper",
+     "desc": "You were ready for the end of the world, just not this one."
+    }
+   ],
+   "politics": [
+    "Democratic"
+   ]
+  },
+  {
+   "id": "fac-white-knights-of-sol",
+   "name": "White Knights of Sol",
+   "abbr": "",
+   "parent": "fac-kingdom-of-sol",
+   "visible_from": "2094-07-12",
+   "hidden_from": "",
+   "summary": "An order formed by Knights and Paladins who held to the original oath.",
+   "flag": "flags/fac-white-knights-of-sol.png",
+   "backgrounds": [
+    {
+     "name": "Oath-keeper",
+     "desc": "You left the Knights of Sol to hold to the original oath."
+    },
+    {
+     "name": "Paladin",
+     "desc": "You voted for Grand Marshal Fidel and follow him into battle."
+    },
+    {
+     "name": "Armorer",
+     "desc": "You repainted the black armor white and kept the gold."
+    }
+   ],
+   "politics": [
+    "Military"
+   ]
+  }
+ ],
+ "politics": [
+  "Royalist",
+  "Democratic",
+  "Communist",
+  "Corporate",
+  "Anarchist",
+  "Fascist",
+  "Military",
+  "Internationalist",
+  "Alien"
+ ]
+}

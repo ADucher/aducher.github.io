@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 3rd Man's Conspiracy: Kingdom of Sol Edition</title>
+<link rel="icon" href="3MCKOS.png">
+<style>
+@font-face{font-family:"Departure Mono";src:url("player/fonts/DepartureMono-Regular.otf") format("opentype")}
+:root{--fg:#f2f2f2;--hi:#fff;--dim:#8a8a8a;--line:#333;--font:"Departure Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--fg);font-family:var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 40px}
+.k{font-size:min(11px,1.9vw);letter-spacing:min(.18em,.04em + .2vw);color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{border:1px solid var(--fg);color:var(--fg);text-decoration:none;text-transform:uppercase;letter-spacing:.1em;font-size:12px;padding:8px 14px}
+.back:hover{background:var(--fg);color:#000}
+.art{margin:22px 0 18px;text-align:center}.art img{width:100%;max-width:640px;height:auto;display:inline-block}
+h1{font-size:clamp(22px,6vw,42px);margin:0;letter-spacing:.04em;text-transform:uppercase;color:var(--hi);line-height:1.1;text-align:center}
+.ed{text-align:center;color:var(--dim);letter-spacing:.3em;text-transform:uppercase;font-size:clamp(11px,2.6vw,15px);margin-top:8px}
+.sub{text-align:center;margin-left:auto!important;margin-right:auto!important}
+a.card.off{opacity:.45;pointer-events:none}
+.gmbtn{width:100%;background:transparent;color:var(--fg);border:1px solid var(--line);font-family:var(--font);font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:14px;cursor:pointer;text-align:left;display:flex;justify-content:space-between}
+.gmbtn:hover{border-color:var(--fg)}
+#gm[hidden]{display:none}
+.sub{color:var(--dim);font-size:14px;line-height:1.6;margin:14px 0 28px;max-width:640px}
+h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:28px 0 10px;font-weight:normal;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grid{display:flex;flex-wrap:wrap;gap:10px}.grid>*{flex:1 1 240px}
+a.card{display:block;border:1px solid var(--line);padding:16px;color:var(--fg);text-decoration:none;transition:border-color .1s,background .1s}
+a.card:hover,a.card:focus{border-color:var(--fg);background:#111;outline:none}
+a.card b{display:block;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--hi);margin-bottom:6px}
+a.card span{color:var(--dim);font-size:13px;line-height:1.5}
+.warn{color:#e0b04a;font-size:12px;margin:-4px 0 10px}
+footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:40px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a class="back" href="/games/">Back</a><div class="k">3MC : Kingdom of Sol edition</div></div>
+  <div class="art"><img src="3MCKOS.png" alt="The 3rd Man's Conspiracy emblem: an eye between two rifles"></div>
+  <h1>The 3rd Man's Conspiracy</h1>
+  <div class="ed">Kingdom of Sol edition</div>
+  <div class="sub">The companion site for The 3rd Man's Conspiracy, Kingdom of Sol edition. Build your character, track it at the table, and (if you run the game) keep the galaxy's archives and settlements at hand.</div>
+
+  <h2>Players</h2>
+  <div class="grid">
+    <a class="card" href="player/"><b>Player Manager</b><span>Create your characters and play them: vitals, weapons and protocols, special abilities, wallet, combat rounds and rolls.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Player guide</b><span>The rules for players. Coming soon.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Ships &amp; Vehicles Manager</b><span>Your ships and vehicles: stats, fuel and crew. Coming soon.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Public Galactic Archives</b><span>The lore players are allowed to know. Coming soon.</span></a>
+  </div>
+
+  <h2>Game Master</h2>
+  <button class="gmbtn" id="gmbtn" aria-expanded="false" aria-controls="gm"><span>Game Master tools</span><span id="gmarr">▼</span></button>
+  <div id="gm" hidden style="margin-top:10px">
+  <div class="warn">GM only: spoilers ahead.</div>
+  <div class="grid">
+    <a class="card" href="gm/lore/"><b>Complete Galactic Archive</b><span>The lore archive: factions, places, technology and history, era by era.</span></a>
+    <a class="card" href="gm/setgen/"><b>Settlement generator</b><span>Roll a settlement with its leader, sheriff and establishments: Medtech, Dojo, Gym, Bank, Inn and more.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Random Encounter Manager</b><span>Roll and run encounters on the road and in space. Coming soon.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Game Master Guide</b><span>The rules for running the game. Coming soon.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Campaign Tracker</b><span>Your campaign's story, factions and NPCs over time. Coming soon.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Session Planner</b><span>Plan each session: scenes, encounters and notes. Coming soon.</span></a>
+  </div>
+
+  </div>
+  <footer>ALPHA 0.1</footer>
+</div>
+<script>
+const b=document.getElementById("gmbtn"),g=document.getElementById("gm");
+b.addEventListener("click",()=>{g.hidden=!g.hidden;b.setAttribute("aria-expanded",String(!g.hidden));document.getElementById("gmarr").textContent=g.hidden?"▼":"▲";});
+</script>
+</body>
+</html>

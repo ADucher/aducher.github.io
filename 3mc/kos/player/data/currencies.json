@@ -1,0 +1,108 @@
+{
+ "note": "Money players can carry. rate = grams of gold for 1 unit. weight (g) and volume (L) per piece: one Gold, one IOU or one bill. bills = the bill sizes of a paper currency (every bill weighs the same). heldIn = only kept inside that item (ETH Sticks). mechanic = the rule text shown in the wallet. flag = image shown next to the currency.",
+ "currencies": [
+  {
+   "id": "gold",
+   "name": "Gold",
+   "faction": "Kingdom / Knights of Sol",
+   "rate": 1,
+   "weight": 1,
+   "volume": 5e-05,
+   "mechanic": "Real metal, accepted everywhere. Counted in grams: 1 Gold = 1 g of gold and weighs 1 g.",
+   "flag": "flags/fac-kingdom-of-sol.png"
+  },
+  {
+   "id": "lfs",
+   "name": "LFS IOU",
+   "faction": "Liberation Front of Sol",
+   "rate": 0.4,
+   "weight": 1,
+   "volume": 0.001,
+   "note": "An IOU between LFS cells, worth 20 DRS $.",
+   "mechanic": "Paper IOUs between LFS cells. 1 IOU = 20 DRS $ (0.4 g of gold). Each IOU weighs 1 g.",
+   "flag": "flags/fac-liberation-front-of-sol.png"
+  },
+  {
+   "id": "drs",
+   "name": "DRS $",
+   "faction": "Democratic Republic of Sol",
+   "rate": 0.02,
+   "weight": 1,
+   "volume": 0.001,
+   "mechanic": "Paper bills of 1, 5, 10, 20, 50 and 100 DRS $. Every bill weighs 1 g, whatever it's worth.",
+   "bills": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100
+   ],
+   "flag": "flags/fac-democratic-republic-of-sol.png"
+  },
+  {
+   "id": "scf",
+   "name": "SCF XRP",
+   "faction": "Social Communist Federation",
+   "rate": 0.01,
+   "weight": 1,
+   "volume": 0.001,
+   "mechanic": "Paper bills of 1, 5, 10, 20, 50 and 100 XRP. Every bill weighs 1 g, whatever it's worth.",
+   "bills": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100
+   ],
+   "flag": "flags/fac-social-communist-federation.png"
+  },
+  {
+   "id": "ucc",
+   "name": "Ethereum",
+   "faction": "United Companies Conglomeration",
+   "rate": 10,
+   "weight": 0,
+   "volume": 0,
+   "heldIn": "ETH-STICK",
+   "mechanic": "Kept on ETH Sticks only. Each stick holds its own amount of ETH, weighs 5 g and is itself worth 5 g of gold. Spread your ETH over several sticks: a stolen stick takes its ETH with it.",
+   "flag": "flags/fac-united-companies-conglomeration.png"
+  },
+  {
+   "id": "nfp",
+   "name": "NFP RM",
+   "faction": "National Fascist Powers",
+   "rate": 0.005,
+   "weight": 1,
+   "volume": 0.001,
+   "mechanic": "Paper bills of 1, 5, 10, 20, 50 and 100 RM. Every bill weighs 1 g, whatever it's worth.",
+   "bills": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100
+   ],
+   "flag": "flags/fac-national-fascist-powers.png"
+  },
+  {
+   "id": "old",
+   "name": "Old World Currency",
+   "faction": "Pre-war nations",
+   "rate": 0.02,
+   "weight": 1,
+   "volume": 0.001,
+   "mechanic": "Pre-war paper money, bills of 1, 5, 10, 20, 50 and 100. Every bill weighs 1 g, whatever it's worth.",
+   "bills": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100
+   ]
+  }
+ ]
+}

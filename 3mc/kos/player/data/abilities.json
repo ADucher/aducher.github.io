@@ -1,0 +1,2455 @@
+{
+ "note": "Special abilities. Every special ability costs 1 point. req.scores / req.aspects = minimum values; req.abilities = special abilities needed first. category must be one of categories. where = establishment that teaches it after character creation. req.any = a list of requirement sets; meeting any one of them is enough.",
+ "categories": [
+  "Driving & Flying",
+  "Melee Combat",
+  "Ranged Combat",
+  "Defense & Survival",
+  "Movement & Athletics",
+  "Perception",
+  "Knowledge & Medicine",
+  "Asterlink",
+  "Social",
+  "Oath & Fortune"
+ ],
+ "abilities": [
+  {
+   "id": "wheelman-1",
+   "name": "Wheelman I",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2,
+     "awareness": 1
+    }
+   },
+   "desc": "Ground vehicles. Drive normal vehicles with no checks; dangerous maneuvers: d20 + Agility. Single-seat vehicles: drivable, dangerous maneuvers with a disadvantage die."
+  },
+  {
+   "id": "wheelman-2",
+   "name": "Wheelman II",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4,
+     "awareness": 2
+    },
+    "abilities": [
+     "wheelman-1"
+    ]
+   },
+   "desc": "Normal vehicles: dangerous maneuvers with an advantage die. Single-seat vehicles: dangerous maneuvers d20 + Agility."
+  },
+  {
+   "id": "wheelman-3",
+   "name": "Wheelman III",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 6,
+     "awareness": 3
+    },
+    "abilities": [
+     "wheelman-2"
+    ]
+   },
+   "desc": "Steer large ground ships; dangerous maneuvers d20 + Agility. Single-seat: advantage die. Normal vehicles: triple advantage."
+  },
+  {
+   "id": "pilot-1",
+   "name": "Pilot I",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2,
+     "awareness": 1
+    }
+   },
+   "desc": "Air and space craft. Fly normal craft with no checks; dangerous maneuvers: d20 + Agility. Single-seat flyers: flyable, dangerous maneuvers with a disadvantage die."
+  },
+  {
+   "id": "pilot-2",
+   "name": "Pilot II",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4,
+     "awareness": 2
+    },
+    "abilities": [
+     "pilot-1"
+    ]
+   },
+   "desc": "Normal craft: dangerous maneuvers with an advantage die. Single-seat flyers: dangerous maneuvers d20 + Agility."
+  },
+  {
+   "id": "pilot-3",
+   "name": "Pilot III",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 6,
+     "awareness": 3
+    },
+    "abilities": [
+     "pilot-2"
+    ]
+   },
+   "desc": "Fly large space ships; dangerous maneuvers d20 + Agility. Single-seat: advantage die. Normal craft: triple advantage."
+  },
+  {
+   "id": "cartographer",
+   "name": "Cartographer",
+   "category": "Driving & Flying",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2,
+     "awareness": 2
+    }
+   },
+   "desc": "With a map, on the ground or in space, you know how to navigate: no checks to find your way. As navigator, the driver or pilot you guide gets an advantage die on navigation checks."
+  },
+  {
+   "id": "small-melee",
+   "name": "Small Melee Proficiency",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 1
+    }
+   },
+   "desc": "Trained with small melee weapons (knives, batons) and bucklers (Light shields)."
+  },
+  {
+   "id": "medium-melee",
+   "name": "Medium Melee Proficiency",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 1,
+     "strength": 1
+    }
+   },
+   "desc": "Trained with medium melee weapons (swords, axes) and round shields (Medium shields)."
+  },
+  {
+   "id": "heavy-melee",
+   "name": "Heavy Melee Proficiency",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3
+    }
+   },
+   "desc": "Trained with heavy melee weapons (hammers, great blades) and tower shields (Heavy shields)."
+  },
+  {
+   "id": "colossal-melee",
+   "name": "Colossal Melee Proficiency",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 5
+    },
+    "abilities": [
+     "heavy-melee"
+    ]
+   },
+   "desc": "Trained with colossal melee weapons, the biggest there are, and wall shields (Colossal shields)."
+  },
+  {
+   "id": "parry",
+   "name": "Parry",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2
+    }
+   },
+   "desc": "Parry a melee attack with a roll-off duel: your d20 + your weapon's DP against the attacker."
+  },
+  {
+   "id": "riposte",
+   "name": "Riposte",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3
+    },
+    "abilities": [
+     "parry"
+    ]
+   },
+   "desc": "When you parry successfully, you get an attack action."
+  },
+  {
+   "id": "ricochet",
+   "name": "Ricochet",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4
+    },
+    "abilities": [
+     "parry"
+    ],
+    "aspects": {
+     "mind": 3
+    }
+   },
+   "desc": "Bounce bullets back at the shooter with your melee weapon. Each ricochet needs a roll to hit; on a hit, the shooter rolls his own weapon's damage against himself."
+  },
+  {
+   "id": "brutal-blow",
+   "name": "Brutal Blow",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3
+    }
+   },
+   "desc": "With heavy and colossal weapons, roll damage twice and keep the higher."
+  },
+  {
+   "id": "breaker",
+   "name": "Breaker",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 5
+    }
+   },
+   "desc": "On a natural 18–20 in melee, the target is Staggered and knocked Prone."
+  },
+  {
+   "id": "dual-small",
+   "name": "Dual Wield: Small",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2
+    },
+    "abilities": [
+     "small-melee"
+    ]
+   },
+   "desc": "Fight with a small weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded. Also lets you hold a weapon and a shield, or two shields, of this size."
+  },
+  {
+   "id": "dual-medium",
+   "name": "Dual Wield: Medium",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2,
+     "strength": 2
+    },
+    "abilities": [
+     "medium-melee"
+    ]
+   },
+   "desc": "Fight with a medium weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded. Also lets you hold a weapon and a shield, or two shields, of this size."
+  },
+  {
+   "id": "dual-heavy",
+   "name": "Dual Wield: Heavy",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 6
+    },
+    "abilities": [
+     "heavy-melee"
+    ]
+   },
+   "desc": "Fight with a heavy weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded. Also lets you hold a weapon and a shield, or two shields, of this size."
+  },
+  {
+   "id": "dual-colossal",
+   "name": "Dual Wield: Colossal",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 10
+    },
+    "abilities": [
+     "colossal-melee"
+    ]
+   },
+   "desc": "Fight with a colossal weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded. Also lets you hold a weapon and a shield, or two shields, of this size."
+  },
+  {
+   "id": "cqc-1",
+   "name": "CQC I",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "any": [
+     {
+      "scores": {
+       "agility": 2
+      }
+     },
+     {
+      "scores": {
+       "strength": 2
+      }
+     }
+    ]
+   },
+   "desc": "Close Quarter Combat: grab, hold, throw, disarm and strangle with an advantage die."
+  },
+  {
+   "id": "cqc-2",
+   "name": "CQC II",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "abilities": [
+     "cqc-1"
+    ],
+    "any": [
+     {
+      "scores": {
+       "agility": 4
+      }
+     },
+     {
+      "scores": {
+       "strength": 4
+      }
+     }
+    ]
+   },
+   "desc": "Close Quarter Combat with triple advantage."
+  },
+  {
+   "id": "cqc-3",
+   "name": "CQC III",
+   "category": "Melee Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "abilities": [
+     "cqc-2"
+    ],
+    "any": [
+     {
+      "scores": {
+       "agility": 6
+      }
+     },
+     {
+      "scores": {
+       "strength": 6
+      }
+     }
+    ]
+   },
+   "desc": "Close Quarter Combat with quadruple advantage."
+  },
+  {
+   "id": "light-ranged",
+   "name": "Light Ranged Proficiency",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 1,
+     "awareness": 1
+    }
+   },
+   "desc": "Trained with light ranged weapons (pistols, small energy guns)."
+  },
+  {
+   "id": "medium-ranged",
+   "name": "Medium Ranged Proficiency",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2,
+     "awareness": 1
+    }
+   },
+   "desc": "Trained with medium ranged weapons (rifles, SMGs, shotguns)."
+  },
+  {
+   "id": "heavy-ranged",
+   "name": "Heavy Ranged Proficiency",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3,
+     "awareness": 1
+    }
+   },
+   "desc": "Trained with heavy ranged weapons (machine guns, launchers)."
+  },
+  {
+   "id": "colossal-ranged",
+   "name": "Colossal Ranged Proficiency",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 5,
+     "awareness": 2
+    },
+    "abilities": [
+     "heavy-ranged"
+    ]
+   },
+   "desc": "Trained with colossal ranged weapons (miniguns, rail cannons)."
+  },
+  {
+   "id": "dual-light-ranged",
+   "name": "Dual Wield: Light Ranged",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2,
+     "awareness": 2
+    },
+    "abilities": [
+     "light-ranged"
+    ]
+   },
+   "desc": "Fire a light ranged weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded."
+  },
+  {
+   "id": "dual-medium-ranged",
+   "name": "Dual Wield: Medium Ranged",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4,
+     "awareness": 2
+    },
+    "abilities": [
+     "medium-ranged"
+    ]
+   },
+   "desc": "Fire a medium ranged weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded."
+  },
+  {
+   "id": "dual-heavy-ranged",
+   "name": "Dual Wield: Heavy Ranged",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 6,
+     "awareness": 2
+    },
+    "abilities": [
+     "heavy-ranged"
+    ]
+   },
+   "desc": "Fire a heavy ranged weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded."
+  },
+  {
+   "id": "dual-colossal-ranged",
+   "name": "Dual Wield: Colossal Ranged",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 10,
+     "awareness": 4
+    },
+    "abilities": [
+     "colossal-ranged"
+    ]
+   },
+   "desc": "Fire a colossal ranged weapon in each hand: one extra attack each turn. Precision type weapons can't be dual wielded."
+  },
+  {
+   "id": "take-cover",
+   "name": "Take Cover",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2
+    }
+   },
+   "desc": "Dodge a ranged attack with a roll-off duel: your d20 + your Evasion Potential (EP) against the shooter's attack roll."
+  },
+  {
+   "id": "return-fire",
+   "name": "Return Fire",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3
+    },
+    "abilities": [
+     "take-cover"
+    ]
+   },
+   "desc": "When you dodge a ranged attack, you get an attack action."
+  },
+  {
+   "id": "slinger",
+   "name": "Slinger",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3
+    }
+   },
+   "desc": "Switch weapons and reload for free, without using your turn.",
+   "also": [
+    "Melee Combat"
+   ]
+  },
+  {
+   "id": "precision-ranged",
+   "name": "Precision Proficiency",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 3
+    }
+   },
+   "desc": "Trained with precision type weapons."
+  },
+  {
+   "id": "low-caliber-1",
+   "name": "Low Caliber I",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2
+    }
+   },
+   "desc": "Damage rolls with light and medium ranged weapons get an advantage die."
+  },
+  {
+   "id": "low-caliber-2",
+   "name": "Low Caliber II",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4
+    },
+    "abilities": [
+     "low-caliber-1"
+    ]
+   },
+   "desc": "Damage rolls with light and medium ranged weapons get triple advantage."
+  },
+  {
+   "id": "low-caliber-3",
+   "name": "Low Caliber III",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 6
+    },
+    "abilities": [
+     "low-caliber-2"
+    ]
+   },
+   "desc": "Damage rolls with light and medium ranged weapons get quadruple advantage."
+  },
+  {
+   "id": "heavy-caliber-1",
+   "name": "Heavy Caliber I",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 2
+    }
+   },
+   "desc": "Damage rolls with heavy and colossal ranged weapons get an advantage die."
+  },
+  {
+   "id": "heavy-caliber-2",
+   "name": "Heavy Caliber II",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 4
+    },
+    "abilities": [
+     "heavy-caliber-1"
+    ]
+   },
+   "desc": "Damage rolls with heavy and colossal ranged weapons get triple advantage."
+  },
+  {
+   "id": "heavy-caliber-3",
+   "name": "Heavy Caliber III",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 6
+    },
+    "abilities": [
+     "heavy-caliber-2"
+    ]
+   },
+   "desc": "Damage rolls with heavy and colossal ranged weapons get quadruple advantage."
+  },
+  {
+   "id": "crippling-shot",
+   "name": "Crippling Shot",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 5
+    }
+   },
+   "desc": "On a natural 18–20 with a ranged weapon, the target is Staggered and knocked Prone."
+  },
+  {
+   "id": "marksman-1",
+   "name": "Marksman I",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "any": [
+     {
+      "scores": {
+       "awareness": 2
+      }
+     },
+     {
+      "scores": {
+       "insight": 2
+      }
+     }
+    ]
+   },
+   "desc": "Aimed shots at long and extreme range with an advantage die."
+  },
+  {
+   "id": "marksman-2",
+   "name": "Marksman II",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "abilities": [
+     "marksman-1"
+    ],
+    "any": [
+     {
+      "scores": {
+       "awareness": 4
+      }
+     },
+     {
+      "scores": {
+       "insight": 4
+      }
+     }
+    ]
+   },
+   "desc": "Aimed shots at long and extreme range with triple advantage."
+  },
+  {
+   "id": "marksman-3",
+   "name": "Marksman III",
+   "category": "Ranged Combat",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "abilities": [
+     "marksman-2"
+    ],
+    "any": [
+     {
+      "scores": {
+       "awareness": 6
+      }
+     },
+     {
+      "scores": {
+       "insight": 6
+      }
+     }
+    ]
+   },
+   "desc": "Aimed shots at long and extreme range with quadruple advantage."
+  },
+  {
+   "id": "thick-skin-1",
+   "name": "Thick Skin I",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 2
+    }
+   },
+   "desc": "+1 Armor Potential (AP)."
+  },
+  {
+   "id": "thick-skin-2",
+   "name": "Thick Skin II",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 4
+    },
+    "abilities": [
+     "thick-skin-1"
+    ]
+   },
+   "desc": "+2 Armor Potential (AP)."
+  },
+  {
+   "id": "thick-skin-3",
+   "name": "Thick Skin III",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 6
+    },
+    "abilities": [
+     "thick-skin-2"
+    ]
+   },
+   "desc": "+3 Armor Potential (AP)."
+  },
+  {
+   "id": "quick-reflexes-1",
+   "name": "Quick Reflexes I",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2
+    }
+   },
+   "desc": "+1 Evasion Potential (EP)."
+  },
+  {
+   "id": "quick-reflexes-2",
+   "name": "Quick Reflexes II",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4
+    },
+    "abilities": [
+     "quick-reflexes-1"
+    ]
+   },
+   "desc": "+2 Evasion Potential (EP)."
+  },
+  {
+   "id": "quick-reflexes-3",
+   "name": "Quick Reflexes III",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 6
+    },
+    "abilities": [
+     "quick-reflexes-2"
+    ]
+   },
+   "desc": "+3 Evasion Potential (EP)."
+  },
+  {
+   "id": "armor-training-1",
+   "name": "Armor Training I",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 2
+    }
+   },
+   "desc": "Worn armor counts ¾ of its weight."
+  },
+  {
+   "id": "armor-training-2",
+   "name": "Armor Training II",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 4
+    },
+    "abilities": [
+     "armor-training-1"
+    ]
+   },
+   "desc": "Worn armor counts ½ of its weight."
+  },
+  {
+   "id": "armor-training-3",
+   "name": "Armor Training III",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 6
+    },
+    "abilities": [
+     "armor-training-2"
+    ]
+   },
+   "desc": "Worn armor counts ¼ of its weight."
+  },
+  {
+   "id": "shield",
+   "name": "Shield Proficiency",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 2
+    }
+   },
+   "desc": "Shields you can hold have double DP."
+  },
+  {
+   "id": "brace",
+   "name": "Brace",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3,
+     "resilience": 2
+    }
+   },
+   "desc": "Advantage against being knocked Prone or Staggered."
+  },
+  {
+   "id": "bodyguard",
+   "name": "Bodyguard",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3,
+     "awareness": 2
+    }
+   },
+   "desc": "Take a hit meant for an ally next to you: you and your ally switch places on the board."
+  },
+  {
+   "id": "last-stand",
+   "name": "Last Stand",
+   "category": "Defense & Survival",
+   "where": "Dojo",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "resilience": 4
+    }
+   },
+   "desc": "At 0 HP, stay standing for 3 more rounds."
+  },
+  {
+   "id": "pack-mule-1",
+   "name": "Pack Mule I",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 2
+    }
+   },
+   "desc": "Max volume +2 m³."
+  },
+  {
+   "id": "pack-mule-2",
+   "name": "Pack Mule II",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 4
+    },
+    "abilities": [
+     "pack-mule-1"
+    ]
+   },
+   "desc": "Max volume +4 m³."
+  },
+  {
+   "id": "pack-mule-3",
+   "name": "Pack Mule III",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 6
+    },
+    "abilities": [
+     "pack-mule-2"
+    ]
+   },
+   "desc": "Max volume +6 m³."
+  },
+  {
+   "id": "efficient-packer",
+   "name": "Efficient Packer",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "Worn armor counts half its volume."
+  },
+  {
+   "id": "strong-back-1",
+   "name": "Strong Back I",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3
+    }
+   },
+   "desc": "Max weight +10 kg."
+  },
+  {
+   "id": "strong-back-2",
+   "name": "Strong Back II",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 5
+    },
+    "abilities": [
+     "strong-back-1"
+    ]
+   },
+   "desc": "Max weight +20 kg."
+  },
+  {
+   "id": "strong-back-3",
+   "name": "Strong Back III",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 7
+    },
+    "abilities": [
+     "strong-back-2"
+    ]
+   },
+   "desc": "Max weight +30 kg."
+  },
+  {
+   "id": "hardy-1",
+   "name": "Hardy I",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 2
+    }
+   },
+   "desc": "Advantage against hunger, thirst, cold, heat and Fatigued."
+  },
+  {
+   "id": "hardy-2",
+   "name": "Hardy II",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 4
+    },
+    "abilities": [
+     "hardy-1"
+    ]
+   },
+   "desc": "Triple advantage against hunger, thirst, cold, heat and Fatigued."
+  },
+  {
+   "id": "hardy-3",
+   "name": "Hardy III",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 6
+    },
+    "abilities": [
+     "hardy-2"
+    ]
+   },
+   "desc": "Quadruple advantage against hunger, thirst, cold, heat and Fatigued."
+  },
+  {
+   "id": "thick-blood",
+   "name": "Thick Blood",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "resilience": 3
+    }
+   },
+   "desc": "Bleeding and Poisoned last half as long."
+  },
+  {
+   "id": "void-lungs",
+   "name": "Void Lungs",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 3,
+     "resilience": 2
+    }
+   },
+   "desc": "Hold your breath for 10 minutes in vacuum or a toxic atmosphere."
+  },
+  {
+   "id": "second-wind",
+   "name": "Second Wind",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 3
+    }
+   },
+   "desc": "Once per rest, heal 10 + Stamina HP as an action."
+  },
+  {
+   "id": "forager-1",
+   "name": "Forager I",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "Find food and water in the wild with advantage."
+  },
+  {
+   "id": "forager-2",
+   "name": "Forager II",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 4
+    },
+    "abilities": [
+     "forager-1"
+    ]
+   },
+   "desc": "Find food and water in the wild with triple advantage."
+  },
+  {
+   "id": "scavenger",
+   "name": "Scavenger",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 3
+    }
+   },
+   "desc": "Searching ruins or wrecks, roll twice and keep the better result."
+  },
+  {
+   "id": "tracker",
+   "name": "Tracker",
+   "category": "Defense & Survival",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 3,
+     "insight": 2
+    }
+   },
+   "desc": "Follow tracks and trails, and tell how old they are."
+  },
+  {
+   "id": "sprinter-1",
+   "name": "Sprinter I",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 2
+    }
+   },
+   "desc": "+5 ft movement."
+  },
+  {
+   "id": "sprinter-2",
+   "name": "Sprinter II",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 4
+    },
+    "abilities": [
+     "sprinter-1"
+    ]
+   },
+   "desc": "+10 ft movement."
+  },
+  {
+   "id": "sprinter-3",
+   "name": "Sprinter III",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "stamina": 6
+    },
+    "abilities": [
+     "sprinter-2"
+    ]
+   },
+   "desc": "+15 ft movement."
+  },
+  {
+   "id": "free-runner",
+   "name": "Free Runner",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3,
+     "strength": 2
+    }
+   },
+   "desc": "Ignore difficult terrain (rubble, debris, crowds)."
+  },
+  {
+   "id": "acrobat-1",
+   "name": "Acrobat I",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 2
+    }
+   },
+   "desc": "Advantage on jumps, flips and balancing. Falls do half damage."
+  },
+  {
+   "id": "acrobat-2",
+   "name": "Acrobat II",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 4
+    },
+    "abilities": [
+     "acrobat-1"
+    ]
+   },
+   "desc": "Triple advantage on jumps, flips and balancing. Falls do a quarter of their damage."
+  },
+  {
+   "id": "acrobat-3",
+   "name": "Acrobat III",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 6
+    },
+    "abilities": [
+     "acrobat-2"
+    ]
+   },
+   "desc": "Quadruple advantage on jumps, flips and balancing. Falls do 1/8 of their damage."
+  },
+  {
+   "id": "climber-1",
+   "name": "Climber I",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 2
+    }
+   },
+   "desc": "Climb checks have advantage."
+  },
+  {
+   "id": "climber-2",
+   "name": "Climber II",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 4
+    },
+    "abilities": [
+     "climber-1"
+    ]
+   },
+   "desc": "Climb checks have double advantage."
+  },
+  {
+   "id": "climber-3",
+   "name": "Climber III",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 6
+    },
+    "abilities": [
+     "climber-2"
+    ]
+   },
+   "desc": "Climb checks have triple advantage."
+  },
+  {
+   "id": "disengage",
+   "name": "Disengage",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3
+    }
+   },
+   "desc": "Moving away from an enemy next to you doesn't give them a free attack."
+  },
+  {
+   "id": "tackle",
+   "name": "Tackle",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "strength": 3
+    }
+   },
+   "desc": "Charge in a straight line at Dash speed: roll-off of Strength against Strength; on a win, the target is knocked Prone."
+  },
+  {
+   "id": "silent-step",
+   "name": "Silent Step",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3
+    }
+   },
+   "desc": "Advantage on stealth checks."
+  },
+  {
+   "id": "zero-g",
+   "name": "Zero-G Training",
+   "category": "Movement & Athletics",
+   "where": "Gym",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "agility": 3,
+     "awareness": 2
+    }
+   },
+   "desc": "Move and fight in zero gravity with advantage."
+  },
+  {
+   "id": "keen-eye-1",
+   "name": "Keen Eye I",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "Spot checks (hidden things, traps, ambushes) with advantage."
+  },
+  {
+   "id": "keen-eye-2",
+   "name": "Keen Eye II",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 4
+    },
+    "abilities": [
+     "keen-eye-1"
+    ]
+   },
+   "desc": "Spot checks (hidden things, traps, ambushes) with double advantage."
+  },
+  {
+   "id": "keen-eye-3",
+   "name": "Keen Eye III",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 6
+    },
+    "abilities": [
+     "keen-eye-2"
+    ]
+   },
+   "desc": "Spot checks (hidden things, traps, ambushes) with triple advantage."
+  },
+  {
+   "id": "sharp-ears",
+   "name": "Sharp Ears",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "Hear through doors and thin walls, and know roughly where unseen enemies are."
+  },
+  {
+   "id": "night-eyes",
+   "name": "Night Eyes",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "See in darkness as if it were dim light."
+  },
+  {
+   "id": "danger-sense",
+   "name": "Danger Sense",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 3
+    }
+   },
+   "desc": "You can't be surprised: you act normally in the first round of an ambush."
+  },
+  {
+   "id": "lookout",
+   "name": "Lookout",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 3
+    },
+    "abilities": [
+     "danger-sense"
+    ]
+   },
+   "desc": "Allies next to you can't be surprised either."
+  },
+  {
+   "id": "ninja-loot",
+   "name": "Ninja Loot",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "Searching a room or a body doesn't use your action."
+  },
+  {
+   "id": "lie-detector",
+   "name": "Lie Detector",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    }
+   },
+   "desc": "Advantage when telling if someone is lying."
+  },
+  {
+   "id": "weak-spot",
+   "name": "Weak Spot",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3,
+     "awareness": 2
+    }
+   },
+   "desc": "Spend your turn studying a target: your next hit on it ignores half its AP. With a Precision type weapon, it also ignores its DP."
+  },
+  {
+   "id": "tech-eye",
+   "name": "Tech Eye",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "Spot hidden tech: cameras, bugs, traps, cloaked devices."
+  },
+  {
+   "id": "appraiser",
+   "name": "Appraiser",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "Know an item's worth in gold and its tier at a glance."
+  },
+  {
+   "id": "first-aid-1",
+   "name": "First Aid I",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "As an action, heal an ally next to you 1d6 + Insight HP."
+  },
+  {
+   "id": "first-aid-2",
+   "name": "First Aid II",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 4
+    },
+    "abilities": [
+     "first-aid-1"
+    ]
+   },
+   "desc": "As an action, heal an ally next to you 2d6 + Insight HP."
+  },
+  {
+   "id": "first-aid-3",
+   "name": "First Aid III",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 6
+    },
+    "abilities": [
+     "first-aid-2"
+    ]
+   },
+   "desc": "As an action, heal an ally next to you 3d6 + Insight HP."
+  },
+  {
+   "id": "stabilize",
+   "name": "Stabilize",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "As an action, bring an ally at 0 HP back to 1 HP."
+  },
+  {
+   "id": "field-medic",
+   "name": "Field Medic",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    },
+    "abilities": [
+     "first-aid-1"
+    ]
+   },
+   "desc": "As an action, stop Bleeding or cure Poisoned."
+  },
+  {
+   "id": "surgeon",
+   "name": "Surgeon",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 5
+    },
+    "abilities": [
+     "first-aid-2"
+    ]
+   },
+   "desc": "Treat Crippled. With a Medtech Bag, install augments outside a clinic."
+  },
+  {
+   "id": "chemist-1",
+   "name": "Chemist I",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    }
+   },
+   "desc": "Make medicine, antidotes and stims from supplies."
+  },
+  {
+   "id": "chemist-2",
+   "name": "Chemist II",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 5
+    },
+    "abilities": [
+     "chemist-1"
+    ]
+   },
+   "desc": "Make medicine, antidotes and stims with 2/3 of the materials."
+  },
+  {
+   "id": "chemist-3",
+   "name": "Chemist III",
+   "category": "Knowledge & Medicine",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 7
+    },
+    "abilities": [
+     "chemist-2"
+    ]
+   },
+   "desc": "Make medicine, antidotes and stims with 1/3 of the materials."
+  },
+  {
+   "id": "mechanic-1",
+   "name": "Mechanic I",
+   "category": "Knowledge & Medicine",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "Repairing weapons, armor and vehicles with advantage."
+  },
+  {
+   "id": "mechanic-2",
+   "name": "Mechanic II",
+   "category": "Knowledge & Medicine",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 4
+    },
+    "abilities": [
+     "mechanic-1"
+    ]
+   },
+   "desc": "Repairing weapons, armor and vehicles with double advantage."
+  },
+  {
+   "id": "mechanic-3",
+   "name": "Mechanic III",
+   "category": "Knowledge & Medicine",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 6
+    },
+    "abilities": [
+     "mechanic-2"
+    ]
+   },
+   "desc": "Repairing weapons, armor and vehicles with triple advantage."
+  },
+  {
+   "id": "lockbreaker",
+   "name": "Lockbreaker",
+   "category": "Knowledge & Medicine",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    }
+   },
+   "desc": "Open mechanical and electronic locks with advantage."
+  },
+  {
+   "id": "lorekeeper",
+   "name": "Lorekeeper",
+   "category": "Knowledge & Medicine",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    }
+   },
+   "desc": "Once per session, ask the GM for one true fact about a faction, place or item."
+  },
+  {
+   "id": "targeting-assist",
+   "name": "Targeting Assist",
+   "category": "Perception",
+   "where": "Simulator",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "+2 to hit."
+  },
+  {
+   "id": "proto-neural-message",
+   "name": "Protocol: Neural Message",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 1
+    }
+   },
+   "desc": "Talk mind-to-mind with anyone willing to engage.",
+   "protocol": true
+  },
+  {
+   "id": "proto-kinetic-field",
+   "name": "Protocol: Kinetic Field",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 1,
+     "awareness": 1
+    }
+   },
+   "desc": "Move objects with the vesperite field: 5 kg at Idle, 10 kg at level I, then +5 kg per level (VIII = 45 kg).",
+   "protocol": true
+  },
+  {
+   "id": "proto-vesper-beam",
+   "name": "Protocol: Vesper Beam",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "Ranged damage. Idle d6, I 2d6, II 2d10, then +1d10 per level (VIII 8d10), + Insight.",
+   "protocol": true
+  },
+  {
+   "id": "proto-vesper-surge",
+   "name": "Protocol: Vesper Surge",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2,
+     "resilience": 1
+    }
+   },
+   "desc": "Close to medium range damage. Idle d10, I 2d10, II 3d12, then +1d12 per level (VIII 9d12), + Insight.",
+   "protocol": true
+  },
+  {
+   "id": "proto-illusion",
+   "name": "Protocol: Asterlink Illusion",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3,
+     "charisma": 2
+    }
+   },
+   "desc": "Hack someone's senses with an illusion of any kind or size; it can even blind them. Roll-off: your d20 + Insight + protocol level against the target's d20 + Awareness. On a win, the illusion works, but people know Asterlinks can be hacked: if what they see is unbelievable, they won't believe it.",
+   "protocol": true
+  },
+  {
+   "id": "proto-mind-tap",
+   "name": "Protocol: Mind Tap",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 4
+    }
+   },
+   "desc": "Read a mind. Roll-off: your d20 + Insight + protocol level against the target's d20 + Awareness. Win by more than 5 and they don't notice.",
+   "protocol": true
+  },
+  {
+   "id": "proto-nightmare-loop",
+   "name": "Protocol: Nightmare Loop",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 4,
+     "conviction": 2
+    }
+   },
+   "desc": "Roll-off: your d20 + Insight + protocol level against the target's d20 + Resilience. On a win the target is Paralysed in a nightmare while you concentrate; they roll the roll-off again at the start of each of their turns.",
+   "protocol": true
+  },
+  {
+   "id": "overclock-1",
+   "name": "Overclock I",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "resilience": 4,
+     "insight": 2
+    }
+   },
+   "desc": "Double a protocol's effect; you take its normal damage."
+  },
+  {
+   "id": "overclock-2",
+   "name": "Overclock II",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "resilience": 6,
+     "insight": 3
+    },
+    "abilities": [
+     "overclock-1"
+    ]
+   },
+   "desc": "Double a protocol's effect; you take half its normal damage."
+  },
+  {
+   "id": "steady-mind",
+   "name": "Steady Mind",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 3
+    }
+   },
+   "desc": "Taking damage doesn't break a protocol you're concentrating on."
+  },
+  {
+   "id": "vesperite-sense",
+   "name": "Vesperite Sense",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "awareness": 2
+    }
+   },
+   "desc": "Sense vesperite nearby, charged or spent."
+  },
+  {
+   "id": "hacker-1",
+   "name": "Hacker I",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 2
+    }
+   },
+   "desc": "Hack terminals, drones and other Asterlinks (a roll-off) with advantage."
+  },
+  {
+   "id": "hacker-2",
+   "name": "Hacker II",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 4
+    },
+    "abilities": [
+     "hacker-1"
+    ]
+   },
+   "desc": "Hack terminals, drones and other Asterlinks (a roll-off) with double advantage."
+  },
+  {
+   "id": "hacker-3",
+   "name": "Hacker III",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 6
+    },
+    "abilities": [
+     "hacker-2"
+    ]
+   },
+   "desc": "Hack terminals, drones and other Asterlinks (a roll-off) with triple advantage."
+  },
+  {
+   "id": "firewall-1",
+   "name": "Firewall I",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "resilience": 2
+    }
+   },
+   "desc": "Advantage against being hacked or mind-controlled."
+  },
+  {
+   "id": "firewall-2",
+   "name": "Firewall II",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "resilience": 4
+    },
+    "abilities": [
+     "firewall-1"
+    ]
+   },
+   "desc": "Double advantage against being hacked or mind-controlled."
+  },
+  {
+   "id": "signal-jammer",
+   "name": "Signal Jammer",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 4
+    },
+    "abilities": [
+     "hacker-1"
+    ]
+   },
+   "desc": "As an action, enemies near you can't use protocols until your next turn."
+  },
+  {
+   "id": "ghost-signal",
+   "name": "Ghost Signal",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    }
+   },
+   "desc": "Your Asterlink can't be scanned or tracked."
+  },
+  {
+   "id": "drone-link",
+   "name": "Drone Link",
+   "category": "Asterlink",
+   "where": "Medtech",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "insight": 3
+    }
+   },
+   "desc": "Control a drone through your Asterlink as if it were your own hands."
+  },
+  {
+   "id": "silver-tongue-1",
+   "name": "Silver Tongue I",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 2
+    }
+   },
+   "desc": "Persuasion and deception with advantage."
+  },
+  {
+   "id": "silver-tongue-2",
+   "name": "Silver Tongue II",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 4
+    },
+    "abilities": [
+     "silver-tongue-1"
+    ]
+   },
+   "desc": "Persuasion and deception with double advantage."
+  },
+  {
+   "id": "silver-tongue-3",
+   "name": "Silver Tongue III",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 6
+    },
+    "abilities": [
+     "silver-tongue-2"
+    ]
+   },
+   "desc": "Persuasion and deception with triple advantage."
+  },
+  {
+   "id": "haggler-1",
+   "name": "Haggler I",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 2
+    }
+   },
+   "desc": "Buy for 10% less and sell for 10% more. Doesn't apply to currency exchange."
+  },
+  {
+   "id": "haggler-2",
+   "name": "Haggler II",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 4
+    },
+    "abilities": [
+     "haggler-1"
+    ]
+   },
+   "desc": "Buy for 20% less and sell for 20% more. Doesn't apply to currency exchange."
+  },
+  {
+   "id": "haggler-3",
+   "name": "Haggler III",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 6
+    },
+    "abilities": [
+     "haggler-2"
+    ]
+   },
+   "desc": "Buy for 30% less and sell for 30% more. Doesn't apply to currency exchange."
+  },
+  {
+   "id": "diplomat",
+   "name": "Diplomat",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 3,
+     "insight": 2
+    }
+   },
+   "desc": "NPCs of any faction that isn't your enemy start one step friendlier. Enemies talk before they shoot."
+  },
+  {
+   "id": "networker",
+   "name": "Networker",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 3
+    }
+   },
+   "desc": "Once per settlement, the GM gives you a useful contact there."
+  },
+  {
+   "id": "disguise",
+   "name": "Disguise",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 2,
+     "insight": 2
+    }
+   },
+   "desc": "Roll-off: your Charisma against their Awareness to pass as a member of another faction."
+  },
+  {
+   "id": "interrogator",
+   "name": "Interrogator",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 3,
+     "insight": 3
+    }
+   },
+   "desc": "Roll-off: your Charisma against their Conviction. On a win, they answer one question truthfully."
+  },
+  {
+   "id": "rally",
+   "name": "Rally",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 3
+    }
+   },
+   "desc": "As an action, allies who can hear you get +2 on their next roll."
+  },
+  {
+   "id": "commander",
+   "name": "Commander",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 4
+    },
+    "abilities": [
+     "rally"
+    ]
+   },
+   "desc": "Give up one of your actions: an ally takes an action right now. No limit."
+  },
+  {
+   "id": "taunt",
+   "name": "Taunt",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "charisma": 2
+    }
+   },
+   "desc": "Roll-off: your Charisma against their Conviction. On a win, the target must attack you on its next turn."
+  },
+  {
+   "id": "intimidate",
+   "name": "Intimidate",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "any": [
+     {
+      "scores": {
+       "charisma": 3
+      }
+     },
+     {
+      "scores": {
+       "strength": 3
+      }
+     }
+    ]
+   },
+   "desc": "Roll-off: your Charisma or Strength against their Conviction. On a win, the target backs off or loses its next action."
+  },
+  {
+   "id": "battle-cry",
+   "name": "Battle Cry",
+   "category": "Social",
+   "where": "Inn",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 3
+    }
+   },
+   "desc": "Allies near you can't be scared and get advantage against mind control."
+  },
+  {
+   "id": "sworn-oath",
+   "name": "Sworn Oath",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 2
+    }
+   },
+   "desc": "Swear an oath with your GM. While you keep it, you get advantage on rolls that serve it. Break it and you have disadvantage on those rolls until you atone at a Temple."
+  },
+  {
+   "id": "unbreakable-1",
+   "name": "Unbreakable I",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 2
+    }
+   },
+   "desc": "Advantage against fear, mind control and torture."
+  },
+  {
+   "id": "unbreakable-2",
+   "name": "Unbreakable II",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 4
+    },
+    "abilities": [
+     "unbreakable-1"
+    ]
+   },
+   "desc": "Double advantage against fear, mind control and torture."
+  },
+  {
+   "id": "unbreakable-3",
+   "name": "Unbreakable III",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 6
+    },
+    "abilities": [
+     "unbreakable-2"
+    ]
+   },
+   "desc": "Triple advantage against fear, mind control and torture."
+  },
+  {
+   "id": "zealot",
+   "name": "Zealot",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 3
+    },
+    "abilities": [
+     "sworn-oath"
+    ]
+   },
+   "desc": "+2 damage against the enemies your oath names."
+  },
+  {
+   "id": "absolution",
+   "name": "Absolution",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "conviction": 5
+    }
+   },
+   "desc": "Once per rest, through prayer, remove one condition from yourself or an ally (not a lost limb)."
+  },
+  {
+   "id": "lucky-1",
+   "name": "Lucky I",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 2
+    }
+   },
+   "desc": "Reroll any roll 1 time per session."
+  },
+  {
+   "id": "lucky-2",
+   "name": "Lucky II",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 4
+    },
+    "abilities": [
+     "lucky-1"
+    ]
+   },
+   "desc": "Reroll any roll 2 times per session."
+  },
+  {
+   "id": "lucky-3",
+   "name": "Lucky III",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 6
+    },
+    "abilities": [
+     "lucky-2"
+    ]
+   },
+   "desc": "Reroll any roll 3 times per session."
+  },
+  {
+   "id": "fates-favor",
+   "name": "Fate's Favor",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 2
+    }
+   },
+   "desc": "You win ties on roll-offs."
+  },
+  {
+   "id": "gambler",
+   "name": "Gambler",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 3
+    }
+   },
+   "desc": "Games of chance with advantage."
+  },
+  {
+   "id": "close-call",
+   "name": "Close Call",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 4
+    }
+   },
+   "desc": "Once per fight, an attack that hits you misses instead."
+  },
+  {
+   "id": "lucky-streak",
+   "name": "Lucky Streak",
+   "category": "Oath & Fortune",
+   "where": "Temple",
+   "cost": 1,
+   "req": {
+    "scores": {
+     "fortune": 6
+    }
+   },
+   "desc": "Your critical hits happen on a natural 19 or 20 instead of only 20."
+  }
+ ]
+}
