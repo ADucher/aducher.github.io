@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settlement Generator · 3MC:KOS</title>
+<link rel="icon" href="../../favicon.png">
 <style>
 /* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
 @font-face{font-family:'Departure Mono';src:url('../lore/fonts/DepartureMono-Regular.otf') format('opentype');font-weight:normal;font-style:normal;font-display:swap}
@@ -264,6 +265,6 @@ $("gen").onclick=()=>{
 fetch("../data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d;renderWorlds();renderKinds();renderSaved();})
   .catch(()=>{$("out").innerHTML='<div class="empty">Could not load ../data/names.json</div>'});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.2</footer>
 </body>
 </html>

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Character Sheet · 3MC:KOS</title>
+<link rel="icon" href="../favicon.png">
 <style>
 /* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
 @font-face{font-family:'Departure Mono';src:url('fonts/DepartureMono-Regular.otf') format('opentype');font-weight:normal;font-style:normal;font-display:swap}
@@ -243,7 +244,7 @@ function renderDebt(){
   if(!ui.transfer) return h+` <button class="sm" data-act="pay" style="margin-left:8px">Pay debt</button> <button class="sm" data-act="transfer">Transfer debt</button></div>`;
   const pick=FACTIONS.find(f=>f.id===ui.transferTo);
   h+=`<div class="warn small" style="margin:8px 0">⚠ You need your Game Master's approval to transfer a debt.</div>
-    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
+    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
     <div class="row" style="margin-top:8px"><button class="sm go" data-act="dotransfer" ${pick?"":"disabled"}>Transfer${pick?` to ${esc(pick.name)}`:""}</button><button class="sm" data-act="notransfer">Cancel</button></div></div>`;
   return h;
 }
@@ -340,7 +341,7 @@ function eqDPParts(list,dpOf,label){ // equipped: best weapon DP + every shield'
 const hasAb = id => ch.abilities.some(a=>a.id===id);
 const eqList = () => ch.weapons.filter(w=>w.equipped);
 function eqWeapon(){return eqList()[0]||null}
-function AP(){return (+ch.armor.ap||0)+sc("strength")+eqList().reduce((t,w)=>t+(+w.ap||0),0)}
+function AP(){return ((ch.armors||[]).length?ch.armors.reduce((t,a)=>t+aAPm(a),0):(+ch.armor.ap||0))+sc("strength")+eqList().reduce((t,w)=>t+(+w.ap||0),0)}
 function EP(){return (+ch.armor.ep||0)+sc("agility")+eqList().reduce((t,w)=>t+(+w.ep||0),0)}
 function DP(){return eqDPParts(ch.weapons,w=>+w.dp||0,w=>esc(w.name)).total}
 function PP(){return AP()+DP()+EP()}
@@ -440,6 +441,15 @@ function combatBar(){
   return `<div class="combat on"><span>Combat · <b>Round ${c.round}</b></span>${dot.length?`<span class="small warn">Each round: ${dot.map(([k,n])=>`${k} −${n}`).join(", ")} HP</span>`:""}
     <span class="grow"></span><button class="go" data-act="nextround">Next round</button><button data-act="endfight">End fight</button></div>`;
 }
+const PRICE={size:{Light:10,Medium:20,Heavy:40,Colossal:80},type:{"Melee":1,"Medium range":1.5,"Long range":2,"Extreme range":3,"Shield":1},tierX:2,armor:20};
+const ARMOR_KG=slot=>slot==="torso"?4:2;
+const haggleT=()=>[3,2,1].find(t=>hasAb("haggler-"+t))||0;
+const wList=w=>(PRICE.size[w.size]||0)*(PRICE.type[w.type]||1)*Math.pow(PRICE.tierX,+w.tier||0);
+const aList=(slot,tier,kg)=>!(+tier)?0:PRICE.armor*(slot==="torso"?2:1)*Math.pow(PRICE.tierX,(+tier||0)+ARMOR_KG(slot)-(+kg||0));
+const pay=list=>r2(list*(1-haggleT()*0.1));
+const priceNote=list=>{const h=haggleT();return `<div class="small" style="margin-top:6px">Price <b>${fmtG(pay(list))}</b> g of gold${h?` <span class="dim">(Haggler ${"I".repeat(h)}: −${h*10}% off ${fmtG(r2(list))} g)</span>`:""}</div>`};
+const aAPm=a=>(+a.tier||0)*(a.slot==="torso"?2:1);
+const DP_TYPE_M={"Melee":0,"Medium range":-1,"Long range":-1,"Extreme range":-2,"Shield":0};
 const WT_M=["Melee","Medium range","Long range","Extreme range","Shield"];
 const WS_M={Light:{weight:500,volume:1,frame:"fast",dp:1},Medium:{weight:1500,volume:6,frame:"mid",dp:2},Heavy:{weight:3000,volume:10,frame:"strong",dp:3},Colossal:{weight:6000,volume:20,frame:"ultra",dp:4}};
 function weaponMaker(){
@@ -449,10 +459,9 @@ function weaponMaker(){
     <textarea class="nf" data-o="newW" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(w.desc||"")}</textarea>
     <div class="lbl">Type</div><div class="row">${WT_M.map(t=>`<button class="sm ${w.type===t?"on":""}" data-act="nwtype" data-v="${t}">${t}</button>`).join("")}</div>
     <div class="lbl">Size</div><div class="row">${Object.keys(WS_M).map(z=>`<button class="sm ${w.size===z?"on":""}" data-act="nwsize" data-v="${z}">${z}</button>`).join("")}</div>
-    <div class="row" style="margin-top:6px"><span class="dim small">Weight</span><input type="text" inputmode="decimal" class="nf" data-o="newW" data-f="weight" value="${w.weight??S.weight}" style="width:80px;text-align:right"><span class="dim small">g</span>
-      <span class="dim small">Volume</span><input type="text" inputmode="decimal" class="nf" data-o="newW" data-f="volume" value="${w.volume??S.volume}" style="width:60px;text-align:right"><span class="dim small">L</span>
-      <span class="dim small">Worth</span><input type="text" inputmode="decimal" class="nf" data-o="newW" data-f="worth" value="${w.worth??""}" placeholder="0" style="width:70px;text-align:right"><span class="dim small">g of gold</span></div>
-    <div class="row" style="margin-top:6px"><span class="dim small">DP</span><input type="text" inputmode="numeric" class="nf" data-o="newW" data-f="dp" value="${w.dp??S.dp}" style="width:50px;text-align:right">
+    <div class="small" style="margin-top:6px">Weight ${S.weight} g · Volume ${S.volume} L <span class="dim">(set by the size)</span></div>
+    ${priceNote(wList(w))}
+    <div class="row" style="margin-top:6px"><span class="dim small">DP <b style="color:var(--fg)">${Math.max(0,S.dp+(DP_TYPE_M[w.type]||0))}</b></span>
       <span class="dim small">${w.type==="Shield"?"Shield Proficiency doubles it, each tier adds +1":`Damage modifier: ${w.size==="Light"||w.size==="Medium"?"Agility":"Strength"}`}</span></div>
     ${ranged?`<div class="row" style="margin-top:6px"><span class="dim small">Ammo type</span><input class="grow nf" data-o="newW" data-f="ammo" value="${esc(w.ammo||"")}" placeholder="e.g. 9mm, vesper cell">
       <span class="dim small">Mag</span><input type="text" inputmode="numeric" class="nf" data-o="newW" data-f="mag" value="${w.mag??""}" placeholder="0" style="width:60px;text-align:right">
@@ -751,16 +760,17 @@ function renderGear(){
   const nf=ui.newItem=ui.newItem||{tier:0}, na=ui.newArmor=ui.newArmor||{slot:"torso",tier:0};
   const kg=n=>(Math.round(n/10)/100).toLocaleString("en-US");
   return `<div class="panel"><h2>Armor</h2>
-  <div class="list">${(ch.armors||[]).length?ch.armors.map((a,i)=>`<div class="it"><div class="grow"><b style="color:${TIERS_M[a.tier||0][1]}">${esc(a.name)}</b> <small>${esc(a.slot||"")} · AP ${(+a.ap||0)+(+a.tier||0)} · ${kg(+a.weight||0)} kg · ${(+a.volume||0)/1000} m³</small>${a.desc?`<div class="small dim">${esc(a.desc)}</div>`:""}</div>
+  <div class="list">${(ch.armors||[]).length?ch.armors.map((a,i)=>`<div class="it"><div class="grow"><b style="color:${TIERS_M[a.tier||0][1]}">${esc(a.name)}</b> <small>${esc(a.slot||"")} · AP ${aAPm(a)} · ${kg(+a.weight||0)} kg · ${(+a.volume||0)/1000} m³</small>${a.desc?`<div class="small dim">${esc(a.desc)}</div>`:""}</div>
     <button class="sm" data-act="del" data-list="armors" data-i="${i}">Drop</button></div>`).join(""):`<div class="dim small">No armor.</div>`}</div>
   <div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
     <div class="row">${SLOTS_M.map(([k,l])=>`<button class="sm ${na.slot===k?"on":""}" data-act="naslot" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="row" style="margin-top:6px"><input class="grow nf" data-o="newArmor" data-f="name" value="${esc(na.name||"")}" placeholder="${SLOTS_M.find(x=>x[0]===na.slot)[1]} armor name"></div>
     <textarea class="nf" data-o="newArmor" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(na.desc||"")}</textarea>
-    <div class="row" style="margin-top:6px"><span class="dim small">AP</span><input type="text" inputmode="numeric" class="nf" data-o="newArmor" data-f="ap" value="${na.ap??""}" placeholder="0" style="width:60px;text-align:right">
-      <span class="dim small">Weight</span><input type="text" inputmode="decimal" class="nf" data-o="newArmor" data-f="kg" value="${na.kg??(na.slot==="torso"?4:2)}" style="width:60px;text-align:right"><span class="dim small">kg</span>
-      <span class="dim small">Volume</span><input type="text" inputmode="decimal" class="nf" data-o="newArmor" data-f="m3" value="${na.m3??(na.slot==="torso"?2:1)}" style="width:60px;text-align:right"><span class="dim small">m³</span></div>
     <div class="lbl">Modifier (adds AP)</div>${tierRow("natier",na.tier||0)}
+    ${!(+na.tier)?`<div class="dim small" style="margin-top:6px">+0 is clothes: no AP, no weight, no volume, no price.</div>`:`    <div class="lbl">Weight (kg)</div><div class="row"><input type="text" inputmode="decimal" class="nf" data-o="newArmor" data-f="kg" value="${na.kg??ARMOR_KG(na.slot)}" style="width:110px;text-align:right"></div>
+    <div class="lbl">Volume</div><div class="small">${na.slot==="torso"?2:1} m³</div>
+    <div class="dim small" style="margin-top:6px">AP ${aAPm(na)} (only the modifier gives AP${na.slot==="torso"?", doubled on the torso":""}). Each kg under ${ARMOR_KG(na.slot)} kg counts as +1 tier on the price, each kg over as −1 tier.</div>
+    ${priceNote(aList(na.slot,na.tier,na.kg??ARMOR_KG(na.slot)))}`}
     <div class="row" style="margin-top:8px"><button data-act="addarmor">Add armor${(ch.armors||[]).some(a=>a.slot===na.slot)?" (replaces your "+na.slot+" armor)":""}</button></div>
   </div></div>
   <div class="panel"><h2>Items</h2>
@@ -852,10 +862,10 @@ function act(el){
     case "nwprec": ui.newW.precision=!ui.newW.precision; break;
     case "nwtier": ui.newW.tier=v; break;
     case "addweapon": {const w=ui.newW,S=WS_M[w.size],F=FRAMES[S.frame],ranged=w.type!=="Melee"&&w.type!=="Shield";
-      let dp=+(w.dp??S.dp)||0; if(w.type==="Shield") dp=dp*(hasAb("shield")?2:1)+(w.tier||0);
+      let dp=Math.max(0,S.dp+(DP_TYPE_M[w.type]||0)); if(w.type==="Shield") dp=dp*(hasAb("shield")?2:1)+(w.tier||0);
       const ammo=ranged?(w.ammo||"").trim():"";
       ch.weapons.push({id:"",name:(w.name||"").trim()||`${w.size} ${w.type==="Shield"?"shield":w.type.toLowerCase()+" weapon"}`,frame:S.frame,die:F.die,dp,ap:0,ep:0,hit:0,dmgBonus:0,equipped:false,
-        type:w.type,size:w.size,desc:w.desc||"",worth:+w.worth||0,weight:+(w.weight??S.weight)||0,volume:+(w.volume??S.volume)||0,ammo,mag:ranged?(+w.mag||0):0,tier:w.tier||0,precision:ranged&&!!w.precision});
+        type:w.type,size:w.size,desc:w.desc||"",worth:pay(wList(w)),weight:S.weight,volume:S.volume,ammo,mag:ranged?(+w.mag||0):0,tier:w.tier||0,precision:ranged&&!!w.precision});
       if(ammo&&!ch.items.some(i=>i.ammo&&i.name===ammo)) ch.items.push({id:"",name:ammo,desc:"Ammo",qty:0,weight:0,volume:0,ammo:true});
       ui.newW={type:w.type,size:w.size,tier:0}; break}
     case "equip": equipToggle(ch.weapons,+el.dataset.i); if(!ch.weapons.some(w=>w.equipped)){const u=ch.weapons.find(w=>!w.type);if(u) u.equipped=true} break;
@@ -865,7 +875,7 @@ function act(el){
     case "natier": ui.newArmor.tier=v; break;
     case "nitier": ui.newItem.tier=v; break;
     case "addarmor": {const a=ui.newArmor,t=a.slot==="torso";ch.armors=(ch.armors||[]).filter(x=>x.slot!==a.slot);
-      ch.armors.push({slot:a.slot,name:(a.name||"").trim()||SLOTS_M.find(x=>x[0]===a.slot)[1]+" armor",desc:a.desc||"",ap:+a.ap||0,tier:a.tier||0,weight:(a.kg!=null?+a.kg:(t?4:2))*1000,volume:(a.m3!=null?+a.m3:(t?2:1))*1000});
+      ch.armors.push({slot:a.slot,name:(a.name||"").trim()||SLOTS_M.find(x=>x[0]===a.slot)[1]+" armor",desc:a.desc||"",ap:0,tier:a.tier||0,weight:+a.tier?Math.max(0.5,a.kg!=null?+a.kg:(t?4:2))*1000:0,volume:+a.tier?(t?2:1)*1000:0,worth:pay(aList(a.slot,a.tier,a.kg!=null?+a.kg:(t?4:2)))});
       ui.newArmor={slot:a.slot,tier:0}; break}
     case "additem": {const it=ui.newItem; if(!(it.name||"").trim()) return toast("Name the item");
       ch.items.push({id:"",name:it.name.trim(),desc:it.desc||"",weight:+it.weight||0,volume:+it.volume||0,worth:+it.worth||0,tier:it.tier||0,qty:1}); ui.newItem={tier:0}; break}
@@ -952,6 +962,7 @@ document.addEventListener("change",e=>{if(e.target.id!=="portraitIn"||!e.target.
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement("canvas");
     c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ch.portrait=c.toDataURL("image/jpeg",0.85);persist();render();};im.src=r.result;};
   r.readAsDataURL(e.target.files[0]);});
+document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("nf")&&e.target.dataset.f==="kg") render();});
 document.addEventListener("input",e=>{
   if(e.target.classList&&e.target.classList.contains("nf")){ui[e.target.dataset.o][e.target.dataset.f]=e.target.value;return}
   if(e.target.id==="hpAmt"){e.target.value=e.target.value.replace(/[^0-9]/g,"");ui.hpAmt=e.target.value===""?"":+e.target.value;return}
@@ -972,6 +983,6 @@ document.addEventListener("keydown",e=>{
 /* ===== Start ===== */
 (function(){const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2</footer>
 </body>
 </html>

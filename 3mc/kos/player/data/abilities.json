@@ -2101,7 +2101,7 @@
      "charisma": 2
     }
    },
-   "desc": "Buy for 10% less and sell for 10% more. Doesn't apply to currency exchange."
+   "desc": "Buy for 10% less and sell for 10% more. Doesn't apply to currency exchange. In character creation, the weapon and armor prices are lowered automatically."
   },
   {
    "id": "haggler-2",
@@ -2117,7 +2117,7 @@
      "haggler-1"
     ]
    },
-   "desc": "Buy for 20% less and sell for 20% more. Doesn't apply to currency exchange."
+   "desc": "Buy for 20% less and sell for 20% more. Doesn't apply to currency exchange. In character creation, the weapon and armor prices are lowered automatically."
   },
   {
    "id": "haggler-3",
@@ -2133,7 +2133,7 @@
      "haggler-2"
     ]
    },
-   "desc": "Buy for 30% less and sell for 30% more. Doesn't apply to currency exchange."
+   "desc": "Buy for 30% less and sell for 30% more. Doesn't apply to currency exchange. In character creation, the weapon and armor prices are lowered automatically."
   },
   {
    "id": "diplomat",

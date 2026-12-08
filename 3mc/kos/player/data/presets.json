@@ -6,12 +6,11 @@
     "1": {
      "role": "Knight",
      "lvl": 1,
-     "name": "Sir Aldric Hale",
      "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "conviction",
-     "chrom": "XX",
+     "chrom": "XY",
      "size": "Medium",
      "faction": "fac-knights-of-sol",
      "bg": 0,
@@ -81,8 +80,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {},
@@ -91,7 +89,6 @@
     "3": {
      "role": "Knight",
      "lvl": 3,
-     "name": "Sir Aldric Hale",
      "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -168,8 +165,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {},
@@ -178,12 +174,11 @@
     "5": {
      "role": "Knight",
      "lvl": 5,
-     "name": "Sir Aldric Hale",
      "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "conviction",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-knights-of-sol",
      "bg": 0,
@@ -257,8 +252,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {},
@@ -267,12 +261,11 @@
     "8": {
      "role": "Knight",
      "lvl": 8,
-     "name": "Sir Aldric Hale",
      "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "conviction",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-knights-of-sol",
      "bg": 0,
@@ -346,7 +339,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 1
       }
      ],
@@ -356,7 +348,6 @@
     "12": {
      "role": "Knight",
      "lvl": 12,
-     "name": "Sir Aldric Hale",
      "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -440,7 +431,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -450,12 +440,11 @@
     "15": {
      "role": "Knight",
      "lvl": 15,
-     "name": "Sir Aldric Hale",
      "notes": "Knight: sword and buckler. Learn Dual Wield: Small to hold both.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "conviction",
-     "chrom": "XX",
+     "chrom": "XY",
      "size": "Medium",
      "faction": "fac-knights-of-sol",
      "bg": 0,
@@ -536,7 +525,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -551,13 +539,12 @@
     "1": {
      "role": "Gunslinger",
      "lvl": 1,
-     "name": "Della Cross",
      "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
-     "race": "variant",
-     "raceOpt": "",
-     "raceChoice": "",
-     "chrom": "XX",
-     "size": "Small",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
      "faction": "fac-breakline",
      "bg": 0,
      "level": 1,
@@ -566,14 +553,14 @@
      ],
      "aspects": {
       "body": 1,
-      "mind": 1,
+      "mind": 0,
       "spirit": 0
      },
      "scores": {
-      "agility": 1,
+      "agility": 2,
       "stamina": 0,
       "strength": 0,
-      "awareness": 1,
+      "awareness": 0,
       "insight": 0,
       "resilience": 0,
       "charisma": 0,
@@ -581,7 +568,10 @@
       "fortune": 0
      },
      "abilities": [
-      "light-ranged"
+      "light-ranged",
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover"
      ],
      "weapons": [
       {
@@ -624,8 +614,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -641,13 +630,12 @@
     "3": {
      "role": "Gunslinger",
      "lvl": 3,
-     "name": "Della Cross",
      "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
-     "race": "variant",
-     "raceOpt": "",
-     "raceChoice": "",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
      "chrom": "XX",
-     "size": "Small",
+     "size": "Medium",
      "faction": "fac-breakline",
      "bg": 0,
      "level": 3,
@@ -656,14 +644,14 @@
      ],
      "aspects": {
       "body": 1,
-      "mind": 2,
+      "mind": 1,
       "spirit": 0
      },
      "scores": {
-      "agility": 1,
+      "agility": 2,
       "stamina": 0,
       "strength": 0,
-      "awareness": 2,
+      "awareness": 1,
       "insight": 0,
       "resilience": 0,
       "charisma": 0,
@@ -673,7 +661,10 @@
      "abilities": [
       "light-ranged",
       "dual-light-ranged",
-      "quick-reflexes-1"
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover",
+      "return-fire"
      ],
      "weapons": [
       {
@@ -716,8 +707,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -733,13 +723,12 @@
     "5": {
      "role": "Gunslinger",
      "lvl": 5,
-     "name": "Della Cross",
      "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
-     "race": "variant",
-     "raceOpt": "",
-     "raceChoice": "",
-     "chrom": "XX",
-     "size": "Small",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
      "faction": "fac-breakline",
      "bg": 0,
      "level": 5,
@@ -747,15 +736,15 @@
       "body"
      ],
      "aspects": {
-      "body": 1,
-      "mind": 2,
+      "body": 2,
+      "mind": 1,
       "spirit": 0
      },
      "scores": {
-      "agility": 2,
+      "agility": 3,
       "stamina": 0,
       "strength": 0,
-      "awareness": 2,
+      "awareness": 1,
       "insight": 0,
       "resilience": 0,
       "charisma": 0,
@@ -770,7 +759,7 @@
       "take-cover",
       "return-fire",
       "low-caliber-1",
-      "disengage"
+      "low-caliber-2"
      ],
      "weapons": [
       {
@@ -813,8 +802,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -830,13 +818,12 @@
     "8": {
      "role": "Gunslinger",
      "lvl": 8,
-     "name": "Della Cross",
      "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
-     "race": "variant",
-     "raceOpt": "",
-     "raceChoice": "",
-     "chrom": "XY",
-     "size": "Small",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XX",
+     "size": "Medium",
      "faction": "fac-breakline",
      "bg": 0,
      "level": 8,
@@ -844,15 +831,15 @@
       "body"
      ],
      "aspects": {
-      "body": 2,
-      "mind": 2,
+      "body": 3,
+      "mind": 1,
       "spirit": 0
      },
      "scores": {
-      "agility": 4,
-      "stamina": 2,
+      "agility": 5,
+      "stamina": 0,
       "strength": 0,
-      "awareness": 2,
+      "awareness": 1,
       "insight": 0,
       "resilience": 0,
       "charisma": 0,
@@ -869,7 +856,9 @@
       "low-caliber-1",
       "low-caliber-2",
       "quick-reflexes-2",
-      "disengage"
+      "disengage",
+      "low-caliber-3",
+      "quick-reflexes-3"
      ],
      "weapons": [
       {
@@ -912,7 +901,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 1
       }
      ],
@@ -929,13 +917,12 @@
     "12": {
      "role": "Gunslinger",
      "lvl": 12,
-     "name": "Della Cross",
      "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
-     "race": "variant",
-     "raceOpt": "",
-     "raceChoice": "",
-     "chrom": "XY",
-     "size": "Small",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XX",
+     "size": "Medium",
      "faction": "fac-breakline",
      "bg": 0,
      "level": 12,
@@ -950,7 +937,107 @@
      },
      "scores": {
       "agility": 7,
-      "stamina": 1,
+      "stamina": 2,
+      "strength": 0,
+      "awareness": 3,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "light-ranged",
+      "dual-light-ranged",
+      "slinger",
+      "quick-reflexes-1",
+      "take-cover",
+      "return-fire",
+      "low-caliber-1",
+      "low-caliber-2",
+      "quick-reflexes-2",
+      "disengage",
+      "low-caliber-3",
+      "quick-reflexes-3"
+     ],
+     "weapons": [
+      {
+       "name": "Rattler Revolver",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      },
+      {
+       "name": "Spare Rattler",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": ".45",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Duster Coat",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      ".45": 48
+     },
+     "ammoInfo": {
+      ".45": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Gunslinger",
+     "lvl": 15,
+     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "awareness",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-breakline",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 5,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 10,
+      "stamina": 4,
       "strength": 0,
       "awareness": 4,
       "insight": 0,
@@ -1014,109 +1101,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 2
-      }
-     ],
-     "ammo": {
-      ".45": 48
-     },
-     "ammoInfo": {
-      ".45": {
-       "weight": 10,
-       "volume": 0.01
-      }
-     }
-    },
-    "15": {
-     "role": "Gunslinger",
-     "lvl": 15,
-     "name": "Della Cross",
-     "notes": "Gunslinger: learn Dual Wield: Light Ranged to fire both revolvers.",
-     "race": "variant",
-     "raceOpt": "",
-     "raceChoice": "",
-     "chrom": "XY",
-     "size": "Small",
-     "faction": "fac-breakline",
-     "bg": 0,
-     "level": 15,
-     "main": [
-      "body",
-      "mind"
-     ],
-     "aspects": {
-      "body": 4,
-      "mind": 3,
-      "spirit": 0
-     },
-     "scores": {
-      "agility": 8,
-      "stamina": 4,
-      "strength": 0,
-      "awareness": 6,
-      "insight": 0,
-      "resilience": 0,
-      "charisma": 0,
-      "conviction": 0,
-      "fortune": 0
-     },
-     "abilities": [
-      "light-ranged",
-      "dual-light-ranged",
-      "slinger",
-      "quick-reflexes-1",
-      "take-cover",
-      "return-fire",
-      "low-caliber-1",
-      "low-caliber-2",
-      "quick-reflexes-2",
-      "disengage",
-      "low-caliber-3",
-      "quick-reflexes-3"
-     ],
-     "weapons": [
-      {
-       "name": "Rattler Revolver",
-       "desc": "",
-       "type": "Medium range",
-       "size": "Light",
-       "weight": 500,
-       "volume": 1,
-       "dp": 1,
-       "worth": 0,
-       "tier": 2,
-       "ammo": ".45",
-       "mag": 12,
-       "precision": false,
-       "mods": [],
-       "equipped": true
-      },
-      {
-       "name": "Spare Rattler",
-       "desc": "",
-       "type": "Medium range",
-       "size": "Light",
-       "weight": 500,
-       "volume": 1,
-       "dp": 1,
-       "worth": 0,
-       "tier": 2,
-       "ammo": ".45",
-       "mag": 12,
-       "precision": false,
-       "mods": [],
-       "equipped": true
-      }
-     ],
-     "armors": [
-      {
-       "slot": "torso",
-       "name": "Duster Coat",
-       "desc": "",
-       "weight": 4000,
-       "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -1138,7 +1122,6 @@
     "1": {
      "role": "Sniper",
      "lvl": 1,
-     "name": "Kit Mercer",
      "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
      "race": "human",
      "raceOpt": "Space-bound",
@@ -1198,8 +1181,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -1215,7 +1197,6 @@
     "3": {
      "role": "Sniper",
      "lvl": 3,
-     "name": "Kit Mercer",
      "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
      "race": "human",
      "raceOpt": "Space-bound",
@@ -1277,8 +1258,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -1294,12 +1274,11 @@
     "5": {
      "role": "Sniper",
      "lvl": 5,
-     "name": "Kit Mercer",
      "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
      "race": "human",
      "raceOpt": "Space-bound",
      "raceChoice": "awareness",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-united-companies-conglomeration",
      "bg": 0,
@@ -1356,8 +1335,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -1373,7 +1351,6 @@
     "8": {
      "role": "Sniper",
      "lvl": 8,
-     "name": "Kit Mercer",
      "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
      "race": "human",
      "raceOpt": "Space-bound",
@@ -1439,7 +1416,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 1
       }
      ],
@@ -1456,12 +1432,11 @@
     "12": {
      "role": "Sniper",
      "lvl": 12,
-     "name": "Kit Mercer",
      "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
      "race": "human",
      "raceOpt": "Space-bound",
      "raceChoice": "awareness",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-united-companies-conglomeration",
      "bg": 0,
@@ -1525,7 +1500,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -1542,7 +1516,6 @@
     "15": {
      "role": "Sniper",
      "lvl": 15,
-     "name": "Kit Mercer",
      "notes": "Sniper: Precision Proficiency, Marksman and Keen Eye II come next.",
      "race": "human",
      "raceOpt": "Space-bound",
@@ -1611,7 +1584,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -1633,14 +1605,13 @@
     "1": {
      "role": "Heavy gunner",
      "lvl": 1,
-     "name": "Brakka",
      "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
-     "race": "stikrok",
+     "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-stikrok-empire",
+     "faction": "fac-red-army-of-sol",
      "bg": 0,
      "level": 1,
      "main": [
@@ -1653,7 +1624,7 @@
      },
      "scores": {
       "agility": 0,
-      "stamina": 0,
+      "stamina": 2,
       "strength": 2,
       "awareness": 0,
       "insight": 0,
@@ -1664,9 +1635,7 @@
      },
      "abilities": [
       "heavy-caliber-1",
-      "thick-skin-1",
-      "strong-back-1",
-      "heavy-caliber-2"
+      "thick-skin-1"
      ],
      "weapons": [
       {
@@ -1693,8 +1662,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 2,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -1710,14 +1678,13 @@
     "3": {
      "role": "Heavy gunner",
      "lvl": 3,
-     "name": "Brakka",
      "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
-     "race": "stikrok",
+     "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-stikrok-empire",
+     "faction": "fac-red-army-of-sol",
      "bg": 0,
      "level": 3,
      "main": [
@@ -1725,13 +1692,13 @@
      ],
      "aspects": {
       "body": 1,
-      "mind": 2,
+      "mind": 1,
       "spirit": 0
      },
      "scores": {
       "agility": 0,
-      "stamina": 0,
-      "strength": 1,
+      "stamina": 2,
+      "strength": 3,
       "awareness": 1,
       "insight": 0,
       "resilience": 0,
@@ -1742,8 +1709,7 @@
      "abilities": [
       "heavy-caliber-1",
       "heavy-ranged",
-      "thick-skin-1",
-      "strong-back-1"
+      "thick-skin-1"
      ],
      "weapons": [
       {
@@ -1770,8 +1736,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 2,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -1787,14 +1752,13 @@
     "5": {
      "role": "Heavy gunner",
      "lvl": 5,
-     "name": "Brakka",
      "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
-     "race": "stikrok",
+     "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-stikrok-empire",
+     "faction": "fac-red-army-of-sol",
      "bg": 0,
      "level": 5,
      "main": [
@@ -1802,13 +1766,13 @@
      ],
      "aspects": {
       "body": 1,
-      "mind": 2,
+      "mind": 1,
       "spirit": 0
      },
      "scores": {
-      "agility": 1,
-      "stamina": 1,
-      "strength": 2,
+      "agility": 0,
+      "stamina": 3,
+      "strength": 4,
       "awareness": 1,
       "insight": 0,
       "resilience": 0,
@@ -1850,8 +1814,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 2,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -1867,14 +1830,13 @@
     "8": {
      "role": "Heavy gunner",
      "lvl": 8,
-     "name": "Brakka",
      "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
-     "race": "stikrok",
+     "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-stikrok-empire",
+     "faction": "fac-red-army-of-sol",
      "bg": 0,
      "level": 8,
      "main": [
@@ -1882,13 +1844,13 @@
      ],
      "aspects": {
       "body": 2,
-      "mind": 3,
+      "mind": 2,
       "spirit": 0
      },
      "scores": {
       "agility": 0,
-      "stamina": 0,
-      "strength": 4,
+      "stamina": 2,
+      "strength": 5,
       "awareness": 2,
       "insight": 0,
       "resilience": 0,
@@ -1905,7 +1867,7 @@
       "pack-mule-1",
       "colossal-ranged",
       "armor-training-1",
-      "heavy-caliber-3"
+      "strong-back-2"
      ],
      "weapons": [
       {
@@ -1932,8 +1894,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 2,
-       "tier": 1
+       "tier": 2
       }
      ],
      "ammo": {
@@ -1949,14 +1910,13 @@
     "12": {
      "role": "Heavy gunner",
      "lvl": 12,
-     "name": "Brakka",
      "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
-     "race": "stikrok",
+     "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-stikrok-empire",
+     "faction": "fac-red-army-of-sol",
      "bg": 0,
      "level": 12,
      "main": [
@@ -1965,13 +1925,13 @@
      ],
      "aspects": {
       "body": 3,
-      "mind": 3,
+      "mind": 2,
       "spirit": 0
      },
      "scores": {
-      "agility": 1,
-      "stamina": 3,
-      "strength": 5,
+      "agility": 0,
+      "stamina": 5,
+      "strength": 7,
       "awareness": 3,
       "insight": 0,
       "resilience": 0,
@@ -2018,7 +1978,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 2,
        "tier": 2
       }
      ],
@@ -2035,14 +1994,13 @@
     "15": {
      "role": "Heavy gunner",
      "lvl": 15,
-     "name": "Brakka",
      "notes": "Heavy gunner: Heavy Ranged Proficiency and Heavy Caliber II come next.",
-     "race": "stikrok",
+     "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-stikrok-empire",
+     "faction": "fac-red-army-of-sol",
      "bg": 0,
      "level": 15,
      "main": [
@@ -2051,13 +2009,13 @@
      ],
      "aspects": {
       "body": 4,
-      "mind": 3,
+      "mind": 2,
       "spirit": 0
      },
      "scores": {
       "agility": 2,
-      "stamina": 5,
-      "strength": 7,
+      "stamina": 6,
+      "strength": 9,
       "awareness": 4,
       "insight": 0,
       "resilience": 0,
@@ -2104,7 +2062,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 2,
        "tier": 2
       }
      ],
@@ -2126,12 +2083,11 @@
     "1": {
      "role": "Medic",
      "lvl": 1,
-     "name": "Dr. Ines Ward",
      "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
      "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
-     "chrom": "XX",
+     "chrom": "XY",
      "size": "Medium",
      "faction": "fac-democratic-republic-of-sol",
      "bg": 0,
@@ -2184,8 +2140,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -2201,7 +2156,6 @@
     "3": {
      "role": "Medic",
      "lvl": 3,
-     "name": "Dr. Ines Ward",
      "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
      "race": "clone",
      "raceOpt": "",
@@ -2261,8 +2215,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -2278,7 +2231,6 @@
     "5": {
      "role": "Medic",
      "lvl": 5,
-     "name": "Dr. Ines Ward",
      "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
      "race": "clone",
      "raceOpt": "",
@@ -2341,8 +2293,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -2358,7 +2309,6 @@
     "8": {
      "role": "Medic",
      "lvl": 8,
-     "name": "Dr. Ines Ward",
      "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
      "race": "clone",
      "raceOpt": "",
@@ -2424,7 +2374,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 1
       }
      ],
@@ -2441,7 +2390,6 @@
     "12": {
      "role": "Medic",
      "lvl": 12,
-     "name": "Dr. Ines Ward",
      "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
      "race": "clone",
      "raceOpt": "",
@@ -2510,7 +2458,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -2527,12 +2474,11 @@
     "15": {
      "role": "Medic",
      "lvl": 15,
-     "name": "Dr. Ines Ward",
      "notes": "Medic: carries a Medtech Bag. Stabilize and Field Medic come next.",
      "race": "clone",
      "raceOpt": "",
      "raceChoice": "",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-democratic-republic-of-sol",
      "bg": 0,
@@ -2596,7 +2542,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -2618,7 +2563,6 @@
     "1": {
      "role": "Linkrunner",
      "lvl": 1,
-     "name": "Sable Ithren",
      "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
      "race": "aetherin",
      "raceOpt": "",
@@ -2660,7 +2604,6 @@
     "3": {
      "role": "Linkrunner",
      "lvl": 3,
-     "name": "Sable Ithren",
      "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
      "race": "aetherin",
      "raceOpt": "",
@@ -2705,7 +2648,6 @@
     "5": {
      "role": "Linkrunner",
      "lvl": 5,
-     "name": "Sable Ithren",
      "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
      "race": "aetherin",
      "raceOpt": "",
@@ -2754,7 +2696,6 @@
     "8": {
      "role": "Linkrunner",
      "lvl": 8,
-     "name": "Sable Ithren",
      "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
      "race": "aetherin",
      "raceOpt": "",
@@ -2801,7 +2742,6 @@
     "12": {
      "role": "Linkrunner",
      "lvl": 12,
-     "name": "Sable Ithren",
      "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
      "race": "aetherin",
      "raceOpt": "",
@@ -2855,7 +2795,6 @@
     "15": {
      "role": "Linkrunner",
      "lvl": 15,
-     "name": "Sable Ithren",
      "notes": "Linkrunner: Asterlink protocols and hacking. Hacker I and Neural Message come next.",
      "race": "aetherin",
      "raceOpt": "",
@@ -2915,7 +2854,6 @@
     "1": {
      "role": "Face",
      "lvl": 1,
-     "name": "Lord Cassian Vey",
      "notes": "Face: talks first. Diplomat and Rally come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -2975,7 +2913,6 @@
     "3": {
      "role": "Face",
      "lvl": 3,
-     "name": "Lord Cassian Vey",
      "notes": "Face: talks first. Diplomat and Rally come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3037,7 +2974,6 @@
     "5": {
      "role": "Face",
      "lvl": 5,
-     "name": "Lord Cassian Vey",
      "notes": "Face: talks first. Diplomat and Rally come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3099,7 +3035,6 @@
     "8": {
      "role": "Face",
      "lvl": 8,
-     "name": "Lord Cassian Vey",
      "notes": "Face: talks first. Diplomat and Rally come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3164,12 +3099,11 @@
     "12": {
      "role": "Face",
      "lvl": 12,
-     "name": "Lord Cassian Vey",
      "notes": "Face: talks first. Diplomat and Rally come next.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "charisma",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-kingdom-of-sol",
      "bg": 0,
@@ -3233,7 +3167,6 @@
     "15": {
      "role": "Face",
      "lvl": 15,
-     "name": "Lord Cassian Vey",
      "notes": "Face: talks first. Diplomat and Rally come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3307,7 +3240,6 @@
     "1": {
      "role": "Scout",
      "lvl": 1,
-     "name": "Wren Ashby",
      "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3365,8 +3297,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -3382,7 +3313,6 @@
     "3": {
      "role": "Scout",
      "lvl": 3,
-     "name": "Wren Ashby",
      "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3440,8 +3370,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -3457,12 +3386,11 @@
     "5": {
      "role": "Scout",
      "lvl": 5,
-     "name": "Wren Ashby",
      "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "fortune",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-liberation-front-of-sol",
      "bg": 0,
@@ -3517,8 +3445,7 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
-       "tier": 0
+       "tier": 1
       }
      ],
      "ammo": {
@@ -3534,12 +3461,11 @@
     "8": {
      "role": "Scout",
      "lvl": 8,
-     "name": "Wren Ashby",
      "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
      "race": "human",
      "raceOpt": "Ground-based",
      "raceChoice": "fortune",
-     "chrom": "XY",
+     "chrom": "XX",
      "size": "Medium",
      "faction": "fac-liberation-front-of-sol",
      "bg": 0,
@@ -3597,7 +3523,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 1
       }
      ],
@@ -3614,7 +3539,6 @@
     "12": {
      "role": "Scout",
      "lvl": 12,
-     "name": "Wren Ashby",
      "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3683,7 +3607,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -3700,7 +3623,6 @@
     "15": {
      "role": "Scout",
      "lvl": 15,
-     "name": "Wren Ashby",
      "notes": "Scout: Free Runner, Keen Eye and Forager come next.",
      "race": "human",
      "raceOpt": "Ground-based",
@@ -3770,7 +3692,6 @@
        "desc": "",
        "weight": 4000,
        "volume": 2000,
-       "ap": 1,
        "tier": 2
       }
      ],
@@ -3779,6 +3700,489 @@
      },
      "ammoInfo": {
       "5.56mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    }
+   }
+  },
+  {
+   "role": "Drifter",
+   "levels": {
+    "1": {
+     "role": "Drifter",
+     "lvl": 1,
+     "notes": "Drifter: pilot and wheelman. Pilot II, Wheelman II and Cartographer come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "agility",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 1,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 0,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 1,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "pilot-1",
+      "wheelman-1"
+     ],
+     "weapons": [
+      {
+       "name": "Holdout Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Flight Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "3": {
+     "role": "Drifter",
+     "lvl": 3,
+     "notes": "Drifter: pilot and wheelman. Pilot II, Wheelman II and Cartographer come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "agility",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 3,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 1,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 2,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 1,
+      "insight": 0,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "pilot-1",
+      "wheelman-1",
+      "light-ranged",
+      "quick-reflexes-1",
+      "disengage",
+      "quick-reflexes-2"
+     ],
+     "weapons": [
+      {
+       "name": "Holdout Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Flight Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "5": {
+     "role": "Drifter",
+     "lvl": 5,
+     "notes": "Drifter: pilot and wheelman. Pilot II, Wheelman II and Cartographer come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "agility",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 5,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 1,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 2,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 2,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "pilot-1",
+      "wheelman-1",
+      "light-ranged",
+      "cartographer",
+      "pilot-2",
+      "wheelman-2"
+     ],
+     "weapons": [
+      {
+       "name": "Holdout Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 0,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Flight Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "8": {
+     "role": "Drifter",
+     "lvl": 8,
+     "notes": "Drifter: pilot and wheelman. Pilot II, Wheelman II and Cartographer come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "agility",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 8,
+     "main": [
+      "body"
+     ],
+     "aspects": {
+      "body": 2,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 4,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 2,
+      "insight": 2,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "pilot-1",
+      "wheelman-1",
+      "light-ranged",
+      "cartographer",
+      "pilot-2",
+      "wheelman-2",
+      "mechanic-1",
+      "quick-reflexes-1",
+      "disengage",
+      "quick-reflexes-2"
+     ],
+     "weapons": [
+      {
+       "name": "Holdout Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 1,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Flight Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 1
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "12": {
+     "role": "Drifter",
+     "lvl": 12,
+     "notes": "Drifter: pilot and wheelman. Pilot II, Wheelman II and Cartographer come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "agility",
+     "chrom": "XX",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 12,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 3,
+      "mind": 2,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 6,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 4,
+      "insight": 4,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "pilot-1",
+      "wheelman-1",
+      "light-ranged",
+      "cartographer",
+      "pilot-2",
+      "wheelman-2",
+      "mechanic-1",
+      "quick-reflexes-1",
+      "pilot-3",
+      "wheelman-3",
+      "disengage",
+      "mechanic-2",
+      "quick-reflexes-2"
+     ],
+     "weapons": [
+      {
+       "name": "Holdout Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Flight Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
+       "weight": 10,
+       "volume": 0.01
+      }
+     }
+    },
+    "15": {
+     "role": "Drifter",
+     "lvl": 15,
+     "notes": "Drifter: pilot and wheelman. Pilot II, Wheelman II and Cartographer come next.",
+     "race": "human",
+     "raceOpt": "Space-bound",
+     "raceChoice": "agility",
+     "chrom": "XY",
+     "size": "Medium",
+     "faction": "fac-united-companies-conglomeration",
+     "bg": 0,
+     "level": 15,
+     "main": [
+      "body",
+      "mind"
+     ],
+     "aspects": {
+      "body": 3,
+      "mind": 3,
+      "spirit": 0
+     },
+     "scores": {
+      "agility": 6,
+      "stamina": 0,
+      "strength": 0,
+      "awareness": 6,
+      "insight": 6,
+      "resilience": 0,
+      "charisma": 0,
+      "conviction": 0,
+      "fortune": 0
+     },
+     "abilities": [
+      "pilot-1",
+      "wheelman-1",
+      "light-ranged",
+      "cartographer",
+      "pilot-2",
+      "wheelman-2",
+      "mechanic-1",
+      "quick-reflexes-1",
+      "pilot-3",
+      "wheelman-3",
+      "disengage",
+      "mechanic-2",
+      "quick-reflexes-2"
+     ],
+     "weapons": [
+      {
+       "name": "Holdout Pistol",
+       "desc": "",
+       "type": "Medium range",
+       "size": "Light",
+       "weight": 500,
+       "volume": 1,
+       "dp": 1,
+       "worth": 0,
+       "tier": 2,
+       "ammo": "9mm",
+       "mag": 12,
+       "precision": false,
+       "mods": [],
+       "equipped": true
+      }
+     ],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Flight Jacket",
+       "desc": "",
+       "weight": 4000,
+       "volume": 2000,
+       "tier": 2
+      }
+     ],
+     "ammo": {
+      "9mm": 24
+     },
+     "ammoInfo": {
+      "9mm": {
        "weight": 10,
        "volume": 0.01
       }

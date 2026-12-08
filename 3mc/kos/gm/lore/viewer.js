@@ -97,7 +97,9 @@ function shell() {
       </div>
     </div>
     <div class="tl-track"><div class="tl-ticks"></div><input type="range" id="tl-range" min="0" step="1" aria-label="Timeline"></div>
+    <div class="tl-eras" aria-hidden="true"></div>
     <label class="tl-pan" hidden><span>PAN</span><input type="range" id="tl-pan" min="0" step="1" aria-label="Pan timeline"></label>
+    <div class="tl-era" id="tl-era"></div>
     <div class="tl-now" id="tl-now"></div>
   </section>
   <form class="query" id="qform" role="search"><label for="q">&gt; QUERY</label>
@@ -798,6 +800,12 @@ function paintTimelineWindow() {
     if (offset < 0 || offset > days) return [];
     return `<button type="button" class="tick" data-d="${marker.date}" title="${esc(marker.date + ' · ' + marker.title)}" style="left:${offset / (days || 1) * 100}%"></button>`;
   }).join('');
+  // era separators under the slider, one at the start of each era after the first
+  document.querySelector('.tl-eras').innerHTML = (chapter.eras || []).slice(1).flatMap((era) => {
+    const offset = dayIndex(era.start, MIN()) - windowStart;
+    if (offset < 0 || offset > days) return [];
+    return `<span class="era-sep" title="${esc(era.name)}" style="left:${offset / (days || 1) * 100}%"></span>`;
+  }).join('');
 }
 
 function setDate(d, rerender = true) {
@@ -806,6 +814,8 @@ function setDate(d, rerender = true) {
   updateModeBadges();
   document.getElementById('tl-input').value = D;
   paintTimelineWindow();
+  const era = (chapter.eras || []).find((e) => compareDates(e.start, D) <= 0 && compareDates(e.end, D) >= 0);
+  document.getElementById('tl-era').textContent = era ? `ERA: ${era.name}` : '';
   const now = markers.filter((m) => byId.has(m.id) && compareDates(m.date, D) <= 0 && compareDates(m.end || m.date, D) >= 0);
   document.getElementById('tl-now').innerHTML = now.map((m) => `EVENT: <a href="#/e/${m.id}">${esc(m.title)}</a>`).join(' · ');
   history.replaceState(null, '', `${route}?d=${D}`);
@@ -1271,7 +1281,7 @@ function init() {
   onHash();
 }
 
-fetch('data/archive.json').then((r) => r.json()).then((a) => {
+fetch('data/archive.json', { cache: 'no-cache' }).then((r) => r.json()).then((a) => {
   A = a; A.all = a.entities; ALL = new Map(a.entities.map((e) => [e.id, e])); byId = new Map(ALL);
   addEventListener('hashchange', onHash);
   init();

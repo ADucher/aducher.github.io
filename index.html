@@ -172,7 +172,8 @@ body{padding-bottom:76px}
  .hero .wrap,.cart,.bio,.contact{grid-template-columns:minmax(0,1fr)}
  .hero .wrap{min-height:62vh}
   .pic{max-width:280px}
- .menu a{padding:10px 6px;font-size:12px}
+ .menu{flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none;margin:0 -4px}.menu::-webkit-scrollbar{display:none}
+ .menu a{flex:none;white-space:nowrap;padding:12px 4px;font-size:clamp(9px,2.6vw,12px);letter-spacing:0}.menu a::before{display:none}
  .lang{order:2}.menu{order:3;width:100%}
 }
 
@@ -437,11 +438,11 @@ function unlock(){
 }
 
 // Slide the big name to the right, like an old "slide to unlock": it follows your finger or mouse.
-// Let go past the threshold: secret jingle + TV turn-on, then /games. Let go early: it springs back.
-{const fb=document.getElementById('flipname');const snd=new Audio('audio/secret-sound.mp3');snd.preload='auto';snd.volume=.4;
+// Let go past the threshold: TV turn-on, then /games. Let go early: it springs back.
+{const fb=document.getElementById('flipname');
  let gone=0,sx=null,sy=0,dx=0,horiz=null;
  const need=()=>Math.min(160,fb.offsetWidth*.45);
- const go=()=>{if(gone)return;gone=1;fb.classList.remove('back');fb.classList.add('away');try{snd.currentTime=0;snd.play().catch(()=>{})}catch(e){}setTimeout(unlock,1850)};
+ const go=()=>{if(gone)return;gone=1;fb.classList.remove('back');fb.classList.add('away');setTimeout(unlock,400)};
  const start=(x,y)=>{if(gone)return;sx=x;sy=y;dx=0;horiz=null;fb.classList.remove('back')};
  const move=(x,y,ev)=>{if(sx===null)return;const mx=x-sx,my=y-sy;
   if(horiz===null&&(Math.abs(mx)>6||Math.abs(my)>6))horiz=Math.abs(mx)>Math.abs(my);
@@ -455,7 +456,7 @@ function unlock(){
  fb.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY,e)},{passive:false});
  fb.addEventListener('touchend',end);fb.addEventListener('touchcancel',end);
  // Coming back with the browser's Back button: clear the TV and put the name back.
- addEventListener('pageshow',e=>{if(!e.persisted)return;const tv=document.getElementById('tv');if(tv)tv.remove();gone=0;fb.classList.remove('away','back');fb.style.transform='';fb.style.opacity='';try{snd.pause()}catch(x){}});
+ addEventListener('pageshow',e=>{if(!e.persisted)return;const tv=document.getElementById('tv');if(tv)tv.remove();gone=0;fb.classList.remove('away','back');fb.style.transform='';fb.style.opacity='';});
 }
 }
 </script>

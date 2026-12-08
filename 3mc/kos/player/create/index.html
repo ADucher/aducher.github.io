@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Character Creation · 3MC:KOS</title>
+<link rel="icon" href="../../favicon.png">
 <style>
 /* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
 @font-face{font-family:'Departure Mono';src:url('../fonts/DepartureMono-Regular.otf') format('opentype');font-weight:normal;font-style:normal;font-display:swap}
@@ -109,7 +110,9 @@ textarea{width:100%;min-height:70px;resize:vertical}
 .dd-btn .dd-lab{flex:1;text-transform:uppercase;letter-spacing:.12em}
 .dd-meta{color:var(--dim);font-size:12px}
 .dd-car{color:var(--fg)}
-.dd-list{position:absolute;left:0;right:0;top:100%;z-index:20;background:#000;border:1px solid var(--fg);border-top:0;max-height:340px;overflow:auto}
+.modal-back{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgb(0 0 0/80%)}
+.modal{width:min(460px,100%);background:#000}
+.dd-list{position:static;background:#000;border:1px solid var(--fg);border-top:0}
 .dd-opt{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid #222;text-align:left;padding:8px 10px;background:#000}
 .dd-opt:last-child{border-bottom:0}
 .dd-opt:hover{background:#151515;color:var(--hi)}
@@ -153,6 +156,10 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .nst{min-width:26px;padding:0 6px}
 .sdesc{display:block;font-size:11px;color:#8a8a8a}
+.stepbtn{width:100%;min-height:54px;justify-content:center;display:flex;align-items:center;text-transform:uppercase;letter-spacing:.06em}
+.stepmenu{position:absolute;left:0;right:0;top:100%;z-index:30;background:#000;border:1px solid var(--fg);display:flex;flex-direction:column}
+.stepmenu button{border:0;border-bottom:1px solid var(--line);text-align:left;padding:10px 12px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;width:100%}
+.stepmenu button.on{background:var(--fg);color:#000}
 </style>
 </head>
 <body>
@@ -192,6 +199,7 @@ let st = {
   facGroup:"", abCat:"", dd:"", step:0, jump:false, wallet:{}, items:[], curSel:"", budget:0, weapons:[], gear:[], armors:[], ammo:{}, ammoInfo:{}, creditor:"", portrait:"", preset:"", presetLvl:1
 };
 
+const ST_INIT=JSON.stringify(st);
 /* ===== Derived ===== */
 /* st.aspects / st.scores = points bought. Race modifiers are added on top. */
 const optChoice = () => st.race&&((st.race.optionMods||{})[st.raceOpt]||{}).choice||null;
@@ -247,9 +255,10 @@ function missing(a){ // unmet requirements, as text
   if(r.any&&!r.any.some(x=>reqParts(x,true).length===0)) out.push(r.any.map(x=>reqParts(x,false).join(" + ")).join(" or "));
   return out;
 }
+const HIDDEN_RACES=["stikrok","variant"], HIDDEN_FACTIONS=["fac-stikrok-empire"];
 function visibleFactions(){
   const end=eraEnd(); if(!end) return [];
-  return DATA.factions.filter(f=>!f.visible_from||String(f.visible_from)<=end);
+  return DATA.factions.filter(f=>!HIDDEN_FACTIONS.includes(f.id)&&(!f.visible_from||String(f.visible_from)<=end));
 }
 function issues(){
   const o=[];
@@ -258,7 +267,7 @@ function issues(){
   else if(st.race.options&&!st.raceOpt) o.push(`Pick ${st.race.name.toLowerCase()} origin.`);
   else if(optChoice()&&!st.raceChoice) o.push(`Pick your ${optChoice().label.toLowerCase()}.`);
   else if(st.race.chromosomes&&!st.chrom) o.push("Pick XX or XY.");
-  if(!st.faction) o.push("Pick a faction.");
+  if(!st.faction) o.push("Pick an allegiance.");
   else if(st.bg===null) o.push("Pick a background.");
   else if(st.bg==="custom"&&!st.customBg.trim()) o.push("Describe your background.");
   if(!st.main.length) o.push("Pick a Main Aspect.");
@@ -280,7 +289,7 @@ const year=d=>String(d||"").slice(0,4);
 
 /* ===== Tabs ===== */
 let STEPS=[], STEP_FNS=[];
-function stepDefs(){const d=[["Race & faction",stepOrigin],["Level & stats",stepBuild],["Special abilities",stepAbilities],["Net worth",stepBudget],["Weapons",stepWeapons],["Protection",stepPP],["Inventory",stepGear],["Wallet",stepInventory]];
+function stepDefs(){const d=[["Race & allegiance",stepOrigin],["Level & stats",stepBuild],["Special abilities",stepAbilities],["Net worth",stepBudget],["Weapons",stepWeapons],["Protection",stepPP],["Inventory",stepGear],["Wallet",stepInventory]];
   d.push(["Name & save",stepFinish]); return d;}
 function syncSteps(){const d=stepDefs();STEPS=d.map(x=>x[0]);STEP_FNS=d.map(x=>x[1]);if(st.step>=STEPS.length) st.step=STEPS.length-1;}
 const stepNo = name => String(STEPS.indexOf(name)+1).padStart(2,"0");
@@ -293,11 +302,12 @@ function stepDone(i){
   return !!st.name.trim();
 }
 function tabsNav(){
+  const t=st.step;
   return `<nav class="tabs">
-    <button class="arrow" data-act="step" data-v="-1" ${st.step===0?"disabled":""} aria-label="Previous">◀</button>
-    <div class="tabcol"><div class="tablist">${STEPS.map((s,i)=>`<button class="tab ${st.step===i?"on":""}" data-act="goto" data-v="${i}" title="${esc(s)}"><span class="tn">${String(i+1).padStart(2,"0")}</span></button>`).join("")}</div>
-      <div class="slider stepslider" id="stepSlider" tabindex="0" role="slider" aria-label="Step"><div class="track"></div><div class="thumb" style="width:${100/STEPS.length}%;left:${st.step*100/STEPS.length}%"></div></div></div>
-    <button class="arrow" data-act="step" data-v="1" ${st.step===STEPS.length-1?"disabled":""} aria-label="Next">▶</button>
+    <button class="arrow" data-act="step" data-v="-1" ${t===0?"disabled":""} aria-label="Previous">◀</button>
+    <div class="tabcol" style="position:relative"><button class="tab on stepbtn" data-act="stepmenu" aria-expanded="${!!st.stepMenu}"><span class="sname">${esc(STEPS[t])} ${st.stepMenu?"▲":"▼"}</span><span class="small" style="margin-left:12px;color:#555">${t+1} / ${STEPS.length}</span></button>
+      ${st.stepMenu?`<div class="stepmenu">${STEPS.map((n,k)=>`<button class="${k===t?"on":""}" data-act="goto" data-v="${k}">${String(k+1).padStart(2,"0")} · ${esc(n)}</button>`).join("")}</div>`:""}</div>
+    <button class="arrow" data-act="step" data-v="1" ${t===STEPS.length-1?"disabled":""} aria-label="Next">▶</button>
   </nav>`;
 }
 
@@ -333,7 +343,7 @@ function applyPreset(role,lvl){
   st.race=DATA.races.find(r=>r.id===x.race)||null; st.raceOpt=x.raceOpt||""; st.raceChoice=x.raceChoice||""; st.chrom=x.chrom||""; st.size=x.size||"Medium"; st.mut={aspects:{},scores:{}};
   const f=DATA.factions.find(y=>y.id===x.faction); st.faction=f&&visibleFactions().includes(f)?f:null; st.bg=st.faction?x.bg:null; st.facFilter=""; if(st.faction) st.facGroup=[].concat(st.faction.politics||"Other")[0];
   st.level=x.level; st.main=J(x.main); st.aspects=J(x.aspects); st.scores=J(x.scores); st.abilities=J(x.abilities);
-  st.weapons=J(x.weapons); st.armors=J(x.armors); st.ammo=J(x.ammo); st.ammoInfo=J(x.ammoInfo); st.name=x.name; st.notes=x.notes;
+  st.weapons=J(x.weapons); st.armors=J(x.armors); st.ammo=J(x.ammo); st.ammoInfo=J(x.ammoInfo); st.notes=x.notes;
 }
 function stepOrigin(){
   const vis=visibleFactions(), q=st.facFilter.trim().toLowerCase();
@@ -342,17 +352,19 @@ function stepOrigin(){
   const countIn=g=>vis.filter(x=>inG(x,g)).length;
   if(!st.facGroup||!countIn(st.facGroup)) st.facGroup=(st.faction&&vis.includes(st.faction))?[].concat(st.faction.politics||"Other")[0]:(groups.find(countIn)||groups[0]);
   const facs=q?vis.filter(x=>(x.name+" "+x.abbr).toLowerCase().includes(q)):vis.filter(x=>inG(x,st.facGroup));
-  const facDD=dropdown("fac",st.facGroup,groups.map(g=>({value:g,label:g,meta:countIn(g)?String(countIn(g)):"none",disabled:!countIn(g)})));
+  const facDD=dropdown("fac",st.facGroup,groups.filter(g=>countIn(g)).map(g=>({value:g,label:g,meta:String(countIn(g))})));
   const f=st.faction;
-  return `<section class="step"><h2><span class="n">01</span> Race &amp; faction</h2>
+  return `<section class="step"><h2><span class="n">01</span> Race &amp; allegiance</h2>
   <div class="lbl" style="margin-top:0">Campaign era <span style="text-transform:none;letter-spacing:0">· your GM tells you which</span></div>
   <div class="cards">${DATA.eras.map(e=>`<button class="card ${st.era===e.id?"on":""}" data-act="era" data-id="${e.id}"><b>${esc(e.name)}</b><span class="dim small">${esc(e.years)}</span></button>`).join("")}</div>
 
-  ${(DATA.presets||[]).length&&st.era?`<div class="lbl">Start from a preset <span style="text-transform:none;letter-spacing:0">· optional, level 1, you can change everything after</span></div>
-  ${dropdown("preset",st.preset||"",[{value:"",label:"Build my own",meta:""},...DATA.presets.map(x=>{const b=x.levels["1"];return {value:x.role,label:`${x.role}: ${b.name}`,meta:DATA.races.find(r=>r.id===b.race)?.name||""}})])}
+  ${(DATA.presets||[]).length&&st.era?`<div class="lbl">Start from a preset <span style="text-transform:none;letter-spacing:0">· optional, pick a role and a start level, then change anything</span></div>
+  ${dropdown("preset",st.preset||"",[{value:"",label:"Build my own",meta:""},...DATA.presets.map(x=>{const b=x.levels["1"];return {value:x.role,label:x.role,meta:DATA.races.find(r=>r.id===b.race)?.name||""}})])}
+  ${st.presetWarn?`<div class="modal-back"><div class="warnbox modal" role="alertdialog" aria-modal="true" style="border:1px solid var(--warn,#e0b04a);padding:16px"><div class="warn">Your stats are about to be reset: race, allegiance, level, scores, special abilities and gear all go back to zero.</div>
+    <div class="row" style="margin-top:8px"><button class="sm" data-act="presetreset">I know</button><button class="sm" data-act="presetcancel">Cancel</button></div></div></div>`:""}
   ${st.preset?`<div class="row" style="margin-top:8px"><span class="dim small">Start level</span>${PRESET_LVLS.map(l=>`<button class="sm ${st.presetLvl===l?"on":""}" data-act="presetlvl" data-v="${l}">${l}</button>`).join("")}</div>`:""}`:""}
   <div class="lbl">Race</div>
-  <div class="cards">${DATA.races.map(r=>`<button class="card ${st.race&&st.race.id===r.id?"on":""}" data-act="race" data-id="${r.id}"><b>${esc(r.name)}</b><span class="dim small">${esc(r.size||"Medium")}</span></button>`).join("")}</div>
+  <div class="cards">${DATA.races.filter(r=>!HIDDEN_RACES.includes(r.id)).map(r=>`<button class="card ${st.race&&st.race.id===r.id?"on":""}" data-act="race" data-id="${r.id}"><b>${esc(r.name)}</b><span class="dim small">${esc(r.size||"Medium")}</span></button>`).join("")}</div>
   ${st.race?`<div class="desc">${esc(st.race.desc)}</div>
     ${st.race.options?`<div class="row" style="margin-top:8px">${st.race.options.map(o=>`<button class="sm ${st.raceOpt===o?"on":""}" data-act="raceopt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
     ${optChoice()?`<div class="row" style="margin-top:8px"><span class="dim small">${esc(optChoice().label)}: +${optChoice().amount||1}</span>${optChoice().scores.map(s=>`<button class="sm ${st.raceChoice===s?"on":""}" data-act="racechoice" data-v="${s}">${SCORE_LABEL[s]}</button>`).join("")}</div>`:""}
@@ -360,11 +372,11 @@ function stepOrigin(){
 
   ${chromBlock()}
 
-  <div class="lbl">Faction</div>
-  ${eraEnd()?`<div class="row" style="margin-bottom:8px;align-items:flex-start">${facDD}<input class="grow" id="facFilter" placeholder="Search all factions" value="${esc(st.facFilter)}"></div>
+  <div class="lbl">Allegiance</div>
+  ${eraEnd()?`<div class="row" style="margin-bottom:8px;align-items:flex-start">${facDD}<input class="grow" id="facFilter" placeholder="Search all allegiances" value="${esc(st.facFilter)}"></div>
   <div class="facs">${facs.map(x=>`<button class="fac ${f&&f.id===x.id?"on":""}" data-act="fac" data-id="${x.id}">${x.flag?`<img src="../${esc(x.flag)}" alt="">`:`<span style="width:28px"></span>`}<span class="t">${esc(x.name)}${x.abbr?` (${esc(x.abbr)})`:""}<small>${x.parentName?esc(x.parentName)+" · ":""}${x.hidden_from&&String(x.hidden_from)<=eraEnd()?"until "+year(x.hidden_from):"since "+year(x.visible_from)}</small></span></button>`).join("")||`<div class="empty">No match.</div>`}</div>`
-  :`<div class="empty">Pick the campaign era to see the factions.</div>`}
-  ${f?`<div class="desc">${esc(f.summary)}${f.hidden_from&&String(f.hidden_from)<=eraEnd()?` <span class="warn">This faction is gone by the end of this era; your character comes from its time.</span>`:""}</div>
+  :`<div class="empty">Pick the campaign era to see the allegiances.</div>`}
+  ${f?`<div class="desc">${esc(f.summary)}${f.hidden_from&&String(f.hidden_from)<=eraEnd()?` <span class="warn">This allegiance is gone by the end of this era; your character comes from its time.</span>`:""}</div>
   <div class="lbl">Background</div>
   <div class="bgs">${(f.backgrounds||[]).map((b,i)=>`<button class="bg ${st.bg===i?"on":""}" data-act="bg" data-i="${i}"><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></button>`).join("")}
     <button class="bg ${st.bg==="custom"?"on":""}" data-act="bg" data-i="custom"><b>Custom</b><span>Write your own with the GM.</span></button></div>
@@ -498,7 +510,7 @@ const heldTotal = cid => st.items.filter(i=>i.holds===cid).reduce((t,i)=>t+(+i.a
 const billsOf = c => {const v=st.wallet[c.id]; return v==null?{}:typeof v==="number"?{1:v}:v;};
 const valueOf = c => c.heldIn?heldTotal(c.id):c.bills?Object.entries(billsOf(c)).reduce((t,[d,n])=>t+(+d)*(+n||0),0):(+st.wallet[c.id]||0);
 const piecesOf = c => c.heldIn?0:c.bills?Object.values(billsOf(c)).reduce((t,n)=>t+(+n||0),0):(+st.wallet[c.id]||0);
-const gearWorth = () => st.gear.reduce((t,g)=>t+(+g.worth||0),0)+st.weapons.reduce((t,w)=>t+(+w.worth||0),0);
+const gearWorth = () => st.gear.reduce((t,g)=>t+(+g.worth||0),0)+st.weapons.reduce((t,w)=>t+pay(wList(w)),0)+st.armors.reduce((t,a)=>t+pay(aList(a)),0);
 const itemsValue = () => gearWorth()+st.items.reduce((t,i)=>t+(+(i.worth??((DATA.items[i.id]||{}).value))||0)*(+i.qty||0),0);
 const netWorth = () => DATA.currencies.reduce((t,c)=>t+valueOf(c)*c.rate,0)+itemsValue();
 const moneyWeight = () => DATA.currencies.reduce((t,c)=>t+piecesOf(c)*(c.weight||0),0);
@@ -538,10 +550,17 @@ function budgetLine(){
   const b=+st.budget||0, l=budgetLeft();
   return `<div class="networth">Starting net worth <b>${fmtG(b)}</b> g · spent <b id="bspent">${fmtG(netWorth())}</b> g · left <b id="bleft" class="${l<0?"bad":""}">${fmtG(l)}</b> g of gold</div>`;
 }
+const WEALTH=[["Broke",80,"a basic weapon or a +1 chestplate"],["Poor",180,""],["Scraping by",400,""],["Working class",900,""],["Comfortable",2000,""],["Well-off",4500,""],["Rich",10000,""],["Wealthy",22500,""],["CEO",50000,"all the best gear, with money left"]];
+/* Random names by allegiance (lists in gm/data/names.json) */
+let NAMES=null; fetch("../../gm/data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d.styles||null}).catch(()=>{});
+const NAME_STYLE={"fac-hokushin-security":"hokushin","fac-social-communist-federation":"scf","fac-red-army-of-sol":"scf","fac-democratic-republic-of-sol":"drs","fac-united-companies-conglomeration":"ucc","fac-star-base-ii":"ucc","fac-corven-applied-science":"ucc","fac-national-fascist-powers":"nfp","fac-liberation-front-of-sol":"breakline","fac-the-insurgency":"breakline","fac-kingdom-of-sol":"knos"};
+function nameStyleOf(f){for(let k=0;f&&k<10;k++){if(NAME_STYLE[f.id]) return NAME_STYLE[f.id]; f=DATA.factions.find(x=>x.id===f.parent);} return "drs";}
+function randomName(){if(!NAMES) return st.name; const S=NAMES[nameStyleOf(st.faction)]||NAMES.drs, r=a=>a[Math.floor(Math.random()*a.length)]; return `${r(S.first)} ${r(S.last)}`;}
 function stepBudget(){
   return `<section class="step"><h2><span class="n">04</span> Net worth</h2>
   <div class="dim small" style="margin-bottom:8px">Your GM gives you a starting net worth in grams of gold. You spend it in the next tabs on weapons, gear and money (bills, Gold, IOUs, ETH Sticks). What you buy keeps its value, so your net worth stays the same: you only choose what it's made of.</div>
-  <div class="wrow"><span class="grow"><b>Starting net worth</b> <span class="dim small">· from your GM</span></span><input type="number" min="0" step="any" id="budget" value="${st.budget||""}" placeholder="0" style="width:140px;text-align:right"> <span class="dim small">g of gold</span></div>
+  <div class="lbl">Wealth</div>${dropdown("wealth",String(st.budget||""),[{value:"",label:WEALTH.some(w=>w[1]===+st.budget)?"Pick a wealth level":(st.budget?"Custom":"Pick a wealth level"),meta:""},...WEALTH.map(([n,g,d],k)=>({value:String(g),label:`${k+1}. ${n}`,meta:`${fmtG(g)} g${d?" · "+d:""}`}))])}
+  <div class="wrow" style="margin-top:10px"><span class="grow"><b>Starting net worth</b> <span class="dim small">· from your GM</span></span><input type="number" min="0" step="any" id="budget" value="${st.budget||""}" placeholder="0" style="width:140px;text-align:right"> <span class="dim small">g of gold</span></div>
   <div id="budgetline">${budgetLine()}</div>
   </section>`;
 }
@@ -552,6 +571,16 @@ const TIERS=[["Common","#f2f2f2"],["Uncommon","#4caf50"],["Rare","#3d7bff"],["Ep
 const WTYPES=["Melee","Medium range","Long range","Extreme range","Shield"];
 const isRanged = w => w.type!=="Melee"&&w.type!=="Shield";
 const WSIZES={Light:{weight:500,volume:1,frame:"fast",dp:1,mod:"Agility"},Medium:{weight:1500,volume:6,frame:"mid",dp:2,mod:"Agility"},Heavy:{weight:3000,volume:10,frame:"strong",dp:3,mod:"Strength"},Colossal:{weight:6000,volume:20,frame:"ultra",dp:4,mod:"Strength"}};
+/* Prices (KoS Weapon/Armor Prices sheets) */
+const PRICE={size:{Light:10,Medium:20,Heavy:40,Colossal:80},type:{"Melee":1,"Medium range":1.5,"Long range":2,"Extreme range":3,"Shield":1},tierX:2,armor:20};
+const ARMOR_KG=slot=>slot==="torso"?4:2, ARMOR_VOL=slot=>slot==="torso"?2:1;
+const haggle=()=>tierOf("haggler")*0.1;
+const r2=n=>Math.round(n*100)/100;
+const wList=w=>(PRICE.size[w.size]||0)*(PRICE.type[w.type]||1)*Math.pow(PRICE.tierX,+w.tier||0);
+const aList=a=>!(+a.tier)?0:PRICE.armor*(a.slot==="torso"?2:1)*Math.pow(PRICE.tierX,(+a.tier||0)+ARMOR_KG(a.slot)-(+a.weight||0)/1000);
+const pay=list=>r2(list*(1-haggle()));
+const priceNote=list=>{const h=tierOf("haggler");return `<div class="small" style="margin-top:4px">Price <b id="%ID%">${fmtG(pay(list))}</b> g of gold${h?` <span class="dim">(Haggler ${"I".repeat(h)}: −${h*10}% off ${fmtG(r2(list))} g)</span>`:""}</div>`};
+const fld=(l,inp)=>`<div class="lbl">${l}</div><div class="row">${inp}</div>`;
 const tierChips=(kind,i,cur,names)=>`<div class="row tiers">${TIERS.map(([n,c],k)=>`<button class="sm tier ${cur===k?"on":""}" style="--tc:${c}" data-act="${kind}tier" data-i="${i}" data-v="${k}">${names?n:"+"+k}</button>`).join("")}</div>`;
 function syncAmmo(){for(const w of st.weapons){const a=(w.ammo||"").trim();if(isRanged(w)&&a&&!(a in st.ammo)){st.ammo[a]=0;st.ammoInfo[a]={weight:0,volume:0};}}}
 const ammoW = () => Object.entries(st.ammo).reduce((t,[a,n])=>t+n*(+(st.ammoInfo[a]||{}).weight||0),0);
@@ -572,19 +601,19 @@ function carryLine(){const w=overW(),v=overV();
 function stepWeapons(){
   return `<section class="step"><h2><span class="n">05</span> Weapons</h2>
   <div class="wallet">${st.weapons.map((w,i)=>`<div class="card2" style="border-color:${TIERS[w.tier][1]}">
-    <div class="row"><input class="grow wf" data-i="${i}" data-f="name" value="${esc(w.name)}" placeholder="Weapon name"><span class="tierlbl" style="color:${TIERS[w.tier][1]}">+${w.tier} ${TIERS[w.tier][0]}</span>${(()=>{const why=equipBlock(st.weapons,i,id=>st.abilities.includes(id),sc("strength"));return w.equipped?`<button class="sm on" data-act="weq" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="weq" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`})()}<button class="sm" data-act="wdel" data-i="${i}">Remove</button></div>
+    <div class="row"><input class="grow wf" data-i="${i}" data-f="name" value="${esc(w.name)}" placeholder="Weapon name" style="width:100%"></div>
+    <div class="row" style="margin-top:6px">${(()=>{const why=equipBlock(st.weapons,i,id=>st.abilities.includes(id),sc("strength"));return w.equipped?`<button class="sm on" data-act="weq" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="weq" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`})()}<button class="sm" data-act="wdel" data-i="${i}">Remove</button></div>
     ${(()=>{const why=w.equipped?"":equipBlock(st.weapons,i,id=>st.abilities.includes(id),sc("strength")),u=untrained(w,id=>st.abilities.includes(id));return why||u?`<div class="small" style="margin-top:4px">${why?`<span class="dim">${esc(why)}</span>`:""}${why&&u?` · `:""}${u?`<span class="warn">no proficiency: disadvantage</span>`:""}</div>`:""})()}
     <textarea class="wf" data-i="${i}" data-f="desc" placeholder="Description" style="min-height:44px;margin-top:6px">${esc(w.desc||"")}</textarea>
     <div class="lbl">Type</div><div class="row">${WTYPES.map(x=>`<button class="sm ${w.type===x?"on":""}" data-act="wtype" data-i="${i}" data-v="${x}">${x}</button>`).join("")}</div>
-    <div class="lbl">Size</div><div class="row">${Object.keys(WSIZES).map(x=>`<button class="sm ${w.size===x?"on":""}" data-act="wsize" data-i="${i}" data-v="${x}">${x}</button>`).join("")}
-      <span class="dim small">Weight</span><input type="number" min="0" step="any" class="wf" data-i="${i}" data-f="weight" value="${w.weight}" style="width:90px;text-align:right"><span class="dim small">g</span>
-      <input type="number" min="0" step="any" class="wf" data-i="${i}" data-f="volume" value="${w.volume}" style="width:70px;text-align:right"><span class="dim small">L</span>
-      <span class="dim small">Worth</span><input type="number" min="0" step="any" class="wf" data-i="${i}" data-f="worth" value="${w.worth||""}" placeholder="0" style="width:90px;text-align:right"><span class="dim small">g of gold</span></div>
+    <div class="lbl">Size</div><div class="row">${Object.keys(WSIZES).map(x=>`<button class="sm ${w.size===x?"on":""}" data-act="wsize" data-i="${i}" data-v="${x}">${x}</button>`).join("")}</div>
+    <div class="lbl">Weight &amp; volume</div><div class="small">${fmtG(w.weight)} g · ${fmtG(w.volume)} L <span class="dim">(set by the size)</span></div>
+    ${priceNote(wList(w)).replace("%ID%","wp"+i)}
     ${w.type==="Shield"?`<div class="dim small" style="margin-top:4px">Using a shield needs the melee proficiency of its size (Light buckler, Medium round shield, Heavy tower shield, Colossal wall shield). A weapon and a shield, or two shields, need the melee Dual Wield of the shield's size. Shield attacks are bashes: they knock the target Prone and deal your CQC damage. Shield Proficiency doubles its DP, and each tier adds +1 DP.</div>`:""}<div class="dim small" style="margin-top:4px;${w.type==="Shield"?"display:none":""}">Damage modifier: <b style="color:var(--fg)">${WSIZES[w.size].mod}</b> <span class="dim">(Light and Medium use Agility, Heavy and Colossal use Strength)</span></div>
-    <div class="row" style="margin-top:6px"><span class="dim small">Defensive Potential (DP)</span><input type="number" step="any" class="wf" data-i="${i}" data-f="dp" value="${w.dp??WSIZES[w.size].dp}" style="width:70px;text-align:right">
-      ${!isRanged(w)?"":`<button class="sm ${w.precision?"on":""}" data-act="wprec" data-i="${i}">${w.precision?"■":"□"} Precision type</button><span class="dim small">can't be dual wielded</span>`}</div>
+    <div class="lbl">Defensive Potential (DP)</div><div class="small"><b>${wDP(w)}</b> <span class="dim">(size ${WSIZES[w.size].dp}${DP_TYPE[w.type]?` ${DP_TYPE[w.type]} for ${w.type.toLowerCase()}`:""}${w.type==="Shield"?`${st.abilities.includes("shield")?", ×2 Shield Proficiency":""}${w.tier?`, +${w.tier} tier`:""}`:""})</span></div>
+      <div class="row" style="margin-top:6px">${!isRanged(w)?"":`<button class="sm ${w.precision?"on":""}" data-act="wprec" data-i="${i}">${w.precision?"■":"□"} Precision type</button><span class="dim small">can't be dual wielded</span>`}</div>
     ${isRanged(w)?`<div class="lbl">Ammo type</div><input class="wf" data-i="${i}" data-f="ammo" value="${esc(w.ammo||"")}" placeholder="e.g. 9mm, energy cell" style="width:100%">
-      <div class="row" style="margin-top:6px"><span class="dim small">Mag capacity</span><input type="number" min="0" step="1" class="wf" data-i="${i}" data-f="mag" value="${w.mag||""}" placeholder="0" style="width:80px;text-align:right"><span class="dim small">rounds</span></div>`:""}
+      ${fld("Mag capacity (rounds)",`<input type="number" min="0" step="1" class="wf" data-i="${i}" data-f="mag" value="${w.mag||""}" placeholder="0" style="width:110px;text-align:right">`)}`:""}
     <div class="lbl">Modifier</div>${tierChips("w",i,w.tier,false)}
     <div class="lbl">Stat modifiers</div>
     ${(w.mods||[]).map((m,j)=>`<div class="row" style="margin-bottom:6px">${dropdown(`wm-${i}-${j}`,m.stat,STAT_OPTS)}
@@ -599,8 +628,10 @@ function stepWeapons(){
 }
 const ASLOTS=[["head","Head"],["torso","Torso"],["arms","Arms"],["legs","Legs"]];
 const PROF=w=>w.type==="Shield"?{Light:"small-melee",Medium:"medium-melee",Heavy:"heavy-melee",Colossal:"colossal-melee"}[w.size]:(w.type==="Melee"?{Light:"small-melee",Medium:"medium-melee",Heavy:"heavy-melee",Colossal:"colossal-melee"}:{Light:"light-ranged",Medium:"medium-ranged",Heavy:"heavy-ranged",Colossal:"colossal-ranged"})[w.size];
-const wDP=w=>{const b=+(w.dp??WSIZES[w.size].dp)||0;return w.type==="Shield"?b*(st.abilities.includes("shield")?2:1)+(+w.tier||0):b;};
-const aAP=a=>(+a.ap||0)+(+a.tier||0);
+const DP_TYPE={"Melee":0,"Medium range":-1,"Long range":-1,"Extreme range":-2,"Shield":0};
+const baseDP=w=>Math.max(0,WSIZES[w.size].dp+(DP_TYPE[w.type]||0));
+const wDP=w=>{const b=baseDP(w);return w.type==="Shield"?b*(st.abilities.includes("shield")?2:1)+(+w.tier||0):b;};
+const aAP=a=>(+a.tier||0)*(a.slot==="torso"?2:1);
 const ppAP=()=>scP("strength")+st.armors.reduce((t,a)=>t+aAP(a),0)+tierOf("thick-skin");
 /* ===== Equip: what's in your hands ===== */
 const EQ_SZ={Light:"Small",Medium:"Medium",Heavy:"Heavy",Colossal:"Colossal"};
@@ -643,25 +674,26 @@ function dpParts(){return eqDPParts(st.weapons,wDP,w=>esc(wLabel(w)));}
 const ppDP=()=>dpParts().total;
 const ppEP=()=>scP("agility")+tierOf("quick-reflexes");
 function stepPP(){
-  const row=(k,full,v,by,pur,id)=>`<tr><td><b>${k}</b></td><td>${full}</td><td class="num" ${id?`id="${id}"`:""} style="font-size:16px">${v}</td><td class="dim small">${by}</td><td class="dim small">${pur}</td></tr>`;
+  const row=(k,full,v,by,pur,id,top)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line,#333);${top?"border-top:2px solid var(--fg);":""}"><div class="row" style="justify-content:space-between"><span><b>${k}</b> ${full}</span><b class="num" ${id?`id="${id}"`:""} style="font-size:18px">${v}</b></div><div class="dim small" style="margin-top:4px">Determined by: ${by}</div><div class="dim small">Purpose: ${pur}</div></div>`;
   return `<section class="step"><h2><span class="n">06</span> Protection</h2>
   <div class="dim small" style="margin-bottom:8px">AP is passive protection, EP is reactive protection, and DP is protection from the equipment you wield.</div>
-  <table class="pp" style="width:100%;border-collapse:collapse"><tr class="dim small"><td>Stat</td><td>Full name</td><td>Value</td><td>Determined by</td><td>Purpose</td></tr>
   ${row("AP","Armor Potential",ppAP(),"Strength and equipped armor","Absorbing incoming attacks","ppap")}
   ${row("DP","Defensive Potential",ppDP(),"Equipped weapon and weapon proficiency"+(dpParts().text?`<br><span style="color:var(--fg)">${dpParts().text}</span>`:""),"Deflecting incoming attacks")}
   ${row("EP","Evasion Potential",ppEP(),"Agility, size and mobility","Evading incoming attacks")}
-  <tr style="border-top:2px solid var(--fg)"><td><b>PP</b></td><td>Protection Potential</td><td class="num" style="font-size:18px">${ppAP()+ppDP()+ppEP()}</td><td class="dim small">AP ${ppAP()} + DP ${ppDP()} + EP ${ppEP()}</td><td class="dim small">All your protection added up</td></tr></table>
+  ${row("PP","Protection Potential",ppAP()+ppDP()+ppEP(),`AP ${ppAP()} + DP ${ppDP()} + EP ${ppEP()}`,"All your protection added up","",true)}
   ${st.weapons.length?`<div class="lbl">Equip</div>${st.weapons.map((w,i)=>{const why=equipBlock(st.weapons,i,id=>st.abilities.includes(id),sc("strength"));return `<div class="row small" style="margin:3px 0">${w.equipped?`<button class="sm on" data-act="weq" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="weq" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`}<span>${esc(wLabel(w))} · DP ${wDP(w)}${untrained(w,id=>st.abilities.includes(id))?` · <span class="warn">no proficiency: disadvantage</span>`:""}</span>${!w.equipped&&why?`<span class="dim">${esc(why)}</span>`:""}</div>`}).join("")}`:`<div class="dim small" style="margin-top:8px">No weapons yet: add them in the Weapons tab to equip them.</div>`}
   <div class="lbl">Armor</div>
   <div class="wallet">${ASLOTS.map(([k,lbl])=>{const i=st.armors.findIndex(a=>a.slot===k),a=st.armors[i];
     if(!a) return `<div class="row"><span class="dim small" style="width:60px">${lbl}</span><button class="sm" data-act="aadd" data-slot="${k}">+ Add ${lbl.toLowerCase()} armor</button></div>`;
     return `<div class="card2" style="border-color:${TIERS[a.tier||0][1]}">
-    <div class="row"><span class="tierlbl" style="width:60px">${lbl}</span><input class="grow af" data-i="${i}" data-f="name" value="${esc(a.name)}" placeholder="${lbl} armor name"><span class="tierlbl" style="color:${TIERS[a.tier||0][1]}">+${a.tier||0} ${TIERS[a.tier||0][0]}</span><button class="sm" data-act="adel" data-i="${i}">Remove</button></div>
+    <div class="lbl" style="margin-top:0">${lbl}</div><div class="row"><input class="grow af" data-i="${i}" data-f="name" value="${esc(a.name)}" placeholder="${lbl} armor name" style="width:100%"></div>
+    <div class="row" style="margin-top:6px"><button class="sm" data-act="adel" data-i="${i}">Remove</button></div>
     <textarea class="af" data-i="${i}" data-f="desc" placeholder="Description" style="min-height:44px;margin-top:6px">${esc(a.desc||"")}</textarea>
-    <div class="row" style="margin-top:6px"><span class="dim small">AP</span><input type="number" step="1" class="af" data-i="${i}" data-f="ap" value="${a.ap||0}" style="width:60px;text-align:right">
-      <span class="dim small">Weight</span><input type="number" min="0" step="0.5" class="af" data-i="${i}" data-f="kg" value="${(+a.weight||0)/1000}" style="width:70px;text-align:right"><span class="dim small">kg</span>
-      <span class="dim small">Volume</span><input type="number" min="0" step="0.5" class="af" data-i="${i}" data-f="m3" value="${(+a.volume||0)/1000}" style="width:70px;text-align:right"><span class="dim small">m³</span></div>
     <div class="lbl">Modifier (adds AP)</div>${tierChips("a",i,a.tier||0,false)}
+    ${!(+a.tier)?`<div class="dim small" style="margin-top:6px">+0 is clothes: no AP, no weight, no volume, no price.</div>`:`${fld("Weight (kg)",`<input type="number" step="0.5" min="0.5" class="af" data-i="${i}" data-f="kg" value="${(+a.weight||0)/1000}" style="width:110px;text-align:right">`)}
+    <div class="lbl">Volume</div><div class="small">${(+a.volume||0)/1000} m³</div>
+    <div class="dim small" style="margin-top:6px">AP ${aAP(a)} (only the modifier gives AP${a.slot==="torso"?", doubled on the torso":""}). Each kg under ${ARMOR_KG(a.slot)} kg counts as +1 tier on the price, each kg over as −1 tier.</div>
+    ${priceNote(aList(a)).replace("%ID%","ap"+i)}`}
   </div>`}).join("")}</div>
   ${carryLine()}
   </section>`;
@@ -670,11 +702,12 @@ function stepGear(){
   const ammo=Object.keys(st.ammo);
   return `<section class="step"><h2><span class="n">07</span> Inventory</h2>
   <div class="wallet">${st.gear.map((g,i)=>`<div class="card2" style="border-color:${TIERS[g.tier][1]}">
-    <div class="row"><input class="grow gf" data-i="${i}" data-f="name" value="${esc(g.name)}" placeholder="Item name"><span class="tierlbl" style="color:${TIERS[g.tier][1]}">${TIERS[g.tier][0]}</span><button class="sm" data-act="gdel" data-i="${i}">Remove</button></div>
+    <div class="row"><input class="grow gf" data-i="${i}" data-f="name" value="${esc(g.name)}" placeholder="Item name" style="width:100%"></div>
+    <div class="row" style="margin-top:6px"><button class="sm" data-act="gdel" data-i="${i}">Remove</button></div>
     <textarea class="gf" data-i="${i}" data-f="desc" placeholder="Description" style="min-height:44px;margin-top:6px">${esc(g.desc)}</textarea>
-    <div class="row" style="margin-top:6px"><span class="dim small">Weight</span><input type="number" min="0" step="any" class="gf" data-i="${i}" data-f="weight" value="${g.weight||""}" placeholder="0" style="width:90px;text-align:right"><span class="dim small">g</span>
-      <span class="dim small">Volume</span><input type="number" min="0" step="any" class="gf" data-i="${i}" data-f="volume" value="${g.volume||""}" placeholder="0" style="width:70px;text-align:right"><span class="dim small">L</span>
-      <span class="dim small">Worth</span><input type="number" min="0" step="any" class="gf" data-i="${i}" data-f="worth" value="${g.worth||""}" placeholder="0" style="width:90px;text-align:right"><span class="dim small">g of gold</span></div>
+    ${fld("Weight (g)",`<input type="number" min="0" step="any" class="gf" data-i="${i}" data-f="weight" value="${g.weight||""}" placeholder="0" style="width:110px;text-align:right">`)}
+    ${fld("Volume (L)",`<input type="number" min="0" step="any" class="gf" data-i="${i}" data-f="volume" value="${g.volume||""}" placeholder="0" style="width:110px;text-align:right">`)}
+    ${fld("Worth (g of gold)",`<input type="number" min="0" step="any" class="gf" data-i="${i}" data-f="worth" value="${g.worth||""}" placeholder="0" style="width:110px;text-align:right">`)}
     <div class="lbl">Tier</div>${tierChips("g",i,g.tier,true)}
   </div>`).join("")||`<div class="dim small">No items yet.</div>`}</div>
   <div class="row" style="margin-top:10px"><button data-act="gadd">+</button><span class="dim small">Add an item</span></div>
@@ -706,7 +739,7 @@ function debtInfo(){const g=-budgetLeft();if(g<=0||!st.creditor) return null;con
   return {faction:{id:f.id,name:f.name,flag:f.flag||""},currency:c.id,currencyName:c.name,amount:Math.ceil(g/c.rate*100)/100,gold:Math.round(g*1000)/1000};}
 function debtLine(){const d=debtInfo();return d?`<div class="networth">Debt <b class="bad">${fmtG(d.amount)}</b> ${esc(d.currencyName)} to <b style="font-size:14px">${esc(d.faction.name)}</b> <span class="dim small">(${fmtG(d.gold)} g of gold)</span></div>`:"";}
 function stepCreditor(){
-  const fs=visibleFactions(), g=-budgetLeft();
+  const fs=visibleFactions().filter(f=>!(f.politics||[]).includes("Old World")&&!f.hidden_from), g=-budgetLeft();
   return `<div class="lbl">Creditor</div>
   <div class="dim small" style="margin-bottom:8px">You spent <b class="bad">${fmtG(g)}</b> g of gold more than your starting net worth. Pick who lent it to you: you owe it in their money, at the exchange rate.</div>
   ${dropdown("cred",st.creditor||"",fs.map(f=>{const c=credCurrency(f);return {value:f.id,label:f.name,meta:`${fmtG(Math.ceil(g/c.rate*100)/100)} ${c.name}`,img:f.flag?"../"+f.flag:""}}))}
@@ -714,7 +747,7 @@ function stepCreditor(){
 }
 function stepFinish(){
   return `<section class="step"><h2><span class="n">${stepNo("Name & save")}</span> Name &amp; save</h2>
-  <div class="row"><input class="grow" id="name" placeholder="Character name" value="${esc(st.name)}"><input class="grow" id="player" placeholder="Player" value="${esc(st.player)}"></div>
+  <div class="row"><input class="grow" id="name" placeholder="Character name" value="${esc(st.name)}"><button class="sm" data-act="rname" title="${st.faction?"Random name that fits "+esc(st.faction.name):"Random name"}">Random name</button><input class="grow" id="player" placeholder="Player" value="${esc(st.player)}"></div>
   <textarea id="notes" placeholder="Appearance, personality, oath, anything else" style="margin-top:8px">${esc(st.notes)}</textarea>
   <div class="lbl">Portrait</div>
   <div class="row">${st.portrait?`<img src="${st.portrait}" alt="Portrait" style="width:128px;height:128px;object-fit:cover;border:1px solid var(--fg)">`:""}
@@ -764,8 +797,8 @@ function build(){
     weapons:[{id:"",name:"Unarmed",frame:"unarmed",die:"1d4-1",dp:1,ap:0,ep:0,hit:0,dmgBonus:0,equipped:!st.weapons.some(w=>w.equipped)},
       ...st.weapons.map(w=>{const F={fast:["1d4",2],mid:["1d6",5],strong:["1d12",6],ultra:["2d8",8]}[WSIZES[w.size].frame];
         return {id:"",name:w.name||(w.type==="Shield"?`${w.size} shield`:`${w.size} ${w.type.toLowerCase()} weapon`),frame:WSIZES[w.size].frame,die:F[0],dp:wDP(w),ap:0,ep:0,hit:0,dmgBonus:0,equipped:!!w.equipped,precision:!!w.precision,
-          type:w.type,size:w.size,desc:w.desc||"",mods:(w.mods||[]).filter(m=>m.value).map(m=>({...m})),worth:+w.worth||0,weight:+w.weight||0,volume:+w.volume||0,ammo:isRanged(w)?(w.ammo||"").trim():"",mag:isRanged(w)?(+w.mag||0):0,tier:w.tier}})],
-    armor:{name:st.armors.map(a=>a.name).filter(Boolean).join(" + "),ap:st.armors.reduce((t,a)=>t+aAP(a),0),ep:0}, armors:st.armors.map(a=>({slot:a.slot,name:a.name||"Armor",desc:a.desc||"",weight:+a.weight||0,volume:+a.volume||0,ap:+a.ap||0,tier:a.tier||0})), debt:debtInfo(), portrait:st.portrait||"", pp:{ap:ppAP(),dp:ppDP(),ep:ppEP()}, items:[...st.items.map(x=>({...x})),
+          type:w.type,size:w.size,desc:w.desc||"",mods:(w.mods||[]).filter(m=>m.value).map(m=>({...m})),worth:pay(wList(w)),weight:+w.weight||0,volume:+w.volume||0,ammo:isRanged(w)?(w.ammo||"").trim():"",mag:isRanged(w)?(+w.mag||0):0,tier:w.tier}})],
+    armor:{name:st.armors.map(a=>a.name).filter(Boolean).join(" + "),ap:st.armors.reduce((t,a)=>t+aAP(a),0),ep:0}, armors:st.armors.map(a=>({slot:a.slot,name:a.name||"Armor",desc:a.desc||"",weight:+a.weight||0,volume:+a.volume||0,ap:0,tier:a.tier||0,worth:pay(aList(a))})), debt:debtInfo(), portrait:st.portrait||"", pp:{ap:ppAP(),dp:ppDP(),ep:ppEP()}, items:[...st.items.map(x=>({...x})),
       ...st.gear.map(g=>({id:"",name:g.name||"Item",desc:g.desc,qty:1,weight:+g.weight||0,volume:+g.volume||0,worth:+g.worth||0,tier:g.tier})),
       ...Object.entries(st.ammo).map(([a,n])=>({id:"",name:a,desc:"Ammo",qty:n,weight:+(st.ammoInfo[a]||{}).weight||0,volume:+(st.ammoInfo[a]||{}).volume||0,ammo:true}))], effects:[], techniques:[], notes:st.notes, log:[],
     wallet:JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(st.wallet).filter(([k])=>!(DATA.currencies.find(c=>c.id===k)||{}).heldIn)))), startingNetWorth:+st.budget||0, netWorth:Math.round(netWorth()*1000)/1000
@@ -816,23 +849,24 @@ function act(el){
         st.abilities=st.abilities.filter(x=>!gone.has(x));
       } else st.abilities=[...st.abilities,id];
       break}
-    case "step": st.step=clamp(st.step+v,0,STEPS.length-1); st.jump=true; break;
-    case "goto": st.step=+el.dataset.v; st.jump=true; break;
+    case "step": st.step=clamp(st.step+v,0,STEPS.length-1); st.jump=true; st.stepMenu=false; break;
+    case "goto": st.step=+el.dataset.v; st.jump=true; st.stepMenu=false; break;
     case "dd": st.dd=st.dd===el.dataset.id?"":el.dataset.id; break;
     case "ddpick": if(el.dataset.id.startsWith("wm-")){const [,i,j]=el.dataset.id.split("-");st.weapons[+i].mods[+j].stat=el.dataset.v;st.dd="";break}
-      if(el.dataset.id==="fac"){st.facGroup=el.dataset.v;st.facFilter=""} else if(el.dataset.id==="cur") st.curSel=el.dataset.v; else if(el.dataset.id==="cred") st.creditor=el.dataset.v; else if(el.dataset.id==="preset") applyPreset(el.dataset.v); else st.abCat=el.dataset.v; st.dd=""; break;
+      if(el.dataset.id==="fac"){st.facGroup=el.dataset.v;st.facFilter=""} else if(el.dataset.id==="cur") st.curSel=el.dataset.v; else if(el.dataset.id==="cred") st.creditor=el.dataset.v; else if(el.dataset.id==="wealth") st.budget=+el.dataset.v; else if(el.dataset.id==="preset"){ if(!el.dataset.v&&st.preset) st.presetWarn=true; else applyPreset(el.dataset.v); } else st.abCat=el.dataset.v; st.dd=""; break;
+    case "rname": st.name=randomName(); break;
     case "wadd": st.weapons.push({name:"",desc:"",type:"Melee",size:"Light",weight:500,volume:1,worth:0,ammo:"",tier:0}); break;
     case "wdel": st.weapons.splice(+el.dataset.i,1); break;
     case "wmadd": {const w=st.weapons[+el.dataset.i];(w.mods=w.mods||[]).push({stat:"agility",value:1});break}
     case "wmdel": st.weapons[+el.dataset.i].mods.splice(+el.dataset.j,1); break;
     case "wmv": {const m=st.weapons[+el.dataset.i].mods[+el.dataset.j];m.value=clamp(m.value+v,-10,10);break}
     case "wtype": {const w=st.weapons[+el.dataset.i]; w.type=el.dataset.v; if(!isRanged(w)) w.precision=false; if(!WSIZES[w.size]) w.size="Medium"; syncAmmo(); break}
-    case "wsize": {const w=st.weapons[+el.dataset.i];w.size=el.dataset.v;w.weight=WSIZES[w.size].weight;w.volume=WSIZES[w.size].volume;w.dp=WSIZES[w.size].dp;break}
+    case "wsize": {const w=st.weapons[+el.dataset.i];w.size=el.dataset.v;w.weight=WSIZES[w.size].weight;w.volume=WSIZES[w.size].volume;break}
     case "wtier": st.weapons[+el.dataset.i].tier=v; break;
     case "weq": equipToggle(st.weapons,+el.dataset.i); break;
     case "wprec": {const w=st.weapons[+el.dataset.i];w.precision=!w.precision;break}
-    case "aadd": {const k=el.dataset.slot,t=k==="torso";st.armors.push({slot:k,name:"",desc:"",weight:t?4000:2000,volume:t?2000:1000,ap:0,tier:0});break}
-    case "atier": st.armors[+el.dataset.i].tier=v; break;
+    case "aadd": {const k=el.dataset.slot,t=k==="torso";st.armors.push({slot:k,name:"",desc:"",weight:0,volume:0,tier:0});break}
+    case "atier": {const a=st.armors[+el.dataset.i],was=+a.tier||0;a.tier=v;if(!v){a.weight=0;a.volume=0}else if(!was){a.weight=ARMOR_KG(a.slot)*1000;a.volume=ARMOR_VOL(a.slot)*1000}break}
     case "adel": st.armors.splice(+el.dataset.i,1); break;
     case "gadd": st.gear.push({name:"",desc:"",weight:0,volume:0,worth:0,tier:0}); break;
     case "gdel": st.gear.splice(+el.dataset.i,1); break;
@@ -852,7 +886,10 @@ function act(el){
       if(v<0&&cat.price){st.wallet.gold=Math.round(((+st.wallet.gold||0)+cat.price)*1000)/1000;} // refund when you take it back
       it.qty+=v; if(it.qty<=0) st.items.splice(i,1); break}
     case "nstep": nstep(el); return;
+    case "stepmenu": st.stepMenu=!st.stepMenu; break;
     case "presetlvl": applyPreset(st.preset,+el.dataset.v); break;
+    case "presetreset": {const keep={era:st.era,step:st.step}; st=Object.assign(JSON.parse(ST_INIT),keep); break}
+    case "presetcancel": st.presetWarn=false; break;
     case "noportrait": st.portrait=""; break;
     case "save": save(); return;
     case "copy": copy(); return;
@@ -875,7 +912,7 @@ document.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="facFilter"){st.facFilter=t.value;const p=t.selectionStart;render();const n=$("facFilter");n.focus();n.setSelectionRange(p,p);return}
   if(t.classList&&t.classList.contains("wf")){const w=st.weapons[+t.dataset.i],f=t.dataset.f;w[f]=(["weight","volume","worth","dp","mag"].includes(f))?(+t.value||0):t.value;if(f==="worth") updLeft();return}
-  if(t.classList&&t.classList.contains("af")){const a=st.armors[+t.dataset.i],f=t.dataset.f;if(f==="kg") a.weight=(+t.value||0)*1000; else if(f==="m3") a.volume=(+t.value||0)*1000; else a[f]=f==="ap"?(+t.value||0):t.value;if(f==="ap"){const x=$("ppap");if(x)x.textContent=ppAP()}return}
+  if(t.classList&&t.classList.contains("af")){const a=st.armors[+t.dataset.i],f=t.dataset.f;if(f==="kg"){a.weight=Math.max(0.5,+t.value||0)*1000;const x=$("ap"+t.dataset.i);if(x)x.textContent=fmtG(pay(aList(a)));updLeft();} else a[f]=t.value;return}
   if(t.classList&&t.classList.contains("gf")){const g=st.gear[+t.dataset.i],f=t.dataset.f;g[f]=(["weight","volume","worth"].includes(f))?(+t.value||0):t.value;if(f==="worth"){const b=$("bleft");if(b){b.textContent=fmtG(budgetLeft());b.classList.toggle("bad",budgetLeft()<0);const sp=$("bspent");if(sp)sp.textContent=fmtG(netWorth())}renderBar();}return}
   if(t.classList&&t.classList.contains("ammoi")){const a=t.dataset.a;st.ammoInfo[a]=st.ammoInfo[a]||{weight:0,volume:0};st.ammoInfo[a][t.dataset.f]=+t.value||0;return}
   if(t.classList&&t.classList.contains("ammo")){st.ammo[t.dataset.a]=Math.max(0,Math.floor(+t.value||0));return}
@@ -904,6 +941,6 @@ Promise.all(["races","factions","abilities","chromosomes","eras","currencies","i
     render();
   }).catch(e=>{$("app").innerHTML=`<div class="empty bad">Could not load the data files (${esc(e.message)}).</div>`});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2</footer>
 </body>
 </html>

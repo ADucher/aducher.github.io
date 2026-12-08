@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Public Galactic Archives</title>
+<link rel="stylesheet" href="theme.css?v=5">
+<link rel="icon" href="favicon.png">
+</head>
+<body>
+<div class="archive-boot" role="status">
+  <img src="kos-icon.png" alt="" width="96" height="96">
+  <span>[Booting Into KOS:GA]</span>
+  <div class="archive-boot-progress" aria-hidden="true"><span></span></div>
+</div>
+<div id="app"><p class="dim">LOADING ARCHIVE…</p></div>
+<script>
+if (location.protocol === 'file:') document.getElementById('app').innerHTML =
+  '<p>THIS ARCHIVE MUST BE OPENED THROUGH A WEB SERVER.</p><p class="dim">Use PREVIEW in the editor, or the published site. Double-clicking index.html does not work.</p>';
+</script>
+<script type="module" src="viewer.js?v=5"></script>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.2</footer>
+</body>
+</html>

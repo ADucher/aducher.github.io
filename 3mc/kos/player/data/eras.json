@@ -1,11 +1,30 @@
 {
  "note": "Campaign eras. A faction shows if it exists by the era's end date. Rename or re-date freely.",
  "eras": [
-  {"id": "pre-war",   "name": "Pre-War Era",   "years": "2004–2019", "end": "2019-12-23"},
-  {"id": "war",       "name": "War Era",       "years": "2019–2024", "end": "2024-12-31"},
-  {"id": "founding",  "name": "Founding Era",  "years": "2025–2029", "end": "2029-12-31"},
-  {"id": "expansion", "name": "Expansion Era", "years": "2030–2046", "end": "2046-12-31"},
-  {"id": "settled",   "name": "Settled Era",   "years": "2047–2093", "end": "2093-12-31"},
-  {"id": "late",      "name": "Late Era",      "years": "2094–2101", "end": "2101-01-01"}
+  {
+   "id": "founding",
+   "name": "Founding Era",
+   "years": "2023–2029",
+   "end": "2029-12-31",
+   "start": "2023-01-01"
+  },
+  {
+   "id": "expansion",
+   "name": "Expansion Era",
+   "years": "2030–2046",
+   "end": "2046-12-31"
+  },
+  {
+   "id": "settled",
+   "name": "Settled Era",
+   "years": "2047–2074",
+   "end": "2074-09-01"
+  },
+  {
+   "id": "late",
+   "name": "Late Era",
+   "years": "2074–2101",
+   "end": "2101-01-01"
+  }
  ]
 }

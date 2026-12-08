@@ -272,3 +272,9 @@ canvas.globe.active:active, canvas.system.active:active { cursor: grabbing; }
 .home-main .tiles { flex: none; }
 .tiles-extra { background: none; border: 0; gap: 0; }
 .tiles-extra .tile { border: 1px solid var(--fg); }
+
+/* era separators under the timeline slider + current era */
+.tl-eras { position: relative; height: 12px; margin: -7px 8px 4px; pointer-events: none; }
+.era-sep { position: absolute; top: 0; width: 9px; height: 12px; margin-left: -4px; border-left: 2px solid var(--dim); }
+.tl-era { font-size: 12px; text-transform: uppercase; color: var(--fg); }
+.tl-era:empty { display: none; }
