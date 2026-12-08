@@ -23,6 +23,11 @@ button.sm{padding:2px 7px;font-size:12px}
 button.pm{width:26px;height:26px;padding:0;line-height:1}
 button:disabled{opacity:.3;cursor:default}
 button.danger{border-color:var(--bad);color:var(--bad)}
+.dice{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.die{min-width:30px;padding:4px 6px;text-align:center;border:1px solid var(--line);color:var(--dim)}.die.kept{border-color:var(--fg);color:var(--fg);font-weight:700}.spinning .small{visibility:hidden}.spinning .die:not(.land){border-style:dashed;color:var(--dim)!important;border-color:var(--line)!important}
+.land{animation:land .25s ease-out}@keyframes land{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.die.adv{border-color:#5aa9ff;color:#5aa9ff;font-weight:700}.adv-t{color:#5aa9ff}
+.die.low{border-color:var(--bad);color:var(--bad);font-weight:700}.lo{color:var(--bad)}
+.ko{margin-top:10px;padding:12px 14px;border:2px solid var(--bad);color:var(--bad);background:rgb(255 107 91/8%);line-height:1.5}.ko b{letter-spacing:.1em}
 input,select,textarea{padding:5px 7px;min-width:0}
 input[type=number]{width:64px}
 textarea{width:100%;min-height:90px;resize:vertical}
@@ -94,6 +99,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .cond{display:flex;flex-wrap:wrap;gap:6px}
 .bar{height:8px;border:1px solid var(--line);margin-top:6px}
 .bar i{display:block;height:100%;background:var(--fg)}
+.tray{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .log{max-height:300px;overflow:auto;font-size:13px}
 .log div{border-bottom:1px dashed #222;padding:4px 0}
 .log .crit{color:var(--good)}
@@ -107,10 +113,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--fg);color:#000;padding:7px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
 .rollpop{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);width:min(420px,92vw);background:#000;border:1px solid var(--fg);padding:10px 14px;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none;z-index:8}
+.rollpop.show{pointer-events:auto}.combat{bottom:var(--poph,0px)!important}.rp-x{position:absolute;top:6px;right:6px;padding:2px 9px}
 .rollpop.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .rollpop .tot{font-size:30px;color:var(--hi)}
 .confirm{border:1px solid var(--bad);padding:8px;margin-top:8px}
 .sticky{position:sticky;top:0;background:var(--bg);z-index:5;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.pointsrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.sticky .log{max-height:min(300px,30vh)}
 .lvlup{border:1px solid var(--good);color:var(--good);padding:8px 10px;margin-bottom:12px}
 .small{font-size:12px}
 label.chk input{accent-color:#fff}
@@ -128,12 +137,23 @@ label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--dim);font-s
 .dd-opt.on{background:var(--fg);color:#000}
 .dd-opt.on .dd-meta{color:#333}
 .sdesc{display:block;font-size:11px;color:#8a8a8a;font-weight:normal;margin-top:2px;line-height:1.3}
+/* custom scrollbar (same as the KOSGA archive) */
+*{scrollbar-color:var(--dim) #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:var(--fg)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
+.slide-l{animation:slideL .28s cubic-bezier(.2,.7,.3,1)}.slide-r{animation:slideR .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes slideL{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideR{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide-l,.slide-r{animation:none}}
+body.dragging{user-select:none;cursor:grabbing}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
-<div class="rollpop" id="rollpop" data-act="hidepop"></div>
+<div class="rollpop" id="rollpop"></div>
 <script>
 "use strict";
 /* ===== Rules (3MC 2E chapter 1 + KOS decisions, see design/player-companion.md) ===== */
@@ -244,7 +264,7 @@ function renderDebt(){
   if(!ui.transfer) return h+` <button class="sm" data-act="pay" style="margin-left:8px">Pay debt</button> <button class="sm" data-act="transfer">Transfer debt</button></div>`;
   const pick=FACTIONS.find(f=>f.id===ui.transferTo);
   h+=`<div class="warn small" style="margin:8px 0">⚠ You need your Game Master's approval to transfer a debt.</div>
-    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
+    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&f.id!=="fac-lone-wolf"&&f.id!=="fac-prisoner"&&f.id!=="fac-fascist"&&f.id!=="fac-other-company"&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
     <div class="row" style="margin-top:8px"><button class="sm go" data-act="dotransfer" ${pick?"":"disabled"}>Transfer${pick?` to ${esc(pick.name)}`:""}</button><button class="sm" data-act="notransfer">Cancel</button></div></div>`;
   return h;
 }
@@ -259,7 +279,7 @@ function setCur(id){try{localStorage.setItem(CUR,id)}catch(e){}}
 let chars = loadAll();
 let ch = null;
 let mode = "edit";
-let advDice = 0;
+let diceN = 1; const DICE_MAX = 10;
 let ui = {confirmDelete:false, lvlup:false, lastRoll:null, importOpen:false, dd:"", curSel:""};
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -325,6 +345,9 @@ function equipBlock(list,i,has,str){ // "" if it can be equipped, else the reaso
   return "";
 }
 const untrained=(w,has)=>{const p=eqProf(w);return !!(p&&!has(p));};
+const isRangedW=w=>w.type&&!/^(Melee|Shield)$/.test(w.type);
+function caliber(w){ if(!isRangedW(w)||!EQ_SZ[w.size]) return null; const base=/^(Light|Medium)$/.test(w.size)?"low-caliber":"heavy-caliber";
+  const t=[3,2,1].find(n=>hasAb(base+"-"+n)); return t?{name:(base==="low-caliber"?"Low Caliber ":"Heavy Caliber ")+"I".repeat(t),sets:t+1,word:["","advantage","triple advantage","quadruple advantage"][t]}:null;}
 function fixEquip(list,has,str){ // unequip anything you no longer qualify for
   let changed=false;
   for(let k=0;k<list.length;k++){const w=list[k]; if(!w.equipped||!w.type) continue; w.equipped=false; if(equipBlock(list,k,has,str)) changed=true; else w.equipped=true;}
@@ -363,14 +386,17 @@ function parseDice(expr){
   const m=String(expr).replace(/\s/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/i);
   if(!m) return null; return {n:+(m[1]||1), s:+m[2], mod:+(m[3]||0)};
 }
-function rollD20(label,bonus){
-  const n=1+Math.abs(advDice), rolls=[];for(let i=0;i<n;i++) rolls.push(rollDie(20));
-  const kept=advDice>0?Math.max(...rolls):advDice<0?Math.min(...rolls):rolls[0];
-  const r={label, kind:"d20", rolls, kept, bonus, total:kept+bonus, adv:advDice, t:Date.now()};
+function rollD20(label,bonus,adv=0){
+  const n=diceN+Math.abs(adv), rolls=[];for(let i=0;i<n;i++) rolls.push(rollDie(20));
+  const low=Math.min(...rolls), kept=adv<0?low:Math.max(...rolls);
+  const r={label, kind:"d20", rolls, kept, low, bonus, total:kept+bonus, adv, t:Date.now()};
   pushRoll(r);
 }
-function rollDamage(label,expr,bonus){
+function rollDamage(label,expr,bonus,sets=1,why=""){
   const d=parseDice(expr); if(!d){toast("Bad die: "+expr);return}
+  if(sets>1){const all=[];for(let k=0;k<sets;k++){const r=[];for(let i=0;i<d.n;i++) r.push(rollDie(d.s));all.push(r)}
+    const sums=all.map(r=>r.reduce((a,b)=>a+b,0)), best=sums.indexOf(Math.max(...sums));
+    pushRoll({label, kind:"dmg", expr, rolls:all[best], sets:all, best, why, bonus:d.mod+bonus, total:Math.max(0,sums[best]+d.mod+bonus), t:Date.now()}); return;}
   const rolls=[];for(let i=0;i<d.n;i++) rolls.push(rollDie(d.s));
   const sum=rolls.reduce((a,b)=>a+b,0);
   const total=Math.max(0,sum+d.mod+bonus);
@@ -378,15 +404,48 @@ function rollDamage(label,expr,bonus){
 }
 function pushRoll(r){ch.log.unshift(r);ch.log=ch.log.slice(0,40);ui.lastRoll=r;persist();render();
   const p=$("rollpop"), nat=r.kind==="d20"&&r.kept===20?" <span class='small' style='color:var(--good)'>NAT 20</span>":r.kind==="d20"&&r.kept===1?" <span class='small bad'>NAT 1</span>":"";
-  p.innerHTML=`<div class="small dim">${esc(r.label)}</div><div class="tot">${r.total}${nat}</div><div class="small dim">${esc(rollText(r))}</div>`;
-  p.classList.add("show");clearTimeout(pushRoll.h);pushRoll.h=setTimeout(()=>p.classList.remove("show"),3500);}
+  p.innerHTML=`<button class="sm rp-x" data-act="hidepop" aria-label="Close">×</button><div class="small dim">${esc(r.label)}</div><div class="tot">${r.total}${nat}</div>${diceHtml(r)}<div class="small dim">${esc(rollText(r))}</div>`;
+  p.classList.add("show");popSpace();
+  spinRoll(r);}
+/* keep the page usable under the roll box: push the combat bar and page end above it */
+function popSpace(){const p=$("rollpop"),on=p.classList.contains("show"),h=on?p.offsetHeight+24:0;
+  document.documentElement.style.setProperty("--poph",h+"px");document.body.style.paddingBottom=h?h+"px":"";}
+addEventListener("resize",()=>popSpace());
+/* slot-machine spin before the result shows */
+const spinTime=r=>matchMedia("(prefers-reduced-motion: reduce)").matches?0:500+Math.min(8,(r.sets||r.rolls||[]).length)*110;
+function spinRoll(r){
+  const T=spinTime(r); if(!T) return;
+  const lo=r.kind==="dmg"&&r.expr&&/coin/.test(r.expr)?0:1;
+  const d=r.kind==="d20"?{s:20,n:1}:(parseDice(r.expr||"")||{s:2,n:1});
+  const per=r.sets?d.n:1, hi=r.kind==="d20"?20:(lo===0?1:d.s*per), rnd=()=>lo+Math.floor(Math.random()*(hi-lo+1));
+  const topMax=Math.max(hi*(r.rolls||[1]).length+Math.abs(r.bonus||0),r.total+5);
+  for(const box of [$("rollpop"),document.querySelector(".rollout")]){ if(!box) continue;
+    const dice=[...box.querySelectorAll(".die")], tot=box.querySelector(".tot"), finals=dice.map(e=>e.innerHTML), totF=tot?tot.innerHTML:"";
+    box.classList.add("spinning"); const t0=performance.now();
+    const step=()=>{const t=performance.now()-t0;
+      dice.forEach((e,k)=>{const stop=T*0.45+k*(T*0.55/Math.max(1,dice.length)); if(t<stop) e.textContent=String(rnd()); else if(e.innerHTML!==finals[k]) {e.innerHTML=finals[k]; e.classList.add("land");}});
+      if(tot) tot.textContent=t<T?String(Math.floor(Math.random()*topMax)):"";
+      if(t<T) requestAnimationFrame(()=>setTimeout(step,45)); else {if(tot) tot.innerHTML=totF; box.classList.remove("spinning"); tot&&tot.classList.add("land");}};
+    step();}
+}
 function rollText(r){
   if(r.kind==="d20"){
-    const adv=r.adv>0?` adv×${r.adv}`:r.adv<0?` dis×${-r.adv}`:"";
-    return `${r.label}: d20${adv} [${r.rolls.join(", ")}] ${r.bonus>=0?"+":"−"} ${Math.abs(r.bonus)} = ${r.total}`;
+    const b=`${r.bonus>=0?"+":"−"} ${Math.abs(r.bonus)}`;
+    if(r.adv) return `${r.label}: ${r.rolls.length}d20 ${r.adv>0?"advantage":"disadvantage"} [${r.rolls.join(", ")}] keep ${r.kept} ${b} = ${r.total}`;
+    if(r.rolls.length>1){const lo=r.low??Math.min(...r.rolls);return `${r.label}: ${r.rolls.length}d20 [${r.rolls.join(", ")}] highest ${r.kept} ${b} = ${r.kept+r.bonus} · lowest ${lo} ${b} = ${lo+r.bonus}`;}
+    return `${r.label}: d20 [${r.rolls.join(", ")}] ${b} = ${r.total}`;
   }
+  if(r.sets) return `${r.label}: ${r.expr} ${r.why||"advantage"} ${r.sets.map((x,k)=>`[${x.join(", ")}]${k===r.best?"*":""}`).join(" ")} keep best ${r.bonus>=0?"+":"−"} ${Math.abs(r.bonus)} = ${r.total}`;
   return `${r.label}: ${r.expr} [${r.rolls.join(", ")}] ${r.bonus>=0?"+":"−"} ${Math.abs(r.bonus)} = ${r.total}`;
 }
+function diceHtml(r){
+  if(r.sets) return `<div class="dice">${r.sets.map((x,k)=>`<span class="die ${k===r.best?"adv":""}">${x.length>1?x.join("+")+" = ":""}${x.reduce((a,b)=>a+b,0)}</span>`).join("")}<span class="small adv-t">${esc(r.why||"advantage")}: best kept</span></div>`;
+  if(r.kind==="d20"&&r.adv){const ki=r.rolls.indexOf(r.kept); return `<div class="dice">${r.rolls.map((v,i)=>`<span class="die ${i===ki?(r.adv>0?"adv":"low"):""}">${v}</span>`).join("")}<span class="small ${r.adv>0?"adv-t":"bad"}">${r.adv>0?"advantage: highest kept":"disadvantage: lowest kept"}</span></div>`;}
+  if(!r.rolls||r.rolls.length<2) return "";
+  const hi=r.rolls.indexOf(Math.max(...r.rolls)); let lo=r.rolls.indexOf(Math.min(...r.rolls)); if(lo===hi) lo=r.rolls.findIndex((v,i)=>i!==hi&&v===r.rolls[hi]);
+  const sum=r.rolls.reduce((a,b)=>a+b,0);
+  const tail=r.kind==="d20"?`<span class="small dim">highest <b style="color:var(--fg)">${r.kept+r.bonus}</b> · lowest <b class="lo">${(r.low??Math.min(...r.rolls))+r.bonus}</b> · total <b style="color:var(--fg)">${sum+r.bonus}</b></span>`:`<span class="small dim">total <b style="color:var(--fg)">${r.total}</b></span>`;
+  return `<div class="dice">${r.rolls.map((v,i)=>`<span class="die ${i===hi?"kept":i===lo?"low":""}">${v}</span>`).join("")}${tail}</div>`;}
 function rollClass(r){return r.kind==="d20"?(r.kept===20?"crit":r.kept===1?"fumble":""):""}
 
 /* ===== Helpers ===== */
@@ -414,22 +473,18 @@ function render(){
     </div>
   </header>
   ${ui.lvlup?`<div class="lvlup">Level ${ch.level}! You have ${left()} point${left()===1?"":"s"} to spend.${ch.level===SECOND_MAIN_LEVEL?" You can now pick a second Main Aspect.":""} Raise Aspects and scores anywhere in a settlement; learn special abilities at the matching establishment. <button class="sm" data-act="lvlok">OK</button></div>`:""}
-  <div class="sticky">
+  <div class="pointsrow">
     <div class="row">
       <span class="pool">Points <b class="${left()<0?"bad":""}">${left()}</b> <span class="dim">/ ${budget()} at level ${ch.level}</span></span>
       <span class="grow"></span>
-      <span class="dim small">Rolls:</span>
-      <button class="sm ${advDice<0?"on":""}" data-act="adv" data-v="-1">Dis</button>
-      <span class="num">${advDice>0?"+"+advDice:advDice<0?advDice:"0"}</span>
-      <button class="sm ${advDice>0?"on":""}" data-act="adv" data-v="1">Adv</button>
-      <button class="sm" data-act="adv" data-v="0">Clear</button>
     </div>
     ${probs.length?`<div class="warn small" style="margin-top:6px">${probs.map(esc).join(" ")}</div>`:""}
   </div>
-
-  ${renderRollBar()}
-  ${sheetTabs()}
-  <div class="tabpanel">${SHEET_TABS[ui.tab||0][1]()}</div>
+  <div class="sticky">
+    ${renderRollBar()}
+    ${sheetTabs()}
+  </div>
+  <div class="tabpanel ${ui.slide?"slide-"+ui.slide:""}">${SHEET_TABS[ui.tab||0][1]()}</div>${(ui.slide="","")}
   ${combatBar()}`;
   addSteppers();
 }
@@ -438,7 +493,7 @@ function combatBar(){
   const c=ch.combat;
   if(!c) return `<div class="combat"><button class="go" data-act="combat" style="width:100%;padding:14px;font-size:16px">Initiate combat</button></div>`;
   const dot=Object.entries(DOT).filter(([k])=>ch.conditions.includes(k));
-  return `<div class="combat on"><span>Combat · <b>Round ${c.round}</b></span>${dot.length?`<span class="small warn">Each round: ${dot.map(([k,n])=>`${k} −${n}`).join(", ")} HP</span>`:""}
+  return `<div class="combat on"><span>Combat · <b>Round ${c.round}</b></span>${ch.hp<=0?`<span class="small" style="color:var(--bad)"><b>INCAPACITATED</b></span>`:""}${dot.length?`<span class="small warn">Each round: ${dot.map(([k,n])=>`${k} −${n}`).join(", ")} HP</span>`:""}
     <span class="grow"></span><button class="go" data-act="nextround">Next round</button><button data-act="endfight">End fight</button></div>`;
 }
 const PRICE={size:{Light:10,Medium:20,Heavy:40,Colossal:80},type:{"Melee":1,"Medium range":1.5,"Long range":2,"Extreme range":3,"Shield":1},tierX:2,armor:20};
@@ -485,7 +540,7 @@ function sheetTabs(){const t=ui.tab||0;
   ${ui.tabMenu?`<div class="tabmenu">${SHEET_TABS.map(([n],k)=>`<button class="${k===t?"on":""}" data-act="gotab" data-v="${k}">${String(k+1).padStart(2,"0")} · ${esc(n)}</button>`).join("")}</div>`:""}</div>
   <button class="arrow" data-act="tab" data-v="1" aria-label="Next">▶</button></nav>`;}
 function renderRollBar(){const r=ui.lastRoll;
-  return `<div class="rollbar"><button class="sm" data-act="rolls" style="min-width:120px">Rolls ${ui.rolls?"▲":"▼"}</button>${r?`<span class="small dim" style="margin-left:10px">Last: ${esc(r.label)} <b style="color:var(--fg)">${r.total}</b></span>`:""}</div>
+  return `${diceTray()}<div class="rollbar"><button class="sm" data-act="rolls" style="min-width:150px">Rolls history ${ui.rolls?"▲":"▼"}</button>${r?`<span class="small dim" style="margin-left:10px">Last: ${esc(r.label)} <b style="color:var(--fg)">${r.total}</b></span>`:""}</div>
   ${ui.rolls?renderRolls():""}`;}
 
 function renderPicker(){
@@ -542,6 +597,7 @@ function renderAspects(){
         <button class="pm edit-only" data-act="asp" data-a="${a}" data-v="-1" ${boughtA(a)<=(main&&ch.main[0]===a?1:0)?"disabled":""}>−</button>
         <span class="num">${ch.aspects[a]}</span>
         <button class="pm edit-only" data-act="asp" data-a="${a}" data-v="1">+</button>
+        <button class="sm rollbtn play-only" data-act="aroll" data-a="${a}">d20 ${sgn(ch.aspects[a])}</button>
       </div></div>`;
     for(const s of ASPECTS[a].scores){
       const v=sc(s), cap=scoreCap(s);
@@ -672,12 +728,12 @@ function renderVitals(){
     <div style="display:flex;flex-direction:column;gap:6px"><button class="sm" data-act="hp" data-v="-1">Damage</button><button class="sm" data-act="hp" data-v="1">Heal</button></div>
   </div>
   <div class="bar"><i style="width:${pct}%"></i></div>
+  ${ch.hp<=0?`<div class="ko" role="alert"><b>INCAPACITATED</b> and unconscious. You cannot perform actions unless someone stabilizes you.</div>`:""}
   <div class="stats" style="margin-top:10px">
     <div class="stat"><div class="v">${PP()}</div><div class="t">PP</div></div>
     <div class="stat"><div class="v">${AP()}</div><div class="t">Armor (AP)</div></div>
     <div class="stat"><div class="v">${DP()}</div><div class="t">Defense (DP)</div></div>
     <div class="stat"><div class="v">${EP()}</div><div class="t">Evasion (EP)</div></div>
-    <div class="stat"><div class="v">${AP()+EP()}</div><div class="t">PP vs traps</div></div>
     <div class="stat"><div class="v">${movement()} ft</div><div class="t">Movement</div></div>
   </div>
   <div class="lbl" style="margin-top:12px">Limited uses <span style="text-transform:none;letter-spacing:0">· from your special abilities</span></div>
@@ -688,12 +744,17 @@ function renderVitals(){
 }
 
 function renderRolls(){
-  const r=ui.lastRoll;
-  return `<div class="panel"><h2>Rolls <button class="sm" data-act="clearlog">Clear</button></h2>
-  <div class="rollout">${r?`<div class="small dim">${esc(r.label)}</div><div class="tot ${rollClass(r)==="crit"?"good":""}">${r.total}${r.kind==="d20"&&r.kept===20?" <span class='small' style='color:var(--good)'>NAT 20</span>":r.kind==="d20"&&r.kept===1?" <span class='small bad'>NAT 1</span>":""}</div><div class="small dim">${esc(rollText(r))}</div>`:`<span class="dim">Switch to Play and tap a score or weapon to roll.</span>`}</div>
-  <div class="row" style="margin-bottom:8px">${["1d4","1d6","1d8","1d10","1d12","1d20"].map(d=>`<button class="sm" data-act="die" data-d="${d}">${d.slice(1)}</button>`).join("")}</div>
-  <div class="log">${ch.log.slice(r?1:0).map(x=>`<div class="${rollClass(x)}">${esc(rollText(x))}</div>`).join("")}</div>
+  return `<div class="panel"><h2>Rolls history <button class="sm" data-act="clearlog">Clear</button></h2>
+  <div class="log">${ch.log.map(x=>`<div class="${rollClass(x)}">${esc(rollText(x))}</div>`).join("")||`<div class="dim">No rolls yet.</div>`}</div>
   </div>`;
+}
+function diceTray(){
+  return `<div class="tray"><div class="row"><button class="sm" data-act="die" data-d="coin">Coin</button>${["d4","d6","d8","d10","d12","d20"].map(d=>`<button class="sm" data-act="die" data-d="${d}">${d}</button>`).join("")}</div>
+  <div class="row"><span class="dim small">Number of dice</span>
+    <button class="sm" data-act="ndice" data-v="-1" ${diceN<=1?"disabled":""}>−</button>
+    <span class="num" style="min-width:2em;text-align:center">${diceN}</span>
+    <button class="sm" data-act="ndice" data-v="1" ${diceN>=DICE_MAX?"disabled":""}>+</button>
+    <span class="dim small">highest in white, lowest in red</span></div></div>`;
 }
 
 function renderWeapons(){
@@ -702,7 +763,7 @@ function renderWeapons(){
   <div class="list">${ch.weapons.map((w,i)=>{const f=FRAMES[w.frame]||FRAMES.mid;const hit=sc("agility")+(+w.hit||0);const db=dmgScore(w)+(+w.dmgBonus||0);
     return `<div class="it">
     <div class="grow"><b>${esc(w.name)}</b>${w.tier?` <small style="color:${["#f2f2f2","#4caf50","#3d7bff","#a259ff","#e0b04a","#6fd8ff"][w.tier]}">+${w.tier}</small>`:""} <small>${w.type?esc(w.type)+" · ":""}${f.label} · ${esc(w.die)} · DP ${w.dp}${+w.ap?` · AP ${sgn(+w.ap)}`:""}${+w.ep?` · EP ${sgn(+w.ep)}`:""}${w.id?` · ${esc(w.id)}`:""}${w.ammo?` · ammo: ${esc(w.ammo)}`:""}${(w.mods||[]).length?` · ${w.mods.map(x=>`${({body:"Body",mind:"Mind",spirit:"Spirit"})[x.stat]||SCORE_LABEL[x.stat]||x.stat} ${x.value>0?"+":""}${x.value}`).join(", ")}`:""}${w.worth?` · ${w.worth} g`:""}</small>${w.desc?`<div class="small dim">${esc(w.desc)}</div>`:""}</div>
-    ${(()=>{const why=equipBlock(ch.weapons,i,hasAb,sc("strength"));return (w.equipped?`<button class="sm on" data-act="equip" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="equip" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`)+(untrained(w,hasAb)?` <small class="warn">no proficiency: disadvantage</small>`:"")})()}
+    ${(()=>{const why=equipBlock(ch.weapons,i,hasAb,sc("strength"));return (w.equipped?`<button class="sm on" data-act="equip" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="equip" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`)+(untrained(w,hasAb)?` <small class="bad">no proficiency: disadvantage on hit</small>`:"")+(caliber(w)?` <small class="adv-t">${caliber(w).name}: ${caliber(w).word} on damage</small>`:"")})()}
     <button class="sm" data-act="atk" data-i="${i}">Hit ${sgn(hit)}</button>
     <button class="sm" data-act="dmg" data-i="${i}">Dmg ${esc(w.die)} ${sgn(db)}</button>
     <button class="sm" data-act="del" data-list="weapons" data-i="${i}">Drop</button>
@@ -813,7 +874,7 @@ function act(el){
     case "open": ch=chars.find(c=>c.id===el.dataset.id); mode="play"; setCur(ch.id); ui.lastRoll=ch.log[0]||null; break;
     case "close": ch=null; ui.confirmDelete=false; break;
     case "mode": mode=el.dataset.v; break;
-    case "adv": advDice=el.dataset.v==="0"?0:clamp(advDice+v,-2,2); break;
+    case "ndice": diceN=clamp(diceN+v,1,DICE_MAX); break;
     case "lvl": ch.level=clamp(ch.level+v,1,MAX_LEVEL); if(ch.main.length>maxMains()) ch.main=ch.main.slice(0,maxMains()); ch.hp=Math.min(ch.hp,maxHP()); break;
     case "levelup": if(ch.level<MAX_LEVEL){const old=maxHP();ch.level++;ch.hp+=maxHP()-old;ui.lvlup=true;mode="edit";} break;
     case "lvlok": ui.lvlup=false; break;
@@ -822,13 +883,16 @@ function act(el){
     case "asp": {const k=el.dataset.a;const min=(ch.main[0]===k)?1:0;if(v<0&&boughtA(k)<=min) break;ch.aspects[k]+=v;break}
     case "sc": {const s=el.dataset.s;if(v<0&&boughtS(s)<=0) break;if(v>0&&sc(s)-fr(s)+1>baseCap(s)) break;ch.scores[s]+=v; const old=ch.hp; if(s==="stamina") ch.hp=clamp(old+v*ch.level,0,maxHP()); break}
     case "roll": rollD20(SCORE_LABEL[el.dataset.s]+" check", sc(el.dataset.s)); return;
-    case "die": rollDamage("Roll", el.dataset.d, 0); return;
-    case "atk": {const w=ch.weapons[+el.dataset.i];rollD20(w.name+" hit", sc("agility")+(+w.hit||0));return}
-    case "dmg": {const w=ch.weapons[+el.dataset.i];rollDamage(w.name+" damage", w.die, dmgScore(w)+(+w.dmgBonus||0));return}
+    case "aroll": rollD20(ASPECTS[el.dataset.a].label+" check", +ch.aspects[el.dataset.a]||0); return;
+    case "die": {const d=el.dataset.d; if(d==="d20"){rollD20("Roll",0);return}
+      if(d==="coin"){const rolls=[];for(let i=0;i<diceN;i++) rolls.push(rollDie(2)-1); pushRoll({label:"Coin",kind:"dmg",expr:`${diceN} coin${diceN>1?"s":""}`,rolls,bonus:0,total:rolls.reduce((a,b)=>a+b,0),t:Date.now()}); return}
+      rollDamage("Roll", diceN+d, 0); return}
+    case "atk": {const w=ch.weapons[+el.dataset.i];rollD20(w.name+" hit", sc("agility")+(+w.hit||0), untrained(w,hasAb)?-1:0);return}
+    case "dmg": {const w=ch.weapons[+el.dataset.i],c=caliber(w);rollDamage(w.name+" damage", w.die, dmgScore(w)+(+w.dmgBonus||0), c?c.sets:1, c?`${c.name}, ${c.word}`:"");return}
     case "clearlog": ch.log=[]; ui.lastRoll=null; break;
     case "amt": ui.hpAmt=Math.max(0,(parseInt($("hpAmt").value)||0)+v); break;
     case "hp": {const n=Math.max(1,parseInt($("hpAmt").value)||1);ui.hpAmt=n;ch.hp=clamp(ch.hp+v*n,0,maxHP());break}
-    case "tab": ui.tabMenu=false; ui.tab=((ui.tab||0)+v+SHEET_TABS.length)%SHEET_TABS.length; window.scrollTo(0,0); break;
+    case "tab": ui.tabMenu=false; ui.slide=v>0?"l":"r"; ui.tab=((ui.tab||0)+v+SHEET_TABS.length)%SHEET_TABS.length; window.scrollTo(0,0); break;
     case "gotab": ui.tab=+el.dataset.v; ui.tabMenu=false; break;
     case "combat": ch.combat={round:1}; toast("Combat started: round 1"); break;
     case "nextround": {if(!ch.combat) break; let lost=0;const why=[];for(const [k,n] of Object.entries(DOT)) if(ch.conditions.includes(k)){lost+=n;why.push(k+" −"+n);}
@@ -902,7 +966,7 @@ function act(el){
     case "dotransfer": {const f=FACTIONS.find(x=>x.id===ui.transferTo); if(!f||!ch.debt) break; 
       ch.debt=debtFor(f,ch.debt.gold); ui.transfer=false; ui.transferTo=""; break}
     case "bill": {const c=CURRENCIES.find(x=>x.id===el.dataset.c);const b={...billsOf(c)};const d=el.dataset.d;const n=Math.max(0,(+b[d]||0)+v);if(n) b[d]=n; else delete b[d];ch.wallet=ch.wallet||{};ch.wallet[c.id]=b;ch.netWorth=Math.round(netWorth()*1000)/1000;break}
-    case "hidepop": $("rollpop").classList.remove("show"); return;
+    case "hidepop": $("rollpop").classList.remove("show"); popSpace(); return;
     default: return;
   }
   persist(); render();
@@ -926,7 +990,7 @@ function addById(raw){
 function exportFile(){
   const blob=new Blob([JSON.stringify(ch,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download=(ch.name||"character").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".kos.json";
+  a.download=(ch.name||"character").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".char.3mckos.json";
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 function importFile(){
@@ -945,6 +1009,18 @@ function copyText(t){
 }
 
 /* ===== Events ===== */
+/* swipe (touch) or drag (mouse) left / right below the header to change page */
+{let sx=null,sy=0,t0=0,mouse=false;
+ const ok=t=>{ if(!(ch)) return false; if(t.closest("header,.pointsrow,.sticky,.rollpop,.combat,input,textarea,select,button,a,label,.log,.modal-back")) return false;
+   for(let el=t;el&&el!==document.body;el=el.parentElement){ if(el.scrollWidth>el.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(el).overflowX)) return false; } return true; };
+ const start=(x,y,t,m)=>{sx=null; if(!ok(t)) return; sx=x; sy=y; t0=Date.now(); mouse=m;};
+ const end=(x,y)=>{ if(sx===null) return; const dx=x-sx, dy=y-sy; sx=null; document.body.classList.remove("dragging");
+   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&Date.now()-t0<(mouse?1500:800)){ const b=document.createElement("button");b.dataset.act="tab";b.dataset.v=dx<0?"1":"-1";act(b); } };
+ document.addEventListener("touchstart",e=>{ if(e.touches.length===1) start(e.touches[0].clientX,e.touches[0].clientY,e.target,false); else sx=null; },{passive:true});
+ document.addEventListener("touchend",e=>{const t=e.changedTouches[0]; end(t.clientX,t.clientY);},{passive:true});
+ document.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button===0) start(e.clientX,e.clientY,e.target,true); });
+ document.addEventListener("pointermove",e=>{ if(sx!==null&&mouse&&Math.abs(e.clientX-sx)>10) document.body.classList.add("dragging"); });
+ document.addEventListener("pointerup",e=>{ if(e.pointerType==="mouse") end(e.clientX,e.clientY); });}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");
   if(ui.dd&&!e.target.closest(".dd")){ui.dd="";if(!el){render();return}}
   if(!el||el.type==="radio") return;act(el)});
@@ -983,6 +1059,6 @@ document.addEventListener("keydown",e=>{
 /* ===== Start ===== */
 (function(){const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.1</footer>
 </body>
 </html>

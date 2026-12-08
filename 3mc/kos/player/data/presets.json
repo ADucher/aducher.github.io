@@ -12,8 +12,6 @@
      "raceChoice": "conviction",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-knights-of-sol",
-     "bg": 0,
      "level": 1,
      "main": [
       "body"
@@ -95,8 +93,6 @@
      "raceChoice": "conviction",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-knights-of-sol",
-     "bg": 0,
      "level": 3,
      "main": [
       "body"
@@ -180,8 +176,6 @@
      "raceChoice": "conviction",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-knights-of-sol",
-     "bg": 0,
      "level": 5,
      "main": [
       "body"
@@ -267,8 +261,6 @@
      "raceChoice": "conviction",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-knights-of-sol",
-     "bg": 0,
      "level": 8,
      "main": [
       "body"
@@ -354,8 +346,6 @@
      "raceChoice": "conviction",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-knights-of-sol",
-     "bg": 0,
      "level": 12,
      "main": [
       "body",
@@ -446,8 +436,6 @@
      "raceChoice": "conviction",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-knights-of-sol",
-     "bg": 0,
      "level": 15,
      "main": [
       "body",
@@ -545,8 +533,6 @@
      "raceChoice": "awareness",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-breakline",
-     "bg": 0,
      "level": 1,
      "main": [
       "body"
@@ -636,8 +622,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-breakline",
-     "bg": 0,
      "level": 3,
      "main": [
       "body"
@@ -729,8 +713,6 @@
      "raceChoice": "awareness",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-breakline",
-     "bg": 0,
      "level": 5,
      "main": [
       "body"
@@ -824,8 +806,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-breakline",
-     "bg": 0,
      "level": 8,
      "main": [
       "body"
@@ -923,8 +903,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-breakline",
-     "bg": 0,
      "level": 12,
      "main": [
       "body",
@@ -1023,8 +1001,6 @@
      "raceChoice": "awareness",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-breakline",
-     "bg": 0,
      "level": 15,
      "main": [
       "body",
@@ -1128,8 +1104,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 1,
      "main": [
       "mind"
@@ -1203,8 +1177,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 3,
      "main": [
       "mind"
@@ -1280,8 +1252,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 5,
      "main": [
       "mind"
@@ -1357,8 +1327,6 @@
      "raceChoice": "awareness",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 8,
      "main": [
       "mind"
@@ -1438,8 +1406,6 @@
      "raceChoice": "awareness",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 12,
      "main": [
       "mind",
@@ -1522,8 +1488,6 @@
      "raceChoice": "awareness",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 15,
      "main": [
       "mind",
@@ -1611,8 +1575,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-red-army-of-sol",
-     "bg": 0,
      "level": 1,
      "main": [
       "body"
@@ -1684,8 +1646,6 @@
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-red-army-of-sol",
-     "bg": 0,
      "level": 3,
      "main": [
       "body"
@@ -1758,8 +1718,6 @@
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-red-army-of-sol",
-     "bg": 0,
      "level": 5,
      "main": [
       "body"
@@ -1836,8 +1794,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-red-army-of-sol",
-     "bg": 0,
      "level": 8,
      "main": [
       "body"
@@ -1916,8 +1872,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-red-army-of-sol",
-     "bg": 0,
      "level": 12,
      "main": [
       "body",
@@ -2000,8 +1954,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-red-army-of-sol",
-     "bg": 0,
      "level": 15,
      "main": [
       "body",
@@ -2089,8 +2041,6 @@
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-democratic-republic-of-sol",
-     "bg": 0,
      "level": 1,
      "main": [
       "mind"
@@ -2162,8 +2112,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-democratic-republic-of-sol",
-     "bg": 0,
      "level": 3,
      "main": [
       "mind"
@@ -2237,8 +2185,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-democratic-republic-of-sol",
-     "bg": 0,
      "level": 5,
      "main": [
       "mind"
@@ -2315,8 +2261,6 @@
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-democratic-republic-of-sol",
-     "bg": 0,
      "level": 8,
      "main": [
       "mind"
@@ -2396,8 +2340,6 @@
      "raceChoice": "",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-democratic-republic-of-sol",
-     "bg": 0,
      "level": 12,
      "main": [
       "mind",
@@ -2480,8 +2422,6 @@
      "raceChoice": "",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-democratic-republic-of-sol",
-     "bg": 0,
      "level": 15,
      "main": [
       "mind",
@@ -2569,8 +2509,6 @@
      "raceChoice": "",
      "chrom": "",
      "size": "Medium",
-     "faction": "fac-corven-applied-science",
-     "bg": 0,
      "level": 1,
      "main": [
       "mind"
@@ -2610,8 +2548,6 @@
      "raceChoice": "",
      "chrom": "",
      "size": "Medium",
-     "faction": "fac-corven-applied-science",
-     "bg": 0,
      "level": 3,
      "main": [
       "mind"
@@ -2654,8 +2590,6 @@
      "raceChoice": "",
      "chrom": "",
      "size": "Medium",
-     "faction": "fac-corven-applied-science",
-     "bg": 0,
      "level": 5,
      "main": [
       "mind"
@@ -2702,8 +2636,6 @@
      "raceChoice": "",
      "chrom": "",
      "size": "Medium",
-     "faction": "fac-corven-applied-science",
-     "bg": 0,
      "level": 8,
      "main": [
       "mind"
@@ -2748,8 +2680,6 @@
      "raceChoice": "",
      "chrom": "",
      "size": "Medium",
-     "faction": "fac-corven-applied-science",
-     "bg": 0,
      "level": 12,
      "main": [
       "mind",
@@ -2801,8 +2731,6 @@
      "raceChoice": "",
      "chrom": "",
      "size": "Medium",
-     "faction": "fac-corven-applied-science",
-     "bg": 0,
      "level": 15,
      "main": [
       "mind",
@@ -2860,8 +2788,6 @@
      "raceChoice": "charisma",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-kingdom-of-sol",
-     "bg": 0,
      "level": 1,
      "main": [
       "spirit"
@@ -2919,8 +2845,6 @@
      "raceChoice": "charisma",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-kingdom-of-sol",
-     "bg": 0,
      "level": 3,
      "main": [
       "spirit"
@@ -2980,8 +2904,6 @@
      "raceChoice": "charisma",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-kingdom-of-sol",
-     "bg": 0,
      "level": 5,
      "main": [
       "spirit"
@@ -3041,8 +2963,6 @@
      "raceChoice": "charisma",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-kingdom-of-sol",
-     "bg": 0,
      "level": 8,
      "main": [
       "spirit"
@@ -3105,8 +3025,6 @@
      "raceChoice": "charisma",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-kingdom-of-sol",
-     "bg": 0,
      "level": 12,
      "main": [
       "spirit",
@@ -3173,8 +3091,6 @@
      "raceChoice": "charisma",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-kingdom-of-sol",
-     "bg": 0,
      "level": 15,
      "main": [
       "spirit",
@@ -3246,8 +3162,6 @@
      "raceChoice": "fortune",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-liberation-front-of-sol",
-     "bg": 0,
      "level": 1,
      "main": [
       "body"
@@ -3319,8 +3233,6 @@
      "raceChoice": "fortune",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-liberation-front-of-sol",
-     "bg": 0,
      "level": 3,
      "main": [
       "body"
@@ -3392,8 +3304,6 @@
      "raceChoice": "fortune",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-liberation-front-of-sol",
-     "bg": 0,
      "level": 5,
      "main": [
       "body"
@@ -3467,8 +3377,6 @@
      "raceChoice": "fortune",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-liberation-front-of-sol",
-     "bg": 0,
      "level": 8,
      "main": [
       "body"
@@ -3545,8 +3453,6 @@
      "raceChoice": "fortune",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-liberation-front-of-sol",
-     "bg": 0,
      "level": 12,
      "main": [
       "body",
@@ -3629,8 +3535,6 @@
      "raceChoice": "fortune",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-liberation-front-of-sol",
-     "bg": 0,
      "level": 15,
      "main": [
       "body",
@@ -3719,8 +3623,6 @@
      "raceChoice": "agility",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 1,
      "main": [
       "body"
@@ -3792,8 +3694,6 @@
      "raceChoice": "agility",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 3,
      "main": [
       "body"
@@ -3869,8 +3769,6 @@
      "raceChoice": "agility",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 5,
      "main": [
       "body"
@@ -3946,8 +3844,6 @@
      "raceChoice": "agility",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 8,
      "main": [
       "body"
@@ -4027,8 +3923,6 @@
      "raceChoice": "agility",
      "chrom": "XX",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 12,
      "main": [
       "body",
@@ -4112,8 +4006,6 @@
      "raceChoice": "agility",
      "chrom": "XY",
      "size": "Medium",
-     "faction": "fac-united-companies-conglomeration",
-     "bg": 0,
      "level": 15,
      "main": [
       "body",

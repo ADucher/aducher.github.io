@@ -1114,6 +1114,107 @@
    "politics": [
     "Military"
    ]
+  },
+  {
+   "id": "fac-lone-wolf",
+   "name": "Lone Wolf",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "",
+   "hidden_from": "",
+   "summary": "No flag and no boss. You answer to yourself and owe nothing to any faction.",
+   "flag": "",
+   "backgrounds": [
+    {
+     "name": "Rejected",
+     "desc": "Thrown out, turned away or left for dead by the people you once belonged to."
+    },
+    {
+     "name": "Independent",
+     "desc": "You walked away on your own terms and never looked back."
+    },
+    {
+     "name": "Mercenary",
+     "desc": "Your skills go to whoever pays. Your loyalty ends when the money does."
+    }
+   ],
+   "politics": []
+  },
+  {
+   "id": "fac-prisoner",
+   "name": "Prisoner",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "",
+   "hidden_from": "",
+   "summary": "Locked up when the campaign starts. Your background is the crime that put you there.",
+   "flag": "",
+   "backgrounds": [
+    {
+     "name": "Thief",
+     "desc": "You took what wasn't yours, and got caught doing it."
+    },
+    {
+     "name": "Deserter",
+     "desc": "You walked out on your unit, your post or your oath."
+    },
+    {
+     "name": "Murderer",
+     "desc": "Someone is dead because of you. Whether they deserved it is between you and the judge."
+    }
+   ],
+   "politics": []
+  },
+  {
+   "id": "fac-fascist",
+   "name": "Fascist",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "",
+   "hidden_from": "",
+   "until": "2033-11-01",
+   "summary": "A believer in order, purity and a strong hand, with no flag to march under yet.",
+   "flag": "",
+   "backgrounds": [
+    {
+     "name": "Purist",
+     "desc": "You believe some people belong and others never will."
+    },
+    {
+     "name": "Enforcer",
+     "desc": "You keep order with your fists and call it discipline."
+    },
+    {
+     "name": "Recruiter",
+     "desc": "You find the angry and the lost and give them someone to blame."
+    }
+   ],
+   "politics": []
+  },
+  {
+   "id": "fac-other-company",
+   "name": "Other company",
+   "abbr": "",
+   "parent": "",
+   "visible_from": "",
+   "hidden_from": "",
+   "summary": "A company of your own choosing, worked out with your GM.",
+   "flag": "",
+   "backgrounds": [
+    {
+     "name": "Employee",
+     "desc": "You clock in, do the job and collect the pay."
+    },
+    {
+     "name": "Contractor",
+     "desc": "You work for the company, not in it, one contract at a time."
+    },
+    {
+     "name": "Executive",
+     "desc": "You sit near the top and the company's problems are yours."
+    }
+   ],
+   "politics": []
   }
  ],
  "politics": [
