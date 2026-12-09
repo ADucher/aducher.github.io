@@ -279,6 +279,10 @@ canvas.globe.active:active, canvas.system.active:active { cursor: grabbing; }
 .tl-era { font-size: 12px; text-transform: uppercase; color: var(--fg); }
 .tl-era:empty { display: none; }
 
+/* classified files: GM-only warning */
+.gm-warn { margin: 12px 0 18px; padding: 12px 14px; border: 2px solid #ff5b4f; color: #ff5b4f; background: rgb(255 91 79 / 8%); line-height: 1.5; }
+.gm-warn b { letter-spacing: .1em; text-transform: uppercase; }
+
 /* public archive: era picker */
 .era-pick { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: #000; }
 .era-pick-in { width: min(560px, 100%); text-align: center; }

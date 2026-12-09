@@ -64,7 +64,7 @@ footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:4
 </div>
 <div class="wrap">
   <div class="topbar"><a class="back" href="/games/">Back</a><div class="k">3MC : Kingdom of Sol edition</div></div>
-  <div class="art"><img class="glitch-in" src="3MCKOS.png" alt="The 3rd Man's Conspiracy emblem: an eye between two rifles"></div>
+  <div class="art"><a href="#bottom" id="artlink" aria-label="Go to the bottom of the page" style="display:inline-block;cursor:pointer"><img class="glitch-in" src="3MCKOS.png" alt="The 3rd Man's Conspiracy emblem: an eye between two rifles"></a></div>
   <h1>The 3rd Man’s Conspiracy (3MC)</h1>
   <div class="ed">Kingdom Of Sol Edition</div>
   <div class="ed">Conspiracies &amp; D’Twennies (C&amp;D)</div>
@@ -92,11 +92,12 @@ footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:4
   </div>
 
   </div>
-  <footer>ALPHA 0.2.2</footer>
+  <footer id="bottom">ALPHA 0.2.3</footer>
 </div>
 <script>
 const b=document.getElementById("gmbtn"),g=document.getElementById("gm");
 b.addEventListener("click",()=>{g.hidden=!g.hidden;b.setAttribute("aria-expanded",String(!g.hidden));document.getElementById("gmarr").textContent=g.hidden?"▼":"▲";});
 </script>
+<script>document.getElementById("artlink").addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});});</script>
 </body>
 </html>

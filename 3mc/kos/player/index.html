@@ -265,7 +265,7 @@ function renderDebt(){
   if(!ui.transfer) return h+` <button class="sm" data-act="pay" style="margin-left:8px">Pay debt</button> <button class="sm" data-act="transfer">Transfer debt</button></div>`;
   const pick=FACTIONS.find(f=>f.id===ui.transferTo);
   h+=`<div class="warn small" style="margin:8px 0">⚠ You need your Game Master's approval to transfer a debt.</div>
-    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&f.id!=="fac-lone-wolf"&&f.id!=="fac-prisoner"&&f.id!=="fac-fascist"&&f.id!=="fac-other-company"&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
+    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&!["fac-lone-wolf","fac-prisoner","fac-fascist","fac-other-company","fac-palamara-mafia","fac-the-gentlemen","fac-seedline","fac-children-of-the-hollow","fac-open-hand","fac-starward","fac-space-pirates"].includes(f.id)&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
     <div class="row" style="margin-top:8px"><button class="sm go" data-act="dotransfer" ${pick?"":"disabled"}>Transfer${pick?` to ${esc(pick.name)}`:""}</button><button class="sm" data-act="notransfer">Cancel</button></div></div>`;
   return h;
 }
@@ -355,9 +355,8 @@ function fixEquip(list,has,str){ // unequip anything you no longer qualify for
   return changed;
 }
 function equipToggle(list,i){const w=list[i]; if(w.equipped){w.equipped=false;} else {if(!w.type) list.forEach(x=>x.equipped=false); else list.forEach(x=>{if(!x.type) x.equipped=false}); w.equipped=true;}}
-function eqDPParts(list,dpOf,label){ // equipped: best weapon DP + every shield's DP
-  const on=list.filter(x=>x.equipped), sh=on.filter(x=>x.type==="Shield"), wp=on.filter(x=>x.type!=="Shield").sort((a,b)=>dpOf(b)-dpOf(a));
-  const parts=[...(wp[0]?[wp[0]]:[]),...sh];
+function eqDPParts(list,dpOf,label){ // equipped: every equipped weapon's and shield's DP add up
+  const parts=list.filter(x=>x.equipped);
   const total=parts.reduce((t,x)=>t+dpOf(x),0);
   return {total, text:parts.length?parts.map(x=>`${label(x)} ${dpOf(x)}`).join(" + ")+(parts.length>1?` = ${total}`:""):"Nothing equipped"};
 }
@@ -516,6 +515,7 @@ const WS_M={Light:{weight:500,volume:1,frame:"fast",dp:1},Medium:{weight:1500,vo
 function weaponMaker(){
   const w=ui.newW=ui.newW||{type:"Melee",size:"Medium",tier:0}, S=WS_M[w.size], ranged=w.type!=="Melee"&&w.type!=="Shield";
   return `<div style="margin-top:10px;border:1px solid var(--line);padding:10px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl" style="margin:0">New weapon</span><button class="sm" data-act="wclose">Cancel</button></div>
     <div class="row"><input class="grow nf" data-o="newW" data-f="name" value="${esc(w.name||"")}" placeholder="Weapon name"></div>
     <textarea class="nf" data-o="newW" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(w.desc||"")}</textarea>
     <div class="lbl">Type</div><div class="row">${WT_M.map(t=>`<button class="sm ${w.type===t?"on":""}" data-act="nwtype" data-v="${t}">${t}</button>`).join("")}</div>
@@ -774,8 +774,7 @@ function renderWeapons(){
     <button class="sm" data-act="dmg" data-i="${i}">Dmg ${esc(w.die)} ${sgn(db)}</button>
     <button class="sm" data-act="del" data-list="weapons" data-i="${i}">Drop</button>
     </div>`}).join("")}</div>
-  ${weaponMaker()}
-  <div class="note">Hit = d20 + Agility. Damage adds Agility (Fast), the better of Agility or Strength (Mid), or Strength (Strong, Ultra). The weapon in hand counts toward PP.</div>
+  ${ui.wOpen?weaponMaker():`<button class="sm" data-act="wopen" style="margin-top:10px">+ Add weapon</button>`}
   </div>`;
 }
 
@@ -829,7 +828,8 @@ function renderGear(){
   return `<div class="panel"><h2>Armor</h2>
   <div class="list">${(ch.armors||[]).length?ch.armors.map((a,i)=>`<div class="it"><div class="grow"><b style="color:${TIERS_M[a.tier||0][1]}">${esc(a.name)}</b> <small>${esc(a.slot||"")} · AP ${aAPm(a)} · ${kg(+a.weight||0)} kg · ${(+a.volume||0)/1000} m³</small>${a.desc?`<div class="small dim">${esc(a.desc)}</div>`:""}</div>
     <button class="sm" data-act="del" data-list="armors" data-i="${i}">Drop</button></div>`).join(""):`<div class="dim small">No armor.</div>`}</div>
-  <div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
+  ${!ui.aOpen?`<button class="sm" data-act="aopen" style="margin-top:10px">+ Add armor</button>`:`<div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl" style="margin:0">New armor</span><button class="sm" data-act="aclose">Cancel</button></div>
     <div class="row">${SLOTS_M.map(([k,l])=>`<button class="sm ${na.slot===k?"on":""}" data-act="naslot" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="row" style="margin-top:6px"><input class="grow nf" data-o="newArmor" data-f="name" value="${esc(na.name||"")}" placeholder="${SLOTS_M.find(x=>x[0]===na.slot)[1]} armor name"></div>
     <textarea class="nf" data-o="newArmor" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(na.desc||"")}</textarea>
@@ -839,13 +839,14 @@ function renderGear(){
     <div class="dim small" style="margin-top:6px">AP ${aAPm(na)} (only the modifier gives AP${na.slot==="torso"?", doubled on the torso":""}). Each kg under ${ARMOR_KG(na.slot)} kg counts as +1 tier on the price, each kg over as −1 tier.</div>
     ${priceNote(aList(na.slot,na.tier,na.kg??ARMOR_KG(na.slot)))}`}
     <div class="row" style="margin-top:8px"><button data-act="addarmor">Add armor${(ch.armors||[]).some(a=>a.slot===na.slot)?" (replaces your "+na.slot+" armor)":""}</button></div>
-  </div></div>
+  </div>`}</div>
   <div class="panel"><h2>Items</h2>
   <div class="list">${ch.items.map((it,i)=>`<div class="it"><div class="grow"><b style="color:${TIERS_M[it.tier||0][1]}">${esc(it.name)}</b> <small>${it.weight!=null?fmtG(it.weight)+" g":"? g"} · ${it.volume!=null?fmtL(it.volume)+" L":"? L"}${it.worth?` · ${fmtG(it.worth)} g of gold`:""}</small>${it.desc?`<div class="small dim">${esc(it.desc)}</div>`:""}</div>
     ${it.holds?`<input type="number" min="0" step="any" class="held" data-i="${i}" value="${it.amount||""}" placeholder="0" style="width:100px;text-align:right" title="Amount held">`
       :`<button class="pm" data-act="qty" data-i="${i}" data-v="-1">−</button><span class="num">${it.qty}</span><button class="pm" data-act="qty" data-i="${i}" data-v="1">+</button>`}
     <button class="sm" data-act="del" data-list="items" data-i="${i}">Drop</button></div>`).join("")||`<div class="dim small">Nothing yet.</div>`}</div>
-  <div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
+  ${!ui.iOpen?`<button class="sm" data-act="iopen" style="margin-top:10px">+ Add item</button>`:`<div class="card2" style="margin-top:10px;border:1px solid var(--line);padding:10px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl" style="margin:0">New item</span><button class="sm" data-act="iclose">Cancel</button></div>
     <div class="row"><input class="grow nf" data-o="newItem" data-f="name" value="${esc(nf.name||"")}" placeholder="Item name"></div>
     <textarea class="nf" data-o="newItem" data-f="desc" placeholder="Description" style="min-height:40px;margin-top:6px;width:100%">${esc(nf.desc||"")}</textarea>
     <div class="row" style="margin-top:6px"><span class="dim small">Weight</span><input type="text" inputmode="decimal" class="nf" data-o="newItem" data-f="weight" value="${nf.weight??""}" placeholder="0" style="width:80px;text-align:right"><span class="dim small">g</span>
@@ -853,7 +854,7 @@ function renderGear(){
       <span class="dim small">Worth</span><input type="text" inputmode="decimal" class="nf" data-o="newItem" data-f="worth" value="${nf.worth??""}" placeholder="0" style="width:70px;text-align:right"><span class="dim small">g of gold</span></div>
     <div class="lbl">Modifier</div>${tierRow("nitier",nf.tier||0)}
     <div class="row" style="margin-top:8px"><button data-act="additem">Add item</button></div>
-  </div>
+  </div>`}
   ${ch.effects.length?`<div class="lbl" style="margin-top:12px">Effects</div><div class="list">${ch.effects.map((it,i)=>`<div class="it"><div class="grow"><b>${esc(it.name)}</b>${it.desc?`<div class="small dim">${esc(it.desc)}</div>`:""}</div><button class="sm" data-act="del" data-list="effects" data-i="${i}">×</button></div>`).join("")}</div>`:""}
   </div>`;
 }
@@ -931,7 +932,9 @@ function act(el){
     case "nwsize": {const z=el.dataset.v;ui.newW.size=z;delete ui.newW.weight;delete ui.newW.volume;delete ui.newW.dp;break}
     case "nwprec": ui.newW.precision=!ui.newW.precision; break;
     case "nwtier": ui.newW.tier=v; break;
-    case "addweapon": {const w=ui.newW,S=WS_M[w.size],F=FRAMES[S.frame],ranged=w.type!=="Melee"&&w.type!=="Shield";
+    case "wopen": ui.wOpen=true; break;
+    case "wclose": ui.wOpen=false; ui.newW=null; break;
+    case "addweapon": {ui.wOpen=false; const w=ui.newW,S=WS_M[w.size],F=FRAMES[S.frame],ranged=w.type!=="Melee"&&w.type!=="Shield";
       let dp=Math.max(0,S.dp+(DP_TYPE_M[w.type]||0)); if(w.type==="Shield") dp=dp*(hasAb("shield")?2:1)+(w.tier||0);
       const ammo=ranged?(w.ammo||"").trim():"";
       ch.weapons.push({id:"",name:(w.name||"").trim()||`${w.size} ${w.type==="Shield"?"shield":w.type.toLowerCase()+" weapon"}`,frame:S.frame,die:F.die,dp,ap:0,ep:0,hit:0,dmgBonus:0,equipped:false,
@@ -944,10 +947,14 @@ function act(el){
     case "naslot": ui.newArmor.slot=el.dataset.v; delete ui.newArmor.kg; delete ui.newArmor.m3; break;
     case "natier": ui.newArmor.tier=v; break;
     case "nitier": ui.newItem.tier=v; break;
-    case "addarmor": {const a=ui.newArmor,t=a.slot==="torso";ch.armors=(ch.armors||[]).filter(x=>x.slot!==a.slot);
+    case "aopen": ui.aOpen=true; break;
+    case "aclose": ui.aOpen=false; ui.newArmor=null; break;
+    case "iopen": ui.iOpen=true; break;
+    case "iclose": ui.iOpen=false; ui.newItem=null; break;
+    case "addarmor": {ui.aOpen=false; const a=ui.newArmor,t=a.slot==="torso";ch.armors=(ch.armors||[]).filter(x=>x.slot!==a.slot);
       ch.armors.push({slot:a.slot,name:(a.name||"").trim()||SLOTS_M.find(x=>x[0]===a.slot)[1]+" armor",desc:a.desc||"",ap:0,tier:a.tier||0,weight:+a.tier?Math.max(0.5,a.kg!=null?+a.kg:(t?4:2))*1000:0,volume:+a.tier?(t?2:1)*1000:0,worth:pay(aList(a.slot,a.tier,a.kg!=null?+a.kg:(t?4:2)))});
       ui.newArmor={slot:a.slot,tier:0}; break}
-    case "additem": {const it=ui.newItem; if(!(it.name||"").trim()) return toast("Name the item");
+    case "additem": {const it=ui.newItem; if(!(it.name||"").trim()) return toast("Name the item"); ui.iOpen=false;
       ch.items.push({id:"",name:it.name.trim(),desc:it.desc||"",weight:+it.weight||0,volume:+it.volume||0,worth:+it.worth||0,tier:it.tier||0,qty:1}); ui.newItem={tier:0}; break}
     case "export": exportFile(); return;
     case "copyjson": copyText(JSON.stringify(ch,null,1)); return;
@@ -1069,6 +1076,6 @@ document.addEventListener("keydown",e=>{
   if(/[?&]list\b/.test(location.search)){history.replaceState(null,"",location.pathname);ch=null;render();return;}
   const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.2</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.3</footer>
 </body>
 </html>

@@ -102,7 +102,7 @@ function shell() {
     <div class="tl-era" id="tl-era"></div>
     <div class="tl-now" id="tl-now"></div>
   </section>
-  <form class="query" id="qform" role="search"><label for="q">&gt; QUERY</label>
+  <form class="query" id="qform" role="search">
     <input id="q" aria-label="Search records" placeholder="SEARCH ALL RECORDS_" autocomplete="off"><button type="submit">ENTER</button></form>
   <main id="content"></main>
   <footer class="foot"><span id="reccount">${A.entities.length} RECORD${A.entities.length === 1 ? '' : 'S'}</span></footer>`;
@@ -505,7 +505,7 @@ function article(id) {
     bodyHtml = `<div class="docsheet"><div class="dochead">${row('DOCUMENT', esc(st.kind || '—'))}${row('AUTHOR', st.author ? link(st.author) : 'NO RECORD')}
       ${row('ORIGIN', st.origin ? link(st.origin) : 'NO RECORD')}${row('DATE', esc(st.date || 'NO RECORD'))}${row('CLASSIFICATION', esc(st.classification || 'NONE ON RECORD'))}</div>${bodyHtml}</div>`;
   }
-  const stamp = e.type === 'classified' ? '<div class="stamp">CLASSIFIED // CONSPIRACY FILE</div>' : '';
+  const stamp = (e.type === 'classified' ? '<div class="stamp">CLASSIFIED // CONSPIRACY FILE</div>' : '') + (isClassified(e) ? '<div class="gm-warn" role="note"><b>GM only.</b> This information is not meant for the players to know. It is here to give the most curious Game Masters a better understanding of the game\'s lore.</div>' : '');
   const tags = (e.tags || []).map((t) => `<a class="tag" href="#/t/${encodeURIComponent(t)}">#${esc(t)}</a>`).join(' ');
   return `<div class="crumb"><a href="#/">ARCHIVE</a> / <a href="#/c/${categoryOf(e)}">${esc(catName(categoryOf(e)))}</a></div>
     <div class="article" data-entry="${esc(e.id)}">
@@ -855,6 +855,7 @@ function onHash() {
   const d = new URLSearchParams(q || '').get('d');
   const pageChanged = newRoute !== route;
   route = newRoute;
+  { const bb = document.querySelector('.back-btn'); if (bb) { window.BACK_OUT = window.BACK_OUT || bb.getAttribute('href'); bb.setAttribute('href', newRoute === '#/' ? window.BACK_OUT : '#/'); } }
   setDate(d && isValidDate(d) ? d : D);
   if (pageChanged) window.scrollTo(0, 0);
 }

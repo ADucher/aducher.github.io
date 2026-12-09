@@ -402,15 +402,16 @@ function fitOnce(x,raw){
   for(let n=0;n<60&&left()<0&&st.abilities.length;n++){st.abilities.pop();for(let k=0;k<20&&drop();k++);}
   for(let n=0;n<60&&left()<0;n++){const k=Object.keys(st.scores).filter(k=>st.scores[k]>0).pop(); if(!k) break; st.scores[k]--;}
 }
-const MAIN_GROUP="Main Allegiances", MAIN_IDS=["fac-kingdom-of-sol","fac-democratic-republic-of-sol","fac-social-communist-federation","fac-united-companies-conglomeration","fac-liberation-front-of-sol","fac-fascist","fac-national-fascist-powers","fac-lone-wolf","fac-prisoner"];
+const MAIN_GROUP="Main Allegiances", MAIN_IDS=["fac-kingdom-of-sol","fac-democratic-republic-of-sol","fac-social-communist-federation","fac-united-companies-conglomeration","fac-liberation-front-of-sol","fac-fascist","fac-national-fascist-powers","fac-space-pirates","fac-lone-wolf","fac-prisoner"];
+const NO_CREDIT=["fac-lone-wolf","fac-prisoner","fac-fascist","fac-other-company","fac-palamara-mafia","fac-the-gentlemen","fac-seedline","fac-children-of-the-hollow","fac-open-hand","fac-starward","fac-space-pirates"];
 const FAC_GROUPS=[["KOS","fac-kingdom-of-sol"],["DRS","fac-democratic-republic-of-sol"],["SCF","fac-social-communist-federation"],["UCC","fac-united-companies-conglomeration"],["LFS","fac-liberation-front-of-sol"],["NFP","fac-national-fascist-powers"]];
-const FAC_EXTRA={"fac-hokushin-security":"UCC","fac-corven-applied-science":"UCC","fac-star-base-ii":"UCC","fac-red-army-of-sol":"SCF","fac-other-company":"UCC"};
+const FAC_EXTRA={"fac-hokushin-security":"UCC","fac-corven-applied-science":"UCC","fac-star-base-ii":"UCC","fac-red-army-of-sol":"SCF","fac-other-company":"UCC","fac-seedline":"LFS","fac-open-hand":"LFS","fac-palamara-mafia":"Underworld","fac-the-gentlemen":"Underworld","fac-space-pirates":"Underworld"};
 function groupOf(x){ if((x.politics||[]).includes("Old World")) return "Old World";
   for(let f=x,k=0;f&&k<10;k++){const g=FAC_GROUPS.find(([,id])=>id===f.id); if(g) return g[0]; if(FAC_EXTRA[f.id]) return FAC_EXTRA[f.id]; f=DATA.factions.find(y=>y.id===f.parent);}
   return "Other"; }
 function stepOrigin(){
   const vis=visibleFactions(), q=st.facFilter.trim().toLowerCase();
-  const groups=[MAIN_GROUP,...FAC_GROUPS.map(g=>g[0]),"Other","Old World"];
+  const groups=[MAIN_GROUP,...FAC_GROUPS.map(g=>g[0]),"Underworld","Other","Old World"];
   const inG=(x,g)=>g===MAIN_GROUP?MAIN_IDS.includes(x.id):groupOf(x)===g;
   const gLabel=g=>{const m=FAC_GROUPS.find(x=>x[0]===g); if(!m) return g; const f=DATA.factions.find(y=>y.id===m[1]); return vis.includes(f)?`${f.name} (${g})`:(g==="UCC"?"Corporate":`${f.name} (${g})`);};
   const capitalists=!vis.some(x=>x.id==="fac-united-companies-conglomeration");
@@ -435,12 +436,6 @@ function stepOrigin(){
 
   ${chromBlock()}
 
-  ${(DATA.presets||[]).length&&st.era?(!st.race?`<div class="lbl" id="a-preset">Start from a preset</div><div class="dim small">Pick a race first.</div>`:`<div class="lbl" id="a-preset">Start from a preset <span style="text-transform:none;letter-spacing:0">· optional, pick a role and a start level, then change anything</span></div>
-  ${dropdown("preset",st.preset==null?"__none":(st.preset||"__own"),[{value:"__none",label:"Pick a preset",meta:"",hidden:true},{value:"__own",label:"Build my own",meta:""},...DATA.presets.map(x=>({value:x.role,label:x.role,meta:""}))])}
-  ${st.presetWarn?`<div class="modal-back"><div class="warnbox modal" role="alertdialog" aria-modal="true" style="border:1px solid var(--warn,#e0b04a);padding:16px"><div class="warn">Your stats are about to be reset: level, scores, special abilities and gear all go back to zero. Your race and allegiance stay.</div>
-    <div class="row" style="margin-top:8px"><button class="sm" data-act="presetreset">I know</button><button class="sm" data-act="presetcancel">Cancel</button></div></div></div>`:""}
-  ${st.preset?`<div class="row" style="margin-top:8px"><span class="dim small">Start level</span>${PRESET_LVLS.map(l=>`<button class="sm ${st.presetLvl===l?"on":""}" data-act="presetlvl" data-v="${l}">${l}</button>`).join("")}</div>`:""}`):""}
-
   <div class="lbl" id="allegiance">Allegiance</div>
   ${eraEnd()?`<div class="row" style="margin-bottom:8px;align-items:flex-start">${facDD}<input class="grow" id="facFilter" placeholder="Search all allegiances" value="${esc(st.facFilter)}"></div>
   <div class="facs">${facs.map(x=>x.capitalists?`<button class="fac" data-act="facgroup" data-v="UCC"><span style="width:28px"></span><span class="t">Corporate</span></button>`:`<button class="fac ${f&&f.id===x.id?"on":""}" data-act="fac" data-id="${x.id}">${x.flag?`<img src="../${esc(x.flag)}" alt="">`:`<span style="width:28px"></span>`}<span class="t">${esc(x.name)}${x.abbr?` (${esc(x.abbr)})`:""}</span></button>`).join("")||`<div class="empty">No match.</div>`}</div>`
@@ -450,6 +445,11 @@ function stepOrigin(){
   <div class="bgs">${(f.backgrounds||[]).map((b,i)=>b.until&&String(b.until)<=eraEnd()?"":`<button class="bg ${st.bg===i?"on":""}" data-act="bg" data-i="${i}"><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></button>`).join("")}
     <button class="bg ${st.bg==="custom"?"on":""}" data-act="bg" data-i="custom"><b>Custom</b><span>Write your own with the GM.</span></button></div>
   ${st.bg==="custom"?`<textarea id="customBg" placeholder="Your background" style="margin-top:8px">${esc(st.customBg)}</textarea>`:""}`:""}
+  ${(DATA.presets||[]).length&&st.era?(!st.race?`<div class="lbl" id="a-preset">Start from a preset</div><div class="dim small">Pick a race first.</div>`:`<div class="lbl" id="a-preset">Start from a preset <span style="text-transform:none;letter-spacing:0">· optional, pick a role and a start level, then change anything</span></div>
+  ${dropdown("preset",st.preset==null?"__none":(st.preset||"__own"),[{value:"__none",label:"Pick a preset",meta:"",hidden:true},{value:"__own",label:"Build my own",meta:""},...DATA.presets.map(x=>({value:x.role,label:x.role,meta:""}))])}
+  ${st.presetWarn?`<div class="modal-back"><div class="warnbox modal" role="alertdialog" aria-modal="true" style="border:1px solid var(--warn,#e0b04a);padding:16px"><div class="warn">Your stats are about to be reset: level, scores, special abilities and gear all go back to zero. Your race and allegiance stay.</div>
+    <div class="row" style="margin-top:8px"><button class="sm" data-act="presetreset">I know</button><button class="sm" data-act="presetcancel">Cancel</button></div></div></div>`:""}
+  ${st.preset?`<div class="row" style="margin-top:8px"><span class="dim small">Start level</span>${PRESET_LVLS.map(l=>`<button class="sm ${st.presetLvl===l?"on":""}" data-act="presetlvl" data-v="${l}">${l}</button>`).join("")}</div>`:""}`):""}
   </section>`;
 }
 
@@ -624,7 +624,7 @@ function budgetLine(){
 const WEALTH=[["Broke",80,"a basic weapon or a +1 chestplate"],["Poor",180,""],["Scraping by",400,""],["Working class",900,""],["Comfortable",2000,""],["Well-off",4500,""],["Rich",10000,""],["Wealthy",22500,""],["CEO",50000,"all the best gear, with money left"]];
 /* Random names by allegiance (lists in gm/data/names.json) */
 let NAMES=null; fetch("../../gm/data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d.styles||null}).catch(()=>{});
-const NAME_STYLE={"fac-hokushin-security":"hokushin","fac-social-communist-federation":"scf","fac-red-army-of-sol":"scf","fac-democratic-republic-of-sol":"drs","fac-united-companies-conglomeration":"ucc","fac-star-base-ii":"ucc","fac-corven-applied-science":"ucc","fac-national-fascist-powers":"nfp","fac-fascist":"nfp","fac-other-company":"ucc","fac-liberation-front-of-sol":"breakline","fac-the-insurgency":"breakline","fac-kingdom-of-sol":"knos"};
+const NAME_STYLE={"fac-hokushin-security":"hokushin","fac-social-communist-federation":"scf","fac-red-army-of-sol":"scf","fac-democratic-republic-of-sol":"drs","fac-united-companies-conglomeration":"ucc","fac-star-base-ii":"ucc","fac-corven-applied-science":"ucc","fac-national-fascist-powers":"nfp","fac-fascist":"nfp","fac-other-company":"ucc","fac-state-vigilance":"scf","fac-ice-wranglers":"ucc","fac-the-gentlemen":"knos","fac-space-pirates":"breakline","fac-seedline":"breakline","fac-children-of-the-hollow":"breakline","fac-liberation-front-of-sol":"breakline","fac-the-insurgency":"breakline","fac-kingdom-of-sol":"knos"};
 function nameStyleOf(f){for(let k=0;f&&k<10;k++){if(NAME_STYLE[f.id]) return NAME_STYLE[f.id]; f=DATA.factions.find(x=>x.id===f.parent);} return "drs";}
 function randomName(){if(!NAMES) return st.name; const S=NAMES[nameStyleOf(st.faction)]||NAMES.drs, r=a=>a[Math.floor(Math.random()*a.length)]; return `${r(S.first)} ${r(S.last)}`;}
 function stepBudget(){
@@ -732,9 +732,8 @@ function fixEquip(list,has,str){ // unequip anything you no longer qualify for
   return changed;
 }
 function equipToggle(list,i){const w=list[i]; if(w.equipped){w.equipped=false;} else {if(!w.type) list.forEach(x=>x.equipped=false); else list.forEach(x=>{if(!x.type) x.equipped=false}); w.equipped=true;}}
-function eqDPParts(list,dpOf,label){ // equipped: best weapon DP + every shield's DP
-  const on=list.filter(x=>x.equipped), sh=on.filter(x=>x.type==="Shield"), wp=on.filter(x=>x.type!=="Shield").sort((a,b)=>dpOf(b)-dpOf(a));
-  const parts=[...(wp[0]?[wp[0]]:[]),...sh];
+function eqDPParts(list,dpOf,label){ // equipped: every equipped weapon's and shield's DP add up
+  const parts=list.filter(x=>x.equipped);
   const total=parts.reduce((t,x)=>t+dpOf(x),0);
   return {total, text:parts.length?parts.map(x=>`${label(x)} ${dpOf(x)}`).join(" + ")+(parts.length>1?` = ${total}`:""):"Nothing equipped"};
 }
@@ -811,7 +810,7 @@ function debtInfo(){const g=-budgetLeft();if(g<=0||!st.creditor) return null;con
   return {faction:{id:f.id,name:f.name,flag:f.flag||""},currency:c.id,currencyName:c.name,amount:Math.ceil(g/c.rate*100)/100,gold:Math.round(g*1000)/1000};}
 function debtLine(){const d=debtInfo();return d?`<div class="networth">Debt <b class="bad">${fmtG(d.amount)}</b> ${esc(d.currencyName)} to <b style="font-size:14px">${esc(d.faction.name)}</b> <span class="dim small">(${fmtG(d.gold)} g of gold)</span></div>`:"";}
 function stepCreditor(){
-  const fs=visibleFactions().filter(f=>!(f.politics||[]).includes("Old World")&&!f.hidden_from&&f.id!=="fac-lone-wolf"&&f.id!=="fac-prisoner"&&f.id!=="fac-fascist"&&f.id!=="fac-other-company"), g=-budgetLeft();
+  const fs=visibleFactions().filter(f=>!(f.politics||[]).includes("Old World")&&!f.hidden_from&&f.id!=="fac-lone-wolf"&&f.id!=="fac-prisoner"&&!NO_CREDIT.includes(f.id)), g=-budgetLeft();
   return `<div class="lbl" id="a-creditor">Creditor</div>
   <div class="dim small" style="margin-bottom:8px">You spent <b class="bad">${fmtG(g)}</b> g of gold more than your starting net worth. Pick who lent it to you: you owe it in their money, at the exchange rate.</div>
   ${dropdown("cred",st.creditor||"",fs.map(f=>{const c=credCurrency(f);return {value:f.id,label:f.name,meta:`${fmtG(Math.ceil(g/c.rate*100)/100)} ${c.name}`,img:f.flag?"../"+f.flag:""}}))}
@@ -970,7 +969,7 @@ function act(el){
     case "goto": st.slide=+el.dataset.v>st.step?"l":+el.dataset.v<st.step?"r":""; st.step=+el.dataset.v; st.jump=true; st.stepMenu=false; break;
     case "dd": st.dd=st.dd===el.dataset.id?"":el.dataset.id; break;
     case "ddpick": if(el.dataset.id.startsWith("wm-")){const [,i,j]=el.dataset.id.split("-");st.weapons[+i].mods[+j].stat=el.dataset.v;st.dd="";break}
-      if(el.dataset.id==="fac"){st.facGroup=el.dataset.v;st.facFilter=""} else if(el.dataset.id==="cur") st.curSel=el.dataset.v; else if(el.dataset.id==="cred") st.creditor=el.dataset.v; else if(el.dataset.id==="wealth"){st.budget=+el.dataset.v;st.budgetSet=true;} else if(el.dataset.id==="preset"){ const v=el.dataset.v==="__own"?"":el.dataset.v; if(v===st.preset){} else if(st.preset){st.presetWarn=true;st.presetPending=v;} else if(v===""){st.preset="";} else {applyPreset(v);toAllegiance();} } else st.abCat=el.dataset.v; st.dd=""; break;
+      if(el.dataset.id==="fac"){st.facGroup=el.dataset.v;st.facFilter=""} else if(el.dataset.id==="cur") st.curSel=el.dataset.v; else if(el.dataset.id==="cred") st.creditor=el.dataset.v; else if(el.dataset.id==="wealth"){st.budget=+el.dataset.v;st.budgetSet=true;} else if(el.dataset.id==="preset"){ const v=el.dataset.v==="__own"?"":el.dataset.v; if(v===st.preset){} else if(st.preset){st.presetWarn=true;st.presetPending=v;} else if(v===""){st.preset="";} else {applyPreset(v);} } else st.abCat=el.dataset.v; st.dd=""; break;
     case "rname": st.name=randomName(); break;
     case "wadd": st.weapons.push({name:"",desc:"",type:"Melee",size:"Light",weight:500,volume:1,worth:0,ammo:"",tier:0}); break;
     case "wdel": st.weapons.splice(+el.dataset.i,1); break;
@@ -1007,7 +1006,7 @@ function act(el){
     case "nstep": nstep(el); return;
     case "stepmenu": st.stepMenu=!st.stepMenu; break;
     case "presetlvl": applyPreset(st.preset,+el.dataset.v); break;
-    case "presetreset": {const keep={era:st.era,step:st.step,race:st.race,raceOpt:st.raceOpt,raceChoice:st.raceChoice,chrom:st.chrom,size:st.size,mut:st.mut,faction:st.faction,facGroup:st.facGroup,bg:st.bg},pend=st.presetPending; st=Object.assign(JSON.parse(ST_INIT),keep); if(pend){applyPreset(pend);toAllegiance();} else st.preset=""; break}
+    case "presetreset": {const keep={era:st.era,step:st.step,race:st.race,raceOpt:st.raceOpt,raceChoice:st.raceChoice,chrom:st.chrom,size:st.size,mut:st.mut,faction:st.faction,facGroup:st.facGroup,bg:st.bg},pend=st.presetPending; st=Object.assign(JSON.parse(ST_INIT),keep); if(pend){applyPreset(pend);} else st.preset=""; break}
     case "fillwallet": {const c=DATA.currencies.find(x=>x.id===el.dataset.c); if(!c) break; let g=budgetLeft();
       if(c.bills){const b={...billsOf(c)}; for(const d of [...c.bills].sort((a,b)=>b-a)){const n=Math.floor(g/(d*c.rate)+1e-9); if(n>0){b[d]=(+b[d]||0)+n; g-=n*d*c.rate;}} st.wallet[c.id]=b;}
       else st.wallet[c.id]=Math.round(((+st.wallet[c.id]||0)+g/c.rate)*100)/100;
@@ -1085,6 +1084,6 @@ Promise.all(["races","factions","abilities","chromosomes","eras","currencies","i
     render();
   }).catch(e=>{$("app").innerHTML=`<div class="empty bad">Could not load the data files (${esc(e.message)}).</div>`});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.2</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.3</footer>
 </body>
 </html>

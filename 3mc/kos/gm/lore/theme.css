@@ -278,3 +278,7 @@ canvas.globe.active:active, canvas.system.active:active { cursor: grabbing; }
 .era-sep { position: absolute; top: 0; width: 9px; height: 12px; margin-left: -4px; border-left: 2px solid var(--dim); }
 .tl-era { font-size: 12px; text-transform: uppercase; color: var(--fg); }
 .tl-era:empty { display: none; }
+
+/* classified files: GM-only warning */
+.gm-warn { margin: 12px 0 18px; padding: 12px 14px; border: 2px solid #ff5b4f; color: #ff5b4f; background: rgb(255 91 79 / 8%); line-height: 1.5; }
+.gm-warn b { letter-spacing: .1em; text-transform: uppercase; }
