@@ -43,7 +43,9 @@ textarea{width:100%;min-height:70px;resize:vertical}
 .desc{color:var(--dim);font-size:13px;margin-top:8px;border-left:2px solid var(--line);padding-left:10px}
 .facs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .fac{display:flex;gap:10px;align-items:center;border:1px solid var(--line);padding:6px 8px;cursor:pointer;text-align:left;background:transparent}
-.fac img{width:28px;height:28px;object-fit:contain;flex:none}
+.fac img{width:42px;height:42px;object-fit:contain;flex:none}
+.facdesc{display:flex;gap:14px;align-items:center}
+.facbig{width:96px;height:96px;object-fit:contain;flex:none}
 .fac .t{font-size:13px;line-height:1.25}
 .fac .t small{display:block;color:var(--dim);font-size:11px}
 .fac.on{border-color:var(--fg);background:#1a1a1a}
@@ -106,6 +108,8 @@ textarea{width:100%;min-height:70px;resize:vertical}
 .art{font-family:var(--font);line-height:1;letter-spacing:0;white-space:pre;color:var(--fg)}
 .artbox{overflow:hidden;margin-top:10px}
 .artbox .art{font-size:8px;margin:0;overflow:visible;width:max-content}
+.raceart{margin-top:10px;border:1px solid var(--line);background:#000}
+.raceart img{display:block;width:100%;height:auto;image-rendering:auto}
 .slider{position:relative;height:22px;margin-top:8px;cursor:pointer;touch-action:none;outline:none;user-select:none}
 .slider .track{position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
 .slider .thumb{position:absolute;top:5px;height:12px;background:var(--fg);min-width:24px}
@@ -402,25 +406,27 @@ function fitOnce(x,raw){
   for(let n=0;n<60&&left()<0&&st.abilities.length;n++){st.abilities.pop();for(let k=0;k<20&&drop();k++);}
   for(let n=0;n<60&&left()<0;n++){const k=Object.keys(st.scores).filter(k=>st.scores[k]>0).pop(); if(!k) break; st.scores[k]--;}
 }
-const MAIN_GROUP="Main Allegiances", MAIN_IDS=["fac-kingdom-of-sol","fac-democratic-republic-of-sol","fac-social-communist-federation","fac-united-companies-conglomeration","fac-liberation-front-of-sol","fac-fascist","fac-national-fascist-powers","fac-space-pirates","fac-lone-wolf","fac-prisoner"];
-const NO_CREDIT=["fac-lone-wolf","fac-prisoner","fac-fascist","fac-other-company","fac-palamara-mafia","fac-the-gentlemen","fac-seedline","fac-children-of-the-hollow","fac-open-hand","fac-starward","fac-space-pirates"];
+const MAIN_GROUP="Main Allegiances", MAIN_IDS=["fac-kingdom-of-sol","fac-democratic-republic-of-sol","fac-social-communist-federation","fac-united-companies-conglomeration","fac-liberation-front-of-sol","fac-fascist","fac-national-fascist-powers","fac-lone-wolf","fac-prisoner"];
+const NO_CREDIT=["fac-lone-wolf","fac-prisoner","fac-fascist","fac-other-company","fac-other-religion","fac-other-underworld","fac-the-rippers","fac-palamara-mafia","fac-the-gentlemen","fac-seedline","fac-children-of-the-hollow","fac-open-hand","fac-starward","fac-space-pirates"];
 const FAC_GROUPS=[["KOS","fac-kingdom-of-sol"],["DRS","fac-democratic-republic-of-sol"],["SCF","fac-social-communist-federation"],["UCC","fac-united-companies-conglomeration"],["LFS","fac-liberation-front-of-sol"],["NFP","fac-national-fascist-powers"]];
-const FAC_EXTRA={"fac-hokushin-security":"UCC","fac-corven-applied-science":"UCC","fac-star-base-ii":"UCC","fac-red-army-of-sol":"SCF","fac-other-company":"UCC","fac-seedline":"LFS","fac-open-hand":"LFS","fac-palamara-mafia":"Underworld","fac-the-gentlemen":"Underworld","fac-space-pirates":"Underworld"};
+const FAC_EXTRA={"fac-hokushin-security":"UCC","fac-corven-applied-science":"UCC","fac-star-base-ii":"UCC","fac-red-army-of-sol":"SCF","fac-other-company":"UCC","fac-seedline":"LFS","fac-open-hand":"LFS","fac-palamara-mafia":"Underworld","fac-the-gentlemen":"Underworld","fac-space-pirates":"Underworld","fac-children-of-the-hollow":"Religious","fac-starward":"Religious","fac-other-religion":"Religious","fac-other-underworld":"Underworld","fac-the-rippers":"Underworld"};
 function groupOf(x){ if((x.politics||[]).includes("Old World")) return "Old World";
   for(let f=x,k=0;f&&k<10;k++){const g=FAC_GROUPS.find(([,id])=>id===f.id); if(g) return g[0]; if(FAC_EXTRA[f.id]) return FAC_EXTRA[f.id]; f=DATA.factions.find(y=>y.id===f.parent);}
   return "Other"; }
 function stepOrigin(){
   const vis=visibleFactions(), q=st.facFilter.trim().toLowerCase();
-  const groups=[MAIN_GROUP,...FAC_GROUPS.map(g=>g[0]),"Underworld","Other","Old World"];
+  const groups=[MAIN_GROUP,...FAC_GROUPS.map(g=>g[0]),"Underworld","Religious","Other","Old World"];
   const inG=(x,g)=>g===MAIN_GROUP?MAIN_IDS.includes(x.id):groupOf(x)===g;
   const gLabel=g=>{const m=FAC_GROUPS.find(x=>x[0]===g); if(!m) return g; const f=DATA.factions.find(y=>y.id===m[1]); return vis.includes(f)?`${f.name} (${g})`:(g==="UCC"?"Corporate":`${f.name} (${g})`);};
   const capitalists=!vis.some(x=>x.id==="fac-united-companies-conglomeration");
-  const countIn=g=>vis.filter(x=>inG(x,g)).length+(g===MAIN_GROUP&&capitalists?1:0);
+  const religious=vis.some(x=>groupOf(x)==="Religious"), underworld=vis.some(x=>groupOf(x)==="Underworld");
+  const countIn=g=>vis.filter(x=>inG(x,g)).length+(g===MAIN_GROUP&&capitalists?1:0)+(g===MAIN_GROUP&&religious?1:0)+(g===MAIN_GROUP&&underworld?1:0);
   if(!st.facGroup&&!st.faction) st.facGroup=MAIN_GROUP;
   if(!st.facGroup||!countIn(st.facGroup)) st.facGroup=(st.faction&&vis.includes(st.faction))?groupOf(st.faction):(groups.find(countIn)||groups[0]);
   const facs=q?vis.filter(x=>(x.name+" "+x.abbr).toLowerCase().includes(q)):vis.filter(x=>inG(x,st.facGroup));
   {const gm=FAC_GROUPS.find(x=>x[0]===st.facGroup); if(!q&&gm){const k=facs.findIndex(x=>x.id===gm[1]); if(k>0) facs.unshift(facs.splice(k,1)[0]); const o=facs.findIndex(x=>x.id==="fac-other-company"); if(o>=0) facs.push(facs.splice(o,1)[0]);}}
-  if(!q&&st.facGroup===MAIN_GROUP){facs.sort((a,b)=>MAIN_IDS.indexOf(a.id)-MAIN_IDS.indexOf(b.id)); if(capitalists) facs.splice(facs.filter(x=>MAIN_IDS.indexOf(x.id)<3).length,0,{capitalists:true});}
+  for(const oid of ["fac-other-religion","fac-other-underworld"]){const o=facs.findIndex(x=>x.id===oid); if(o>=0) facs.push(facs.splice(o,1)[0]);}
+  if(!q&&st.facGroup===MAIN_GROUP){facs.sort((a,b)=>MAIN_IDS.indexOf(a.id)-MAIN_IDS.indexOf(b.id)); if(capitalists) facs.splice(facs.filter(x=>MAIN_IDS.indexOf(x.id)<3).length,0,{capitalists:true}); if(underworld){const k=facs.findIndex(x=>x.id==="fac-lone-wolf"||x.id==="fac-prisoner"); facs.splice(k<0?facs.length:k,0,{underworld:true});} if(religious) facs.push({religious:true});}
   const facDD=dropdown("fac",st.facGroup,groups.filter(g=>countIn(g)).map(g=>({value:g,label:gLabel(g),meta:String(countIn(g))})));
   const f=st.faction;
   return `<section class="step"><h2><span class="n">01</span> Race &amp; allegiance</h2>
@@ -438,9 +444,9 @@ function stepOrigin(){
 
   <div class="lbl" id="allegiance">Allegiance</div>
   ${eraEnd()?`<div class="row" style="margin-bottom:8px;align-items:flex-start">${facDD}<input class="grow" id="facFilter" placeholder="Search all allegiances" value="${esc(st.facFilter)}"></div>
-  <div class="facs">${facs.map(x=>x.capitalists?`<button class="fac" data-act="facgroup" data-v="UCC"><span style="width:28px"></span><span class="t">Corporate</span></button>`:`<button class="fac ${f&&f.id===x.id?"on":""}" data-act="fac" data-id="${x.id}">${x.flag?`<img src="../${esc(x.flag)}" alt="">`:`<span style="width:28px"></span>`}<span class="t">${esc(x.name)}${x.abbr?` (${esc(x.abbr)})`:""}</span></button>`).join("")||`<div class="empty">No match.</div>`}</div>`
+  <div class="facs">${facs.map(x=>x.underworld?`<button class="fac" data-act="facgroup" data-v="Underworld"><img src="../flags/underworld.png" alt=""><span class="t">Underworld</span></button>`:x.religious?`<button class="fac" data-act="facgroup" data-v="Religious"><img src="../flags/religious.png" alt=""><span class="t">Religious</span></button>`:x.capitalists?`<button class="fac" data-act="facgroup" data-v="UCC"><img src="../flags/corporate.png" alt=""><span class="t">Corporate</span></button>`:`<button class="fac ${f&&f.id===x.id?"on":""}" data-act="fac" data-id="${x.id}">${x.flag?`<img src="../${esc(x.flag)}" alt="">`:`<span style="width:42px;flex:none"></span>`}<span class="t">${esc(x.name)}${x.abbr?` (${esc(x.abbr)})`:""}</span></button>`).join("")||`<div class="empty">No match.</div>`}</div>`
   :`<div class="empty">Pick the campaign era to see the allegiances.</div>`}
-  ${f?`<div class="desc">${esc(f.summary)}${f.hidden_from&&String(f.hidden_from)<=eraEnd()?` <span class="warn">This allegiance is gone by the end of this era; your character comes from its time.</span>`:""}</div>
+  ${f?`<div class="desc facdesc">${f.flag?`<img class="facbig" src="../${esc(f.flag)}" alt="">`:""}<div>${esc(f.summary)}${f.hidden_from&&String(f.hidden_from)<=eraEnd()?` <span class="warn">This allegiance is gone by the end of this era; your character comes from its time.</span>`:""}</div></div>
   <div class="lbl" id="a-bg">Background</div>
   <div class="bgs">${(f.backgrounds||[]).map((b,i)=>b.until&&String(b.until)<=eraEnd()?"":`<button class="bg ${st.bg===i?"on":""}" data-act="bg" data-i="${i}"><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></button>`).join("")}
     <button class="bg ${st.bg==="custom"?"on":""}" data-act="bg" data-i="custom"><b>Custom</b><span>Write your own with the GM.</span></button></div>
@@ -454,8 +460,7 @@ function stepOrigin(){
 }
 
 function artPre(s){
-  return `<div class="artbox" id="artbox"><pre class="art">${esc(s)}</pre></div>
-  <div class="slider" id="artSlider" tabindex="0" role="slider" aria-label="Pan the art" aria-valuemin="0" aria-valuemax="100"><div class="track"></div><div class="thumb"></div></div>`;
+  return `<div class="raceart"><img src="../${esc(s)}" alt="${esc(st.race?st.race.name:"")}"></div>`;
 }
 function mutBoard(){
   const bal=mutBalance();
@@ -1084,6 +1089,6 @@ Promise.all(["races","factions","abilities","chromosomes","eras","currencies","i
     render();
   }).catch(e=>{$("app").innerHTML=`<div class="empty bad">Could not load the data files (${esc(e.message)}).</div>`});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.3</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.4</footer>
 </body>
 </html>

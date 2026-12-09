@@ -223,10 +223,10 @@
       "name": "Republic Intelligence Bureau",
       "abbr": "RIB",
       "parent": "fac-democratic-republic-of-sol",
-      "visible_from": "2026-09-12",
+      "visible_from": "2027-01-02",
       "hidden_from": "",
       "summary": "The DRS's intelligence service. It spies on the Republic's rivals abroad and hunts their agents at home.",
-      "flag": "",
+      "flag": "flags/fac-republic-intelligence-bureau.png",
       "backgrounds": [
         {
           "name": "Special Agent",
@@ -441,7 +441,7 @@
       "parent": "",
       "visible_from": "2025-07-01",
       "hidden_from": "",
-      "summary": "Kingdom of Sol dossier.",
+      "summary": "Keeps order across the Solar System and lets the colonies govern themselves. Its first duty is to preserve human civilization.",
       "flag": "flags/fac-kingdom-of-sol.png",
       "backgrounds": [
         {
@@ -468,7 +468,7 @@
       "parent": "fac-kingdom-of-sol",
       "visible_from": "2025-07-01",
       "hidden_from": "",
-      "summary": "Knights of Sol dossier.",
+      "summary": "The Kingdom's military, sworn to defend humanity's survival. They act only against groups the Kingdom names as terrorists.",
       "flag": "flags/fac-knights-of-sol.png",
       "backgrounds": [
         {
@@ -476,12 +476,12 @@
           "desc": "You trained under a Knight and swore the oath to defend humanity's survival."
         },
         {
-          "name": "Knight",
-          "desc": "You hunted groups the Kingdom named terrorist."
+          "name": "Scribe",
+          "desc": "You keep the Order's records, letters and oaths, and you know more of its secrets than most Knights."
         },
         {
-          "name": "Insurgency veteran",
-          "desc": "You fought the Stikroks before the Knights existed."
+          "name": "Herald",
+          "desc": "You carry the Order's word to the colonies, announcing its decrees and speaking for the Knights where they can't be."
         }
       ],
       "politics": [
@@ -1224,7 +1224,7 @@
       "visible_from": "",
       "hidden_from": "",
       "summary": "A company of your own choosing, worked out with your GM.",
-      "flag": "",
+      "flag": "flags/corporate.png",
       "backgrounds": [
         {
           "name": "Employee",
@@ -1246,10 +1246,10 @@
       "name": "Committee of State Vigilance",
       "abbr": "CSV",
       "parent": "fac-social-communist-federation",
-      "visible_from": "2026-04-18",
+      "visible_from": "2026-05-03",
       "hidden_from": "",
       "summary": "The SCF's secret police and spy service. It watches the Federation's enemies abroad and its citizens at home.",
-      "flag": "",
+      "flag": "flags/fac-state-vigilance.png",
       "backgrounds": [
         {
           "name": "Field Agent",
@@ -1271,10 +1271,10 @@
       "name": "The Palamara Mafia",
       "abbr": "",
       "parent": "",
-      "visible_from": "",
+      "visible_from": "2026-09-12",
       "hidden_from": "",
       "summary": "The Sardines eat the anchovies.",
-      "flag": "",
+      "flag": "flags/fac-palamara-mafia.png",
       "backgrounds": [
         {
           "name": "Mafioso",
@@ -1293,17 +1293,17 @@
     },
     {
       "id": "fac-the-gentlemen",
-      "name": "The Gentlemen",
+      "name": "The Barbers",
       "abbr": "",
       "parent": "",
-      "visible_from": "",
+      "visible_from": "2026-10-30",
       "hidden_from": "",
       "summary": "Impeccable manners, tailored suits and a razor in every pocket. The Palamaras' oldest rivals.",
-      "flag": "",
+      "flag": "flags/fac-the-gentlemen.png",
       "backgrounds": [
         {
-          "name": "Gentleman",
-          "desc": "You run the business with a smile and never raise your voice."
+          "name": "Barber",
+          "desc": "You run a shop as a front, and the people in your chair tend to talk."
         },
         {
           "name": "Bookmaker",
@@ -1346,10 +1346,10 @@
       "name": "Children of the Hollow",
       "abbr": "",
       "parent": "",
-      "visible_from": "2025-12-01",
+      "visible_from": "2026-01-18",
       "hidden_from": "",
       "summary": "They believe the void that swallowed half of Earth is a door, not a grave, and they want to walk through it.",
-      "flag": "",
+      "flag": "flags/fac-children-of-the-hollow.png",
       "backgrounds": [
         {
           "name": "Preacher",
@@ -1396,10 +1396,10 @@
       "name": "Ice Wranglers",
       "abbr": "",
       "parent": "fac-united-companies-conglomeration",
-      "visible_from": "2030-08-17",
+      "visible_from": "2029-11-20",
       "hidden_from": "",
       "summary": "Contractors who herd comets and ice asteroids toward the colonies for water. Space cowboys with a UCC paycheck.",
-      "flag": "",
+      "flag": "flags/fac-ice-wranglers.png",
       "backgrounds": [
         {
           "name": "Wrangler",
@@ -1446,10 +1446,10 @@
       "name": "The Starward",
       "abbr": "",
       "parent": "",
-      "visible_from": "2026-01-01",
+      "visible_from": "2026-06-03",
       "hidden_from": "",
       "summary": "They believe humanity was never meant to stay in Sol and that the Shattering was a push to leave. They build arks and save for the journey out.",
-      "flag": "",
+      "flag": "flags/fac-starward.png",
       "backgrounds": [
         {
           "name": "Navigator",
@@ -1462,6 +1462,81 @@
         {
           "name": "Dreamer",
           "desc": "You preach the journey and keep the faith alive until the day the arks leave."
+        }
+      ],
+      "politics": []
+    },
+    {
+      "id": "fac-other-religion",
+      "name": "Other religion",
+      "abbr": "",
+      "parent": "",
+      "visible_from": "",
+      "hidden_from": "",
+      "summary": "A faith of your own choosing, worked out with your GM.",
+      "flag": "flags/religious.png",
+      "backgrounds": [
+        {
+          "name": "Priest",
+          "desc": "You lead the faithful and keep the rites."
+        },
+        {
+          "name": "Believer",
+          "desc": "Your faith guides how you live, whatever it costs you."
+        },
+        {
+          "name": "Missionary",
+          "desc": "You carry your faith to colonies that have never heard of it."
+        }
+      ],
+      "politics": []
+    },
+    {
+      "id": "fac-other-underworld",
+      "name": "Other gang",
+      "abbr": "",
+      "parent": "",
+      "visible_from": "",
+      "hidden_from": "",
+      "summary": "A gang or crew of your own choosing, worked out with your GM.",
+      "flag": "flags/underworld.png",
+      "backgrounds": [
+        {
+          "name": "Boss",
+          "desc": "You run your own small crew, and everyone in it owes you."
+        },
+        {
+          "name": "Smuggler",
+          "desc": "You move what shouldn't be moved, past whoever is watching."
+        },
+        {
+          "name": "Enforcer",
+          "desc": "You make sure people pay, and that they remember why."
+        }
+      ],
+      "politics": []
+    },
+    {
+      "id": "fac-the-rippers",
+      "name": "The Rippers",
+      "abbr": "",
+      "parent": "",
+      "visible_from": "2017-01-01",
+      "hidden_from": "",
+      "summary": "A gang of Ascendants who kidnap people for their implants and wire the stolen chrome into themselves.",
+      "flag": "flags/fac-the-rippers.png",
+      "backgrounds": [
+        {
+          "name": "Cutter",
+          "desc": "You take the implants out, whether or not the owner wakes up afterward."
+        },
+        {
+          "name": "Fence",
+          "desc": "You sell the stolen chrome and never ask whose it was."
+        },
+        {
+          "name": "Chromed",
+          "desc": "You're more machine than human, and always hunting for your next upgrade."
         }
       ],
       "politics": []

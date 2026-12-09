@@ -95,6 +95,63 @@
    }
   },
   {
+   "id": "ascendant",
+   "name": "Ascendant",
+   "size": "Medium",
+   "options": [
+    "Chromed Body",
+    "Wired Mind"
+   ],
+   "desc": "A human who replaced parts of themselves with implants, most of them built on Asterlink tech. Every upgrade costs a little more of what made you human. Spirit −2, Charisma −1, Conviction −1, Fortune −1. Chromed Body: Body +2, Stamina +1, Strength +1. Wired Mind: Mind +2, Insight +1, Awareness +1.",
+   "chromosomes": true,
+   "art": "ascendant",
+   "mods": {
+    "aspects": {
+     "spirit": -2
+    },
+    "free": {
+     "charisma": -1,
+     "conviction": -1,
+     "fortune": -1
+    }
+   },
+   "optionMods": {
+    "Chromed Body": {
+     "aspects": {
+      "body": 2
+     },
+     "free": {
+      "stamina": 1,
+      "strength": 1
+     }
+    },
+    "Wired Mind": {
+     "aspects": {
+      "mind": 2
+     },
+     "free": {
+      "insight": 1,
+      "awareness": 1
+     }
+    }
+   },
+   "sizes": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "sizeBonus": {
+    "Small": {
+     "agility": 1,
+     "strength": -1
+    },
+    "Large": {
+     "strength": 1,
+     "agility": -1
+    }
+   }
+  },
+  {
    "id": "mutant",
    "name": "Mutant",
    "sizes": [

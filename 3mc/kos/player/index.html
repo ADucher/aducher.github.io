@@ -265,7 +265,7 @@ function renderDebt(){
   if(!ui.transfer) return h+` <button class="sm" data-act="pay" style="margin-left:8px">Pay debt</button> <button class="sm" data-act="transfer">Transfer debt</button></div>`;
   const pick=FACTIONS.find(f=>f.id===ui.transferTo);
   h+=`<div class="warn small" style="margin:8px 0">⚠ You need your Game Master's approval to transfer a debt.</div>
-    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&!["fac-lone-wolf","fac-prisoner","fac-fascist","fac-other-company","fac-palamara-mafia","fac-the-gentlemen","fac-seedline","fac-children-of-the-hollow","fac-open-hand","fac-starward","fac-space-pirates"].includes(f.id)&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
+    ${dropdown("credto",ui.transferTo||"",[{value:"",label:"Pick the new creditor",meta:""},...FACTIONS.filter(f=>f.id!==d.faction.id&&f.id!=="fac-stikrok-empire"&&!["fac-lone-wolf","fac-prisoner","fac-fascist","fac-other-company","fac-other-religion","fac-other-underworld","fac-the-rippers","fac-palamara-mafia","fac-the-gentlemen","fac-seedline","fac-children-of-the-hollow","fac-open-hand","fac-starward","fac-space-pirates"].includes(f.id)&&!f.hidden_from&&!(f.politics||[]).includes("Old World")).map(f=>{const n=debtFor(f,d.gold);return {value:f.id,label:f.name,meta:`${fmtG(n.amount)} ${n.currencyName}`,img:f.flag||""}})])}
     <div class="row" style="margin-top:8px"><button class="sm go" data-act="dotransfer" ${pick?"":"disabled"}>Transfer${pick?` to ${esc(pick.name)}`:""}</button><button class="sm" data-act="notransfer">Cancel</button></div></div>`;
   return h;
 }
@@ -568,7 +568,7 @@ fetch("data/chromosomes.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CHR
 function portraitBlock(){
   if(ch.portrait) return `<img src="${ch.portrait}" alt="Portrait" style="width:160px;height:160px;object-fit:cover;border:1px solid var(--fg);margin-bottom:10px">`;
   const r=RACES.find(x=>ch.race&&x.id===ch.race.id), a=r?CHROM[r.art]||{}:{}, art=a[ch.chromosomes]||a.any||Object.values(a)[0];
-  return art?`<div style="overflow-x:auto;margin-bottom:10px;border:1px solid var(--line);padding:6px"><pre class="art" style="font-size:5px;line-height:1;margin:0;font-family:var(--font)">${esc(art)}</pre></div>`:"";
+  return art?`<div style="margin-bottom:10px;border:1px solid var(--line);background:#000"><img src="${esc(art)}" alt="" style="display:block;width:100%;max-width:640px;height:auto"></div>`:"";
 }
 function renderIdentity(){
   return `<div class="panel"><h2>Character</h2>
@@ -1076,6 +1076,6 @@ document.addEventListener("keydown",e=>{
   if(/[?&]list\b/.test(location.search)){history.replaceState(null,"",location.pathname);ch=null;render();return;}
   const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.3</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.4</footer>
 </body>
 </html>
