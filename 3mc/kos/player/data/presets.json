@@ -79,6 +79,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Wool Breeches",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {},
@@ -162,6 +170,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Wool Breeches",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {},
@@ -247,6 +263,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Wool Breeches",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {},
@@ -332,6 +356,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Wool Breeches",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {},
@@ -422,6 +454,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Wool Breeches",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {},
@@ -514,6 +554,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Wool Breeches",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {},
@@ -601,6 +649,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Denim Jeans",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -692,6 +748,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Denim Jeans",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -785,6 +849,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Denim Jeans",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -882,6 +954,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Denim Jeans",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -980,6 +1060,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Denim Jeans",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1078,6 +1166,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Denim Jeans",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1156,6 +1252,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Camo Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1231,6 +1335,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Camo Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1306,6 +1418,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Camo Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1385,6 +1505,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Camo Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1467,6 +1595,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Camo Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1549,6 +1685,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Camo Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1625,6 +1769,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Fatigue Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1697,6 +1849,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Fatigue Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1773,6 +1933,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Fatigue Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1851,6 +2019,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Fatigue Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -1933,6 +2109,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Fatigue Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2015,6 +2199,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Fatigue Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2091,6 +2283,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Scrub Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2164,6 +2364,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Scrub Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2240,6 +2448,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Scrub Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2319,6 +2535,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Scrub Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2401,6 +2625,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Scrub Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2483,6 +2715,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Scrub Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -2535,7 +2775,24 @@
       "hacker-1"
      ],
      "weapons": [],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tech Hoodie",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Cargo Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2577,7 +2834,24 @@
       "vesperite-sense"
      ],
      "weapons": [],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tech Hoodie",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Cargo Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2623,7 +2897,24 @@
       "proto-vesper-surge"
      ],
      "weapons": [],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tech Hoodie",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Cargo Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2667,7 +2958,24 @@
       "hacker-2"
      ],
      "weapons": [],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tech Hoodie",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Cargo Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2718,7 +3026,24 @@
       "ghost-signal"
      ],
      "weapons": [],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tech Hoodie",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Cargo Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2770,7 +3095,24 @@
       "hacker-3"
      ],
      "weapons": [],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tech Hoodie",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Cargo Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     }
@@ -2832,7 +3174,24 @@
        "equipped": true
       }
      ],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tailored Jacket",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2891,7 +3250,24 @@
        "equipped": true
       }
      ],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tailored Jacket",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -2950,7 +3326,24 @@
        "equipped": true
       }
      ],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tailored Jacket",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -3012,7 +3405,24 @@
        "equipped": true
       }
      ],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tailored Jacket",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -3078,7 +3488,24 @@
        "equipped": true
       }
      ],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tailored Jacket",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     },
@@ -3144,7 +3571,24 @@
        "equipped": true
       }
      ],
-     "armors": [],
+     "armors": [
+      {
+       "slot": "torso",
+       "name": "Tailored Jacket",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      },
+      {
+       "slot": "legs",
+       "name": "Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
+      }
+     ],
      "ammo": {},
      "ammoInfo": {}
     }
@@ -3212,6 +3656,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Hiking Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3283,6 +3735,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Hiking Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3356,6 +3816,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Hiking Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3432,6 +3900,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Hiking Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3514,6 +3990,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Hiking Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3597,6 +4081,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Hiking Pants",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3673,6 +4165,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Flight Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3748,6 +4248,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Flight Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3823,6 +4331,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Flight Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3902,6 +4418,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 1
+      },
+      {
+       "slot": "legs",
+       "name": "Flight Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -3985,6 +4509,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Flight Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {
@@ -4068,6 +4600,14 @@
        "weight": 4000,
        "volume": 2000,
        "tier": 2
+      },
+      {
+       "slot": "legs",
+       "name": "Flight Suit Trousers",
+       "desc": "",
+       "weight": 0,
+       "volume": 0,
+       "tier": 0
       }
      ],
      "ammo": {

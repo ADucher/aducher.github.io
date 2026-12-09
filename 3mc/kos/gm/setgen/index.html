@@ -51,10 +51,12 @@ button.kind{display:inline-flex;align-items:center}
 .blink::after{content:"_";animation:b 1s steps(1) infinite}
 @keyframes b{50%{opacity:0}}
 @media (max-width:560px){header h1{font-size:18px}.grid{grid-template-columns:1fr}}
+.sitebk{display:inline-block;flex:none;padding:6px 12px;border:1px solid currentColor;color:inherit;text-decoration:none;font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;line-height:1.2}.sitebk:hover{opacity:.75}
 </style>
 </head>
 <body>
 <div class="wrap">
+<a class="sitebk" href="../../" style="margin-bottom:12px">◀ Back</a>
 <header>
   <div class="k">Kingdom of Sol · Galactic Archives · GM Tools</div>
   <h1 class="blink">Settlement Generator</h1>
@@ -265,6 +267,6 @@ $("gen").onclick=()=>{
 fetch("../data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d;renderWorlds();renderKinds();renderSaved();})
   .catch(()=>{$("out").innerHTML='<div class="empty">Could not load ../data/names.json</div>'});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.2.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.2.2</footer>
 </body>
 </html>

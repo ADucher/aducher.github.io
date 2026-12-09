@@ -27,6 +27,7 @@ button.danger{border-color:var(--bad);color:var(--bad)}
 .land{animation:land .25s ease-out}@keyframes land{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .die.adv{border-color:#5aa9ff;color:#5aa9ff;font-weight:700}.adv-t{color:#5aa9ff}
 .die.low{border-color:var(--bad);color:var(--bad);font-weight:700}.lo{color:var(--bad)}
+.homebtn{display:inline-block;margin-bottom:12px;padding:8px 14px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.homebtn:hover{background:var(--fg);color:#000}
 .ko{margin-top:10px;padding:12px 14px;border:2px solid var(--bad);color:var(--bad);background:rgb(255 107 91/8%);line-height:1.5}.ko b{letter-spacing:.1em}
 input,select,textarea{padding:5px 7px;min-width:0}
 input[type=number]{width:64px}
@@ -164,7 +165,7 @@ const ASPECTS = {
 };
 const STAT_DESC = {
   body:"Physical speed, toughness and power.", mind:"Senses, knowledge and mental strength.", spirit:"Personality, faith and luck.",
-  agility:"Speed, reflexes and aim. Hit rolls, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Heavy weapons, carrying, Armor Potential.",
+  agility:"Speed, reflexes and aim. Hits with Light and Medium weapons, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Hits with Heavy and Colossal weapons, carrying, Armor Potential.",
   awareness:"Noticing things. Senses, spotting danger, aiming at range.", insight:"Understanding. Reading people, maps and tech.", resilience:"Mental toughness. Resisting fear, pain and control.",
   charisma:"Persuading, leading and deceiving.", conviction:"Faith and resolve. Oaths and holding your ground.", fortune:"Luck. When chance decides."
 };
@@ -368,6 +369,10 @@ function AP(){return ((ch.armors||[]).length?ch.armors.reduce((t,a)=>t+aAPm(a),0
 function EP(){return (+ch.armor.ep||0)+sc("agility")+eqList().reduce((t,w)=>t+(+w.ep||0),0)}
 function DP(){return eqDPParts(ch.weapons,w=>+w.dp||0,w=>esc(w.name)).total}
 function PP(){return AP()+DP()+EP()}
+const heavyW=w=>/^(Heavy|Colossal)$/.test(w.size||"")||(!w.size&&/^(strong|ultra)$/.test(w.frame||""));
+const hitStat=w=>heavyW(w)?"strength":"agility";
+const hitBonus=w=>sc(hitStat(w))+(+w.hit||0)+(+w.tier||0);
+const dmgBonusOf=w=>dmgScore(w)+(+w.dmgBonus||0)+(+w.tier||0);
 function dmgScore(w){const f=FRAMES[w.frame]||FRAMES.mid;
   if(f.dmg==="agi") return sc("agility"); if(f.dmg==="str") return sc("strength");
   return Math.max(sc("agility"),sc("strength"));}
@@ -463,6 +468,7 @@ function render(){
   const probs=problems();
   app.className="wrap mode-"+mode;
   app.innerHTML=`
+  <a class="homebtn" href="../">◀ Main menu</a>
   <header>
     <div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div>
     <h1>${esc(ch.name||"Unnamed character")}</h1></div>
@@ -544,7 +550,7 @@ function renderRollBar(){const r=ui.lastRoll;
   ${ui.rolls?renderRolls():""}`;}
 
 function renderPicker(){
-  return `<header><div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div><h1>Characters</h1></div></header>
+  return `<a class="homebtn" href="../">◀ Main menu</a><header><div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div><h1>Characters</h1></div></header>
   <div class="panel">
     <h2>On this device</h2>
     <div class="list">${chars.length?chars.map(c=>`<div class="it"><div class="grow"><b>${esc(c.name||"Unnamed")}</b> <small>Level ${c.level} · ${esc(c.origin)}${c.faction?" · "+esc(c.faction.abbr||c.faction.name):""}</small></div><button class="sm" data-act="open" data-id="${c.id}">Open</button></div>`).join(""):`<div class="dim">No characters yet.</div>`}</div>
@@ -760,11 +766,11 @@ function diceTray(){
 function renderWeapons(){
   return `<div class="panel"><h2>Weapons</h2>
   <div class="small dim" style="margin-bottom:6px">In hand (DP): <span style="color:var(--fg)">${eqDPParts(ch.weapons,w=>+w.dp||0,w=>esc(w.name)).text}</span></div>
-  <div class="list">${ch.weapons.map((w,i)=>{const f=FRAMES[w.frame]||FRAMES.mid;const hit=sc("agility")+(+w.hit||0);const db=dmgScore(w)+(+w.dmgBonus||0);
+  <div class="list">${ch.weapons.map((w,i)=>{const f=FRAMES[w.frame]||FRAMES.mid;const hit=hitBonus(w);const db=dmgBonusOf(w);
     return `<div class="it">
     <div class="grow"><b>${esc(w.name)}</b>${w.tier?` <small style="color:${["#f2f2f2","#4caf50","#3d7bff","#a259ff","#e0b04a","#6fd8ff"][w.tier]}">+${w.tier}</small>`:""} <small>${w.type?esc(w.type)+" · ":""}${f.label} · ${esc(w.die)} · DP ${w.dp}${+w.ap?` · AP ${sgn(+w.ap)}`:""}${+w.ep?` · EP ${sgn(+w.ep)}`:""}${w.id?` · ${esc(w.id)}`:""}${w.ammo?` · ammo: ${esc(w.ammo)}`:""}${(w.mods||[]).length?` · ${w.mods.map(x=>`${({body:"Body",mind:"Mind",spirit:"Spirit"})[x.stat]||SCORE_LABEL[x.stat]||x.stat} ${x.value>0?"+":""}${x.value}`).join(", ")}`:""}${w.worth?` · ${w.worth} g`:""}</small>${w.desc?`<div class="small dim">${esc(w.desc)}</div>`:""}</div>
     ${(()=>{const why=equipBlock(ch.weapons,i,hasAb,sc("strength"));return (w.equipped?`<button class="sm on" data-act="equip" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="equip" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`)+(untrained(w,hasAb)?` <small class="bad">no proficiency: disadvantage on hit</small>`:"")+(caliber(w)?` <small class="adv-t">${caliber(w).name}: ${caliber(w).word} on damage</small>`:"")})()}
-    <button class="sm" data-act="atk" data-i="${i}">Hit ${sgn(hit)}</button>
+    <button class="sm" data-act="atk" data-i="${i}" title="d20 + ${hitStat(w)==="strength"?"Strength":"Agility"}${+w.tier?` + ${w.tier} tier`:""}">Hit ${sgn(hit)}</button>
     <button class="sm" data-act="dmg" data-i="${i}">Dmg ${esc(w.die)} ${sgn(db)}</button>
     <button class="sm" data-act="del" data-list="weapons" data-i="${i}">Drop</button>
     </div>`}).join("")}</div>
@@ -887,8 +893,8 @@ function act(el){
     case "die": {const d=el.dataset.d; if(d==="d20"){rollD20("Roll",0);return}
       if(d==="coin"){const rolls=[];for(let i=0;i<diceN;i++) rolls.push(rollDie(2)-1); pushRoll({label:"Coin",kind:"dmg",expr:`${diceN} coin${diceN>1?"s":""}`,rolls,bonus:0,total:rolls.reduce((a,b)=>a+b,0),t:Date.now()}); return}
       rollDamage("Roll", diceN+d, 0); return}
-    case "atk": {const w=ch.weapons[+el.dataset.i];rollD20(w.name+" hit", sc("agility")+(+w.hit||0), untrained(w,hasAb)?-1:0);return}
-    case "dmg": {const w=ch.weapons[+el.dataset.i],c=caliber(w);rollDamage(w.name+" damage", w.die, dmgScore(w)+(+w.dmgBonus||0), c?c.sets:1, c?`${c.name}, ${c.word}`:"");return}
+    case "atk": {const w=ch.weapons[+el.dataset.i];rollD20(w.name+" hit", hitBonus(w), untrained(w,hasAb)?-1:0);return}
+    case "dmg": {const w=ch.weapons[+el.dataset.i],c=caliber(w);rollDamage(w.name+" damage", w.die, dmgBonusOf(w), c?c.sets:1, c?`${c.name}, ${c.word}`:"");return}
     case "clearlog": ch.log=[]; ui.lastRoll=null; break;
     case "amt": ui.hpAmt=Math.max(0,(parseInt($("hpAmt").value)||0)+v); break;
     case "hp": {const n=Math.max(1,parseInt($("hpAmt").value)||1);ui.hpAmt=n;ch.hp=clamp(ch.hp+v*n,0,maxHP());break}
@@ -1057,8 +1063,12 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ===== Start ===== */
-(function(){const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
+(function(){
+  let pend=null; try{pend=localStorage.getItem("kos-pending-import");localStorage.removeItem("kos-pending-import");}catch(e){}
+  if(pend){try{const c=Object.assign(blank(),JSON.parse(pend)); if(!c.id||chars.some(x=>x.id===c.id)) c.id=uid(); ch=c; mode="play"; ui.lastRoll=null; persist(); render(); toast("Opened "+(c.name||"character")); return;}catch(e){}}
+  if(/[?&]list\b/.test(location.search)){history.replaceState(null,"",location.pathname);ch=null;render();return;}
+  const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.2</footer>
 </body>
 </html>

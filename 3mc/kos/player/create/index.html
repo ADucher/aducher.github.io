@@ -179,6 +179,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 @keyframes slideR{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide-l,.slide-r{animation:none}}
 body.dragging{user-select:none;cursor:grabbing}
+.homebtn{display:inline-block;margin-bottom:12px;padding:8px 14px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.homebtn:hover{background:var(--fg);color:#000}
 </style>
 </head>
 <body>
@@ -195,7 +196,7 @@ const ASPECTS = {
 };
 const STAT_DESC = {
   body:"Physical speed, toughness and power.", mind:"Senses, knowledge and mental strength.", spirit:"Personality, faith and luck.",
-  agility:"Speed, reflexes and aim. Hit rolls, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Heavy weapons, carrying, Armor Potential.",
+  agility:"Speed, reflexes and aim. Hits with Light and Medium weapons, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Hits with Heavy and Colossal weapons, carrying, Armor Potential.",
   awareness:"Noticing things. Senses, spotting danger, aiming at range.", insight:"Understanding. Reading people, maps and tech.", resilience:"Mental toughness. Resisting fear, pain and control.",
   charisma:"Persuading, leading and deceiving.", conviction:"Faith and resolve. Oaths and holding your ground.", fortune:"Luck. When chance decides."
 };
@@ -337,9 +338,10 @@ function tabsNav(){
 function render(){
   const y=window.scrollY; syncSteps(); fixEquip(st.weapons,id=>st.abilities.includes(id),sc("strength"));
   $("app").innerHTML=`
-  <header><div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div><h1>Character creation</h1></div>
-    <a href="../" class="small">Character manager →</a></header>
+  <a class="homebtn" href="../?list">◀ Back</a>
+  <header><div><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Player Manager</div><h1>Character creation</h1></div></header>
   ${tabsNav()}
+  ${savedBox()}
   <div class="steppanel ${st.slide?"slide-"+st.slide:""}">${STEP_FNS[st.step]()}</div>
   <div class="row stepnav">${st.step>0?`<button data-act="step" data-v="-1">◀ Back</button>`:""}<span class="grow"></span>${st.step<STEPS.length-1?`<button class="go" data-act="step" data-v="1">Next: ${esc(STEPS[st.step+1])} ▶</button>`:""}</div>`;
   renderBar();
@@ -665,7 +667,7 @@ const scP = s => sc(s)-pen(s);                                   // score after 
 const fmtKg = g => (Math.round(g/10)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 const fmtM3 = l => (Math.round(l)/1000).toLocaleString("en-US",{maximumFractionDigits:3});
 function carryLine(){const w=overW(),v=overV();
-  return `<div class="networth">Carrying <b class="${w?"bad":""}">${fmtKg(carryG())}</b> / ${maxKg()} kg · <b class="${v?"bad":""}">${fmtM3(carryL())}</b> / ${fmtM3(maxVolL())} m³ <span class="dim small" style="margin-left:8px">max weight = 15 kg + 10 kg per Strength</span>
+  return `<div class="networth carryline">Carrying <b class="${w?"bad":""}">${fmtKg(carryG())}</b> / ${maxKg()} kg · <b class="${v?"bad":""}">${fmtM3(carryL())}</b> / ${fmtM3(maxVolL())} m³ <span class="dim small" style="margin-left:8px">max weight = 15 kg + 10 kg per Strength</span>
   ${w||v?`<div class="small bad" style="margin-top:4px">${[w?"Too heavy: −2 Strength":"",v?"Too bulky: −2 Agility":""].filter(Boolean).join(" · ")}. Special abilities that need those points are disabled.</div>`:""}</div>`;}
 function stepWeapons(){
   return `<section class="step"><h2><span class="n">05</span> Weapons</h2>
@@ -683,7 +685,7 @@ function stepWeapons(){
       <div class="row" style="margin-top:6px">${!isRanged(w)?"":`<button class="sm ${w.precision?"on":""}" data-act="wprec" data-i="${i}">${w.precision?"■":"□"} Precision type</button><span class="dim small">can't be dual wielded</span>`}</div>
     ${isRanged(w)?`<div class="lbl">Ammo type</div><input class="wf" data-i="${i}" data-f="ammo" value="${esc(w.ammo||"")}" placeholder="e.g. 9mm, energy cell" style="width:100%">
       ${fld("Mag capacity (rounds)",`<input type="number" min="0" step="1" class="wf" data-i="${i}" data-f="mag" value="${w.mag||""}" placeholder="0" style="width:110px;text-align:right">`)}`:""}
-    <div class="lbl">Modifier</div>${tierChips("w",i,w.tier,false)}
+    <div class="lbl">Modifier (adds to hit and damage)</div>${tierChips("w",i,w.tier,false)}
     <div class="lbl">Stat modifiers</div>
     ${(w.mods||[]).map((m,j)=>`<div class="row" style="margin-bottom:6px">${dropdown(`wm-${i}-${j}`,m.stat,STAT_OPTS)}
       <button class="pm" data-act="wmv" data-i="${i}" data-j="${j}" data-v="-1">−</button><span class="num" style="${m.value<0?"color:var(--bad)":""}">${m.value>0?"+":""}${m.value}</span><button class="pm" data-act="wmv" data-i="${i}" data-j="${j}" data-v="1">+</button>
@@ -861,6 +863,11 @@ function issueHtml(t,i){
 }
 function goToStep(step,id){st.step=step; st.issueList=false; scrollTo(0,0);
   setTimeout(()=>{const e=(id&&document.getElementById(id))||document.querySelector("section.step"); if(!e) return; e.scrollIntoView({behavior:"smooth",block:id?"center":"start"}); e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash");},120);}
+function savedBox(){
+  return st.savedName?`<div class="modal-back"><div class="modal" role="dialog" aria-modal="true" style="border:1px solid var(--fg);padding:16px">
+    <div><b>Saved.</b> ${esc(st.savedName)} is in your downloads.</div>
+    <div class="row" style="margin-top:12px"><button class="go" data-act="openchar">Open character</button><button data-act="closesaved">Keep editing</button></div></div></div>`:"";
+}
 function renderBar(){
   const is=issues(), l=left(), block=is.filter(t=>!/will be lost/.test(t)).length;
   const bl=budgetLeft();
@@ -914,6 +921,11 @@ function save(){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName(c);
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   toast("Saved "+fileName(c));
+  st.savedName=c.name||"your character"; render();
+}
+function openInManager(){
+  try{localStorage.setItem("kos-pending-import",JSON.stringify(build()));}catch(e){toast("Could not open: storage is blocked");return}
+  location.href="../";
 }
 function copy(){
   const t=JSON.stringify(build(),null,1);
@@ -1000,6 +1012,8 @@ function act(el){
       if(c.bills){const b={...billsOf(c)}; for(const d of [...c.bills].sort((a,b)=>b-a)){const n=Math.floor(g/(d*c.rate)+1e-9); if(n>0){b[d]=(+b[d]||0)+n; g-=n*d*c.rate;}} st.wallet[c.id]=b;}
       else st.wallet[c.id]=Math.round(((+st.wallet[c.id]||0)+g/c.rate)*100)/100;
       break}
+    case "openchar": openInManager(); return;
+    case "closesaved": st.savedName=""; break;
     case "gotostep": goToStep(+el.dataset.v, el.dataset.t||""); break;
     case "gotoissue": {const t=issues()[+el.dataset.v]; st.issueList=false; if(t!=null){st.step=issueStep(t); scrollTo(0,0); const id=issueTarget(t);
       setTimeout(()=>{const e=document.getElementById(id)||document.querySelector("section.step"); if(!e) return; e.scrollIntoView({behavior:"smooth",block:"center"}); e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash");},120);} break}
@@ -1036,7 +1050,9 @@ document.addEventListener("change",e=>{if(e.target.id!=="portrait"||!e.target.fi
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement("canvas");
     c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);st.portrait=c.toDataURL("image/jpeg",0.85);render();};im.src=r.result;};
   r.readAsDataURL(e.target.files[0]);});
-document.addEventListener("input",e=>{
+const refreshCarry=()=>document.querySelectorAll(".carryline").forEach(e=>{e.outerHTML=carryLine()});
+document.addEventListener("change",e=>{const t=e.target; if(t.classList&&/^(af|gf|itf|wf)$/.test([...t.classList].find(c=>/^(af|gf|itf|wf)$/.test(c))||"")&&/^(kg|weight|volume|m3|qty)$/.test(t.dataset.f||"")) render();});
+document.addEventListener("input",e=>{ setTimeout(refreshCarry,0);
   const t=e.target;
   if(t.id==="facFilter"){st.facFilter=t.value;const p=t.selectionStart;render();const n=$("facFilter");n.focus();n.setSelectionRange(p,p);return}
   if(t.classList&&t.classList.contains("wf")){const w=st.weapons[+t.dataset.i],f=t.dataset.f;w[f]=(["weight","volume","worth","dp","mag"].includes(f))?(+t.value||0):t.value;if(f==="worth") updLeft();return}
@@ -1069,6 +1085,6 @@ Promise.all(["races","factions","abilities","chromosomes","eras","currencies","i
     render();
   }).catch(e=>{$("app").innerHTML=`<div class="empty bad">Could not load the data files (${esc(e.message)}).</div>`});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.2</footer>
 </body>
 </html>

@@ -282,6 +282,10 @@ canvas.globe.active:active, canvas.system.active:active { cursor: grabbing; }
 /* public archive: era picker */
 .era-pick { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: #000; }
 .era-pick-in { width: min(560px, 100%); text-align: center; }
+.era-pick { flex-direction: column; justify-content: flex-start; overflow: auto; }
+.era-pick-in { margin: auto 0; padding: 20px 0; }
+.era-back { align-self: flex-start; flex: none; border: 1px solid var(--fg); color: var(--fg); text-decoration: none; text-transform: uppercase; letter-spacing: .1em; padding: 10px 16px; font-size: 12px; }
+.era-back:hover { background: var(--fg); color: #000; }
 .era-pick h1 { font-size: 18px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; }
 .era-pick p { margin: 0 0 20px; font-size: 12px; }
 .era-pick-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }

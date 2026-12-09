@@ -1290,16 +1290,23 @@ function pickEra(done) {
   const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
   const box = document.createElement('div');
   box.className = 'era-pick';
-  box.innerHTML = `<div class="era-pick-in"><h1>Which Era are you into the campaign?</h1>
+  box.innerHTML = `<a class="era-back" href="../">Back</a><div class="era-pick-in"><h1>Which Era are you into the campaign?</h1>
     <p class="dim">[Ask the Game Master if you don't know]</p>
     <div class="era-pick-list">${eras.map((e, i) => `<button type="button" data-i="${i}"><b>${esc(e.name)}</b><span class="dim">${e.start.slice(0, 4)}–${e.end.slice(0, 4)}</span></button>`).join('')}</div></div>`;
-  document.body.appendChild(box);
-  box.addEventListener('click', (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
-    const era = eras[+b.dataset.i], cut = dayBefore(era.start);
+  const pick = (era) => {
+    const cut = dayBefore(era.start);
     tl.maxDate = cut; tl.startDate = cut;
     tl.eras = (tl.eras || []).filter((e) => e.start <= cut);
     box.remove();
     done();
+  };
+  // ?era=founding (or expansion, settled, late) skips the question
+  const want = (new URLSearchParams(location.search).get('era') || '').toLowerCase();
+  const pre = want && eras.find((e) => e.name.toLowerCase().startsWith(want));
+  if (pre) { pick(pre); return; }
+  document.body.appendChild(box);
+  box.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    pick(eras[+b.dataset.i]);
   });
 }

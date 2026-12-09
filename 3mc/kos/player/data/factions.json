@@ -1142,12 +1142,12 @@
   },
   {
    "id": "fac-prisoner",
-   "name": "Prisoner",
+   "name": "Convict",
    "abbr": "",
    "parent": "",
    "visible_from": "",
    "hidden_from": "",
-   "summary": "Locked up when the campaign starts. Your background is the crime that put you there.",
+   "summary": "Convicted of a crime. Your background is the crime that got you convicted.",
    "flag": "",
    "backgrounds": [
     {

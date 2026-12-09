@@ -1043,51 +1043,6 @@
    "desc": "Max weight +30 kg."
   },
   {
-   "id": "hardy-1",
-   "name": "Hardy I",
-   "category": "Defense & Survival",
-   "where": "Simulator",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "stamina": 2
-    }
-   },
-   "desc": "Advantage against hunger, thirst, cold, heat and Fatigued."
-  },
-  {
-   "id": "hardy-2",
-   "name": "Hardy II",
-   "category": "Defense & Survival",
-   "where": "Simulator",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "stamina": 4
-    },
-    "abilities": [
-     "hardy-1"
-    ]
-   },
-   "desc": "Triple advantage against hunger, thirst, cold, heat and Fatigued."
-  },
-  {
-   "id": "hardy-3",
-   "name": "Hardy III",
-   "category": "Defense & Survival",
-   "where": "Simulator",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "stamina": 6
-    },
-    "abilities": [
-     "hardy-2"
-    ]
-   },
-   "desc": "Quadruple advantage against hunger, thirst, cold, heat and Fatigued."
-  },
-  {
    "id": "thick-blood",
    "name": "Thick Blood",
    "category": "Defense & Survival",
