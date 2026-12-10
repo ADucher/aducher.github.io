@@ -646,6 +646,12 @@ const statName = k => ASPECTS[k]?ASPECTS[k].label:SCORE_LABEL[k]||k;
 const TIERS=[["Common","#f2f2f2"],["Uncommon","#4caf50"],["Rare","#3d7bff"],["Epic","#a259ff"],["Legendary","#e0b04a"],["Mythic","#6fd8ff"]];
 const WTYPES=["Melee","Medium range","Long range","Extreme range","Shield"];
 const isRanged = w => w.type!=="Melee"&&w.type!=="Shield";
+const DIE_LADDER=["1d4","1d6","1d8","1d10","1d12","2d8","2d10"];
+function weaponDie(size,type){ if(type==="Shield") return "1d4";
+  const base={Light:0,Medium:1,Heavy:4,Colossal:5}[size]??1; return DIE_LADDER[Math.min(DIE_LADDER.length-1,base+(type==="Melee"?1:0))]; }
+function wDmgText(w){const z=WSIZES[w.size]; if(!z) return "";
+  const die=weaponDie(w.size,w.type), st_=z.mod.toLowerCase(), m=sc(st_), t=+w.tier||0, tot=m+t;
+  return `<b>${die}${tot?(tot>0?"+":"−")+Math.abs(tot):""}</b> <span class="dim">(${w.type==="Shield"?"shields always 1d4":`${w.size} ${(w.type||"").toLowerCase()} ${die}`}, ${z.mod} ${m>=0?"+":"−"}${Math.abs(m)}${t?`, tier +${t}`:""})</span>`;}
 const WSIZES={Light:{weight:500,volume:1,frame:"fast",dp:1,mod:"Agility"},Medium:{weight:1500,volume:6,frame:"mid",dp:2,mod:"Agility"},Heavy:{weight:3000,volume:10,frame:"strong",dp:3,mod:"Strength"},Colossal:{weight:6000,volume:20,frame:"ultra",dp:4,mod:"Strength"}};
 /* Prices (KoS Weapon/Armor Prices sheets) */
 const PRICE={size:{Light:10,Medium:20,Heavy:40,Colossal:80},type:{"Melee":1,"Medium range":1.5,"Long range":2,"Extreme range":3,"Shield":1},tierX:2,armor:20};
@@ -686,6 +692,7 @@ function stepWeapons(){
     <div class="lbl">Weight &amp; volume</div><div class="small">${fmtG(w.weight)} g · ${fmtG(w.volume)} L <span class="dim">(set by the size)</span></div>
     ${priceNote(wList(w)).replace("%ID%","wp"+i)}
     ${w.type==="Shield"?`<div class="dim small" style="margin-top:4px">Using a shield needs the melee proficiency of its size (Light buckler, Medium round shield, Heavy tower shield, Colossal wall shield). A weapon and a shield, or two shields, need the melee Dual Wield of the shield's size. Shield attacks are bashes: they knock the target Prone and deal your CQC damage. Shield Proficiency doubles its DP, and each tier adds +1 DP.</div>`:""}<div class="dim small" style="margin-top:4px;${w.type==="Shield"?"display:none":""}">Damage modifier: <b style="color:var(--fg)">${WSIZES[w.size].mod}</b> <span class="dim">(Light and Medium use Agility, Heavy and Colossal use Strength)</span></div>
+    <div class="lbl">Damage</div><div class="small">${wDmgText(w)}</div>
     <div class="lbl">Defensive Potential (DP)</div><div class="small"><b>${wDP(w)}</b> <span class="dim">(size ${WSIZES[w.size].dp}${DP_TYPE[w.type]?` ${DP_TYPE[w.type]} for ${w.type.toLowerCase()}`:""}${w.type==="Shield"?`${st.abilities.includes("shield")?", ×2 Shield Proficiency":""}${w.tier?`, +${w.tier} tier`:""}`:""})</span></div>
       <div class="row" style="margin-top:6px">${!isRanged(w)?"":`<button class="sm ${w.precision?"on":""}" data-act="wprec" data-i="${i}">${w.precision?"■":"□"} Precision type</button><span class="dim small">can't be dual wielded</span>`}</div>
     ${isRanged(w)?`<div class="lbl">Ammo type</div><input class="wf" data-i="${i}" data-f="ammo" value="${esc(w.ammo||"")}" placeholder="e.g. 9mm, energy cell" style="width:100%">
@@ -911,7 +918,7 @@ function build(){
     hp:hpOf(), vesperite:0, resources:[], conditions:[],
     weapons:[{id:"",name:"Unarmed",frame:"unarmed",die:"1d4-1",dp:1,ap:0,ep:0,hit:0,dmgBonus:0,equipped:!st.weapons.some(w=>w.equipped)},
       ...st.weapons.map(w=>{const F={fast:["1d4",2],mid:["1d6",5],strong:["1d12",6],ultra:["2d8",8]}[WSIZES[w.size].frame];
-        return {id:"",name:w.name||(w.type==="Shield"?`${w.size} shield`:`${w.size} ${w.type.toLowerCase()} weapon`),frame:WSIZES[w.size].frame,die:F[0],dp:wDP(w),ap:0,ep:0,hit:0,dmgBonus:0,equipped:!!w.equipped,precision:!!w.precision,
+        return {id:"",name:w.name||(w.type==="Shield"?`${w.size} shield`:`${w.size} ${w.type.toLowerCase()} weapon`),frame:WSIZES[w.size].frame,die:weaponDie(w.size,w.type),dp:wDP(w),ap:0,ep:0,hit:0,dmgBonus:0,equipped:!!w.equipped,precision:!!w.precision,
           type:w.type,size:w.size,desc:w.desc||"",mods:(w.mods||[]).filter(m=>m.value).map(m=>({...m})),worth:pay(wList(w)),weight:+w.weight||0,volume:+w.volume||0,ammo:isRanged(w)?(w.ammo||"").trim():"",mag:isRanged(w)?(+w.mag||0):0,tier:w.tier}})],
     armor:{name:st.armors.map(a=>a.name).filter(Boolean).join(" + "),ap:st.armors.reduce((t,a)=>t+aAP(a),0),ep:0}, armors:st.armors.map(a=>({slot:a.slot,name:a.name||"Armor",desc:a.desc||"",weight:+a.weight||0,volume:+a.volume||0,ap:0,tier:a.tier||0,worth:pay(aList(a))})), debt:debtInfo(), portrait:st.portrait||"", pp:{ap:ppAP(),dp:ppDP(),ep:ppEP()}, items:[...st.items.map(x=>({...x})),
       ...st.gear.map(g=>({id:"",name:g.name||"Item",desc:g.desc,qty:1,weight:+g.weight||0,volume:+g.volume||0,worth:+g.worth||0,tier:g.tier})),
@@ -1089,6 +1096,6 @@ Promise.all(["races","factions","abilities","chromosomes","eras","currencies","i
     render();
   }).catch(e=>{$("app").innerHTML=`<div class="empty bad">Could not load the data files (${esc(e.message)}).</div>`});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.4</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.3</footer>
 </body>
 </html>

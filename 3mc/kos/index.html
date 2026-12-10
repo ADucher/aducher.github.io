@@ -79,25 +79,9 @@ footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:4
   </div>
 
   <h2>Game Master</h2>
-  <button class="gmbtn" id="gmbtn" aria-expanded="false" aria-controls="gm"><span>Game Master tools</span><span id="gmarr">▼</span></button>
-  <div id="gm" hidden style="margin-top:10px">
-  <div class="warn">GM only: spoilers ahead.</div>
-  <div class="grid">
-    <a class="card" href="gm/lore/"><b>Complete Galactic Archive</b><span>The lore archive: factions, places, technology and history, era by era.</span></a>
-    <a class="card" href="gm/setgen/"><b>Settlement generator</b><span>Roll a settlement with its leader, sheriff and establishments: Medtech, Dojo, Gym, Bank, Inn and more.</span></a>
-    <a class="card off" aria-disabled="true" tabindex="-1"><b>Random Encounter Manager</b><span>Roll and run encounters on the road and in space. Coming soon.</span></a>
-    <a class="card off" aria-disabled="true" tabindex="-1"><b>Game Master Guide</b><span>The rules for running the game. Coming soon.</span></a>
-    <a class="card off" aria-disabled="true" tabindex="-1"><b>Campaign Tracker</b><span>Your campaign's story, factions and NPCs over time. Coming soon.</span></a>
-    <a class="card off" aria-disabled="true" tabindex="-1"><b>Session Planner</b><span>Plan each session: scenes, encounters and notes. Coming soon.</span></a>
-  </div>
-
-  </div>
-  <footer id="bottom">ALPHA 0.2.4</footer>
+  <div class="grid"><a class="card" href="gm/"><b>Game Master tools</b><span>NPC Builder, Party Manager, Combat Manager, Location &amp; Random Encounter Generator and the complete archive. GM only: spoilers ahead.</span></a></div>
+  <footer id="bottom">ALPHA 0.3</footer>
 </div>
-<script>
-const b=document.getElementById("gmbtn"),g=document.getElementById("gm");
-b.addEventListener("click",()=>{g.hidden=!g.hidden;b.setAttribute("aria-expanded",String(!g.hidden));document.getElementById("gmarr").textContent=g.hidden?"▼":"▲";});
-</script>
 <script>document.getElementById("artlink").addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});});</script>
 </body>
 </html>

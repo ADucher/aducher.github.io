@@ -156,6 +156,10 @@ body.dragging{user-select:none;cursor:grabbing}
 <div class="toast" id="toast"></div>
 <div class="rollpop" id="rollpop"></div>
 <script>
+const DIE_LADDER=["1d4","1d6","1d8","1d10","1d12","2d8","2d10"];
+function weaponDie(size,type){ if(type==="Shield") return "1d4";
+  const base={Light:0,Medium:1,Heavy:4,Colossal:5}[size]??1; return DIE_LADDER[Math.min(DIE_LADDER.length-1,base+(type==="Melee"?1:0))]; }
+
 "use strict";
 /* ===== Rules (3MC 2E chapter 1 + KOS decisions, see design/player-companion.md) ===== */
 const ASPECTS = {
@@ -937,7 +941,7 @@ function act(el){
     case "addweapon": {ui.wOpen=false; const w=ui.newW,S=WS_M[w.size],F=FRAMES[S.frame],ranged=w.type!=="Melee"&&w.type!=="Shield";
       let dp=Math.max(0,S.dp+(DP_TYPE_M[w.type]||0)); if(w.type==="Shield") dp=dp*(hasAb("shield")?2:1)+(w.tier||0);
       const ammo=ranged?(w.ammo||"").trim():"";
-      ch.weapons.push({id:"",name:(w.name||"").trim()||`${w.size} ${w.type==="Shield"?"shield":w.type.toLowerCase()+" weapon"}`,frame:S.frame,die:F.die,dp,ap:0,ep:0,hit:0,dmgBonus:0,equipped:false,
+      ch.weapons.push({id:"",name:(w.name||"").trim()||`${w.size} ${w.type==="Shield"?"shield":w.type.toLowerCase()+" weapon"}`,frame:S.frame,die:weaponDie(w.size,w.type),dp,ap:0,ep:0,hit:0,dmgBonus:0,equipped:false,
         type:w.type,size:w.size,desc:w.desc||"",worth:pay(wList(w)),weight:S.weight,volume:S.volume,ammo,mag:ranged?(+w.mag||0):0,tier:w.tier||0,precision:ranged&&!!w.precision});
       if(ammo&&!ch.items.some(i=>i.ammo&&i.name===ammo)) ch.items.push({id:"",name:ammo,desc:"Ammo",qty:0,weight:0,volume:0,ammo:true});
       ui.newW={type:w.type,size:w.size,tier:0}; break}
@@ -1076,6 +1080,6 @@ document.addEventListener("keydown",e=>{
   if(/[?&]list\b/.test(location.search)){history.replaceState(null,"",location.pathname);ch=null;render();return;}
   const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.2.4</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.3</footer>
 </body>
 </html>

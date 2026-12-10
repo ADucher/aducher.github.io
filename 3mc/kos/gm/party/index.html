@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Manager · 3MC:KOS</title>
+<link rel="icon" href="../../favicon.png">
+<style>
+@font-face{font-family:'Departure Mono';src:url('../lore/fonts/DepartureMono-Regular.otf') format('opentype');font-display:swap}
+:root{--bg:#000;--fg:#f2f2f2;--dim:#9a9a9a;--line:#555;--hi:#fff;--font:'Departure Mono','Consolas','Courier New',monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;letter-spacing:.04em}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+.homebtn{display:inline-block;margin-bottom:12px;padding:8px 14px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.homebtn:hover{background:var(--fg);color:#000}
+header{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+header .k{font-size:12px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+.panel{border:1px solid var(--line);padding:14px;margin-bottom:16px}
+.lbl{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input{font:inherit;color:var(--fg);background:#0a0a0a;border:1px solid var(--line);padding:7px 10px}
+button{background:transparent;cursor:pointer}button:hover{border-color:var(--hi)}
+button.go{border-color:var(--fg);text-transform:uppercase;letter-spacing:.12em}
+button.sm{padding:3px 8px;font-size:12px}
+a.btn{color:var(--fg);border:1px solid var(--fg);padding:7px 10px;text-decoration:none;text-transform:uppercase;letter-spacing:.12em}
+.empty,.sub{color:var(--dim);font-size:13px}
+footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
+*{scrollbar-color:var(--dim) #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:var(--fg)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="homebtn" href="../">◀ Back</a>
+<header><div class="k">The 3rd Man's Conspiracy : Kingdom of Sol - Game Master</div><h1>Party Manager</h1></header>
+<div class="panel">
+  <div class="lbl">Party members</div>
+  <div id="party"></div>
+  <div class="row" style="margin-top:8px">
+    <input id="pChar" placeholder="Character name" style="flex:1 1 160px"><input id="pPlayer" placeholder="Player name" style="flex:1 1 160px"><button id="pAdd">+ Add</button>
+  </div>
+</div>
+<div class="panel">
+  <div class="row">
+    <button id="pExp">Export party file</button><button id="pImp">Import party file</button><input type="file" id="pFile" accept=".json" hidden>
+    <span style="flex:1"></span><a class="btn" href="../combat/">Combat Manager ▶</a>
+  </div>
+  <div class="sub" style="margin-top:8px">The Combat Manager's "Add party to combat" button uses this list.</div>
+</div>
+<footer>ALPHA 0.3</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let P=[]; try{P=JSON.parse(localStorage.getItem("kos-party")||"[]")}catch(e){}
+const keep=()=>{try{localStorage.setItem("kos-party",JSON.stringify(P))}catch(e){}};
+function draw(){keep();
+  $("party").innerHTML=P.length?P.map((m,i)=>`<div class="row" style="margin-bottom:6px"><input data-pi="${i}" data-pk="character" value="${esc(m.character)}" placeholder="Character name" style="flex:1 1 160px"><input data-pi="${i}" data-pk="player" value="${esc(m.player)}" placeholder="Player name" style="flex:1 1 160px"><button class="sm" data-pdel="${i}">✕</button></div>`).join(""):'<div class="empty">No party members yet.</div>';}
+$("party").oninput=e=>{const t=e.target; if(t.dataset.pi!==undefined){P[+t.dataset.pi][t.dataset.pk]=t.value; keep();}};
+$("party").onclick=e=>{const d=e.target.dataset.pdel; if(d!==undefined){P.splice(+d,1);draw()}};
+$("pAdd").onclick=()=>{const c=$("pChar").value.trim(); if(!c) return; P.push({character:c,player:$("pPlayer").value.trim()}); $("pChar").value=$("pPlayer").value=""; draw();};
+$("pChar").onkeydown=$("pPlayer").onkeydown=e=>{if(e.key==="Enter") $("pAdd").click()};
+$("pExp").onclick=()=>{const b=new Blob([JSON.stringify({type:"3mckos-party",version:1,members:P},null,1)],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download="party.3mckos.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+$("pImp").onclick=()=>$("pFile").click();
+$("pFile").onchange=async e=>{const f=e.target.files[0]; if(!f) return; try{const d=JSON.parse(await f.text()); P=(d.members||d||[]).map(m=>({character:m.character||"",player:m.player||""})); draw();}catch(x){} e.target.value="";};
+draw();
+</script>
+</body>
+</html>

@@ -78,7 +78,7 @@ const CAT = {
 // ---------- shell ----------
 function shell() {
   return `<header class="top">
-    <a href="../../" class="back-btn">Back</a>
+    <a href="../" class="back-btn">Back</a>
     <a href="#/" class="brand"><img class="kos" src="kos-icon.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'kos ph',textContent:'[KOS]'}))">
       <span><span class="t1">KINGDOM OF SOL</span><span class="t2">GALACTIC ARCHIVES</span></span></a>
     <div class="terminal-controls"><div class="terminal-modes" hidden><button type="button" data-mode="showall" aria-pressed="false" hidden>[ShowAll]</button><button type="button" data-mode="classified" hidden></button></div><button class="terminal-launch" type="button" aria-haspopup="dialog">Open Terminal</button></div>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Master tools · 3MC:KOS</title>
+<link rel="icon" href="../favicon.png">
+<style>
+@font-face{font-family:"Departure Mono";src:url("../player/fonts/DepartureMono-Regular.otf") format("opentype")}
+:root{--fg:#f2f2f2;--hi:#fff;--dim:#8a8a8a;--line:#333;--font:"Departure Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--fg);font-family:var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 40px}
+.k{font-size:min(11px,1.9vw);letter-spacing:min(.18em,.04em + .2vw);color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{border:1px solid var(--fg);color:var(--fg);text-decoration:none;text-transform:uppercase;letter-spacing:.1em;font-size:12px;padding:8px 14px}
+.back:hover{background:var(--fg);color:#000}
+.art{margin:22px 0 18px;text-align:center}.art img{width:100%;max-width:640px;height:auto;display:inline-block}
+h1{font-size:clamp(22px,6vw,42px);margin:0;letter-spacing:.04em;text-transform:uppercase;color:var(--hi);line-height:1.1;text-align:center}
+.ed{text-align:center;color:var(--dim);letter-spacing:.3em;text-transform:uppercase;font-size:clamp(11px,2.6vw,15px);margin-top:8px}
+.sub{text-align:center;margin-left:auto!important;margin-right:auto!important}
+a.card.off{opacity:.45;pointer-events:none}
+.gmbtn{width:100%;background:transparent;color:var(--fg);border:1px solid var(--line);font-family:var(--font);font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:14px;cursor:pointer;text-align:left;display:flex;justify-content:space-between}
+.gmbtn:hover{border-color:var(--fg)}
+#gm[hidden]{display:none}
+.sub{color:var(--dim);font-size:14px;line-height:1.6;margin:14px 0 28px;max-width:640px}
+h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:28px 0 10px;font-weight:normal;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grid{display:flex;flex-wrap:wrap;gap:10px}.grid>*{flex:1 1 240px}
+a.card{display:block;border:1px solid var(--line);padding:16px;color:var(--fg);text-decoration:none;transition:border-color .1s,background .1s}
+a.card:hover,a.card:focus{border-color:var(--fg);background:#111;outline:none}
+a.card b{display:block;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--hi);margin-bottom:6px}
+a.card span{color:var(--dim);font-size:13px;line-height:1.5}
+.warn{color:#e0b04a;font-size:12px;margin:-4px 0 10px}
+footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:40px 0 10px}
+.archive-boot{--boot-time:600ms;position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:var(--fg);animation:archive-boot-dismiss var(--boot-time) step-end forwards}
+.archive-boot img{object-fit:contain}
+.archive-boot-progress{width:min(240px,70vw);height:12px;border:1px solid var(--fg)}
+.archive-boot-progress span{display:block;height:100%;background:var(--fg);transform-origin:left;animation:terminal-load var(--boot-time) linear both}
+@keyframes archive-boot-dismiss{to{visibility:hidden}}
+@keyframes terminal-load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.archive-boot-progress span{animation:none}}
+.glitch-in{animation:glitch-in .75s steps(1,end) .6s both}
+@keyframes glitch-in{
+0%{opacity:0}
+8%{opacity:1;clip-path:inset(10% 0 70% 0);transform:translate(-14px,0);filter:drop-shadow(6px 0 #fff) drop-shadow(-6px 0 #555)}
+16%{clip-path:inset(55% 0 20% 0);transform:translate(12px,0)}
+24%{opacity:0}
+32%{opacity:1;clip-path:inset(30% 0 40% 0);transform:translate(-6px,2px);filter:drop-shadow(-4px 0 #fff) drop-shadow(4px 0 #555)}
+40%{clip-path:inset(0 0 60% 0);transform:translate(8px,-2px)}
+48%{clip-path:inset(70% 0 0 0);transform:translate(-10px,0)}
+56%{clip-path:inset(0 0 0 0);transform:translate(4px,0);filter:drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #555)}
+64%{opacity:.3}
+72%{opacity:1;clip-path:inset(40% 0 35% 0);transform:translate(-3px,0)}
+80%{clip-path:inset(0 0 0 0);transform:translate(2px,0);filter:none}
+100%{opacity:1;clip-path:inset(0 0 0 0);transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.glitch-in{animation:none}}
+.homebtn{display:inline-block;margin-bottom:16px;padding:8px 14px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.homebtn:hover{background:var(--fg);color:#000}
+*{scrollbar-color:var(--dim) #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}*::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:var(--fg)}*::-webkit-scrollbar-button{display:none;width:0;height:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="homebtn" href="../">◀ Back</a>
+  <div class="k">The 3rd Man's Conspiracy : Kingdom of Sol</div>
+  <h2>Game Master tools</h2>
+  <div class="warn">GM only: spoilers ahead.</div>
+  <div class="grid">
+    <a class="card" href="npc/"><b>NPC Builder</b><span>Make an NPC: picture, level, HP, PP, Aspects, attacks, allegiance and description. Saves as .npc.3mckos.json.</span></a>
+    <a class="card" href="party/"><b>Party Manager</b><span>List your players and their characters. Export it as party.3mckos.json and bring the party into fights.</span></a>
+    <a class="card" href="combat/"><b>Combat Manager</b><span>Track initiative, rounds, HP, DP and conditions during a fight.</span></a>
+    <a class="card" href="setgen/"><b>Location &amp; Random Encounter Generator</b><span>Roll a location with its leader, sheriff and establishments, and the encounters you can meet there.</span></a>
+    <a class="card off" aria-disabled="true" tabindex="-1"><b>Game Master Guide</b><span>The rules for running the game. Coming soon.</span></a>
+    <a class="card" href="lore/"><b>Complete Galactic Archive</b><span>The lore archive: factions, places, technology and history, era by era.</span></a>
+  </div>
+  <footer>ALPHA 0.3</footer>
+</div>
+</body>
+</html>
