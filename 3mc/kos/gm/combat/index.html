@@ -35,6 +35,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input.n{width:64px;text-align:center}
 .round{font-size:18px;text-transform:uppercase;letter-spacing:.1em}
 .c{border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.c{position:relative}.c.foe,.c.ally{padding-top:34px}.sidebtn{position:absolute;top:6px;left:8px}.c.foe .sidebtn{border-color:#ff4d4d;color:#ff4d4d}.c.ally .sidebtn{border-color:#5aa9ff;color:#5aa9ff}
 .c.pcc{border-color:#e0b04a}.c.foe{border-color:#ff4d4d}.c.ally{border-color:#5aa9ff}
 .c.turn{border-width:2px}.c.pcc.turn{box-shadow:inset 6px 0 0 #e0b04a}.c.foe.turn{box-shadow:inset 6px 0 0 #ff4d4d}.c.ally.turn{box-shadow:inset 6px 0 0 #5aa9ff}
 .c.down{opacity:.55}.c.down .nm{text-decoration:line-through}
@@ -126,7 +127,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
   <input id="bankQ" placeholder="Search NPCs" style="width:100%;margin:8px 0">
   <div id="bankList"></div></aside>
 </div>
-<footer>ALPHA 0.3</footer>
+<footer>ALPHA 0.3.1</footer>
 </div>
 <script>
 const KEY="kos-combat";
@@ -153,6 +154,7 @@ function render(){
     if(c.hp==null) return `<div class="c pcc ${S.round&&i===S.turn?"turn":""}" data-i="${i}"><div class="ini" title="Initiative">${c.ini??"–"}</div><div><div class="nm">${esc(c.name)} <span class="sub">PC${c.player?" · "+esc(c.player):""}</span></div><div class="sub">The player tracks HP.</div><div>${CONDS.map(k=>`<span class="tag ${c.conds.includes(k)?"bad":""}" data-a="cond" data-k="${k}">${k}</span>`).join("")}</div></div><div class="side"><label class="sub">Initiative <input class="n pcini" type="number" value="${c.ini??""}" placeholder="?" data-pcini="${i}" style="width:70px;font-size:18px"></label><button class="sm" data-a="del">Remove</button></div></div>`;
     const pct=c.max?Math.max(0,Math.min(100,c.hp/c.max*100)):0;
     return `<div class="c ${c.ally?"ally":"foe"} ${S.round&&i===S.turn?"turn":""} ${c.hp<=0?"down":""} ${pct<=25?"low":""}" data-i="${i}">
+      <button class="sm sidebtn" data-a="side" title="Switch between hostile (red) and friendly (blue)">${c.ally?"Friendly":"Hostile"}</button>
       <div class="ini" title="Initiative">${c.ini??"–"}</div>
       <div><div class="nm">${esc(c.name)}${c.pc?' <span class="sub">PC</span>':""}</div>
         <div class="sub">HP ${c.hp}/${c.max} · PP ${c.pp??0} · Init +${c.ib}${c.hp<=0?' · <span style="color:var(--bad)">INCAPACITATED</span>':""}</div>
@@ -164,7 +166,7 @@ function render(){
           <div class="amt">${c.amt||1}</div><button data-a="step" data-v="-10">−10</button><button data-a="step" data-v="-1">−1</button></div>
           <div class="acts"><button data-a="dmg">Damage</button><button data-a="heal">Heal</button></div></div>
         <div class="row"><input class="n" type="number" placeholder="init" data-amt></div>
-        <div class="row"><button class="sm" data-a="side" title="Switch between hostile (red) and friendly (blue)">${c.ally?"Friendly":"Hostile"}</button><button class="sm" data-a="ini">Set init</button><button class="sm" data-a="del">Remove</button></div>
+        <div class="row"><button class="sm" data-a="ini">Set init</button><button class="sm" data-a="del">Remove</button></div>
       </div></div>`}).join(""):`<div class="empty">No combatants yet. Add enemies above or import player characters.</div>`;
   if(typeof drawBanks==="function") drawBanks();
   $("log").innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join("")||'<div class="empty">Nothing yet.</div>';
@@ -186,7 +188,9 @@ $("next").onclick=()=>{if(!S.list.length) return; if(!S.round){S.round=1;S.turn=
   log(`${S.list[S.turn].name}'s turn.`); render();};
 $("end").onclick=()=>{if(!confirmEnd()) return;
   const npcs=S.list.filter(c=>!c.pc), alive=npcs.filter(c=>c.hp==null||c.hp>0), dead=npcs.filter(c=>c.hp!=null&&c.hp<=0);
-  S.town=(S.town||[]).concat(alive.map(c=>({name:c.name,hp:c.hp,max:c.max,pp:c.pp,ib:c.ib,level:c.level,role:c.role,attacks:c.attacks,picture:c.picture,aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,ally:c.ally})));
+  const back=alive.map(c=>({name:c.name,hp:c.hp,max:c.max,pp:c.pp,ib:c.ib,level:c.level,role:c.role,attacks:c.attacks,picture:c.picture,aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,ally:c.ally})); S.town=S.town||[];
+  for(const b of back){const k=S.town.findIndex(t=>t.name===b.name); if(k>=0) S.town[k]=Object.assign({},S.town[k],b); else S.town.push(b);}
+  S.town=S.town.filter(t=>!dead.some(d=>d.name===t.name));
   S.dead=(S.dead||[]).concat(dead.map(c=>({name:c.name,role:c.role||"",picture:c.picture||"",aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,when:new Date().toLocaleString()})));
   S={round:0,turn:0,town:S.town,dead:S.dead,list:S.list.filter(c=>c.pc).map(c=>({...c,ini:null,conds:[]})),log:[`Combat ended. ${alive.length} NPC${alive.length===1?"":"s"} back to Planned NPCs with their HP, ${dead.length} added to the death list.`]}; sortList(); render();};
 function confirmEnd(){const b=$("end"); if(b.dataset.armed){delete b.dataset.armed;b.textContent="End combat";return true} b.dataset.armed=1;b.textContent="Sure? Click again";setTimeout(()=>{delete b.dataset.armed;b.textContent="End combat"},2500);return false}
@@ -214,7 +218,7 @@ function addParty(){let n=0; for(const m of P){ if(!m.character||S.list.some(c=>
   if(n) log(`${n} party member${n>1?"s":""} join the fight.`); render();}
 drawParty();
 // Town fight hand-off from the Location & Random Encounter Generator
-try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"null"); if(q&&q.length){localStorage.removeItem("kos-combat-incoming"); S.town=q; log(`${q.length} townsfolk ready in Planned NPCs.`);}}catch(e){}
+try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"null"); if(q&&q.length){localStorage.removeItem("kos-combat-incoming"); S.town=(S.town||[]).concat(q); log(`${q.length} more NPCs added to Planned NPCs.`);}}catch(e){}
 const RACEART={human:"human",clone:"human",mutant:"human",variant:"human",ascendant:"ascendant",stikrok:"stikrok",aetherin:"aetherin"};
 function npcPic(n){ if(n.picture) return `<img src="${esc(n.picture)}" alt="">`; const a=RACEART[n.race]; if(n.npcType==="Humanoid"&&a) return `<img class="race" src="../../player/art/${a}-${a==="aetherin"?"any":(n.chromosomes||"XY")}.png" alt="">`; return ""; }
 function npcToFighter(n){const body=+((n.aspects||{}).body)||0; return {name:n.name||"NPC",hp:Math.max(1,+n.hp||1),max:Math.max(1,+(n.max||n.hp)||1),pp:Math.max(0,+n.pp||0),ib:n.ib!=null?+n.ib:body,level:+n.level||0,role:n.role||"",
