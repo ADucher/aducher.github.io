@@ -54,6 +54,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .atkl{margin-top:6px;font-size:13px}
 #tray{position:sticky;top:0;z-index:5;background:#000}
 .dres{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;min-height:34px}.dres .die{min-width:34px;padding:5px 7px;text-align:center;border:1px solid var(--line);color:var(--dim)}.dres .die.hi{border-color:var(--fg);color:var(--hi);font-weight:700}.dres .die.lo{border-color:var(--bad);color:var(--bad);font-weight:700}.dres .tot{margin-left:8px;font-size:18px}
+.npc-roll{grid-column:1/-1;margin-top:0}.npc-roll:empty{display:none}
 .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .log{max-height:220px;overflow:auto;color:var(--dim);font-size:12px}
 .empty{color:var(--dim)}
@@ -127,27 +128,72 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
   <input id="bankQ" placeholder="Search NPCs" style="width:100%;margin:8px 0">
   <div id="bankList"></div></aside>
 </div>
-<footer>ALPHA 0.3.1</footer>
+<footer>ALPHA 0.4</footer>
 </div>
 <script>
 const KEY="kos-combat";
 let S={round:0,turn:0,list:[],log:[]}, P=[];
 try{P=JSON.parse(localStorage.getItem("kos-party")||"[]")}catch(e){}
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null"); if(x) S=x;}catch(e){}
+function ensureNpcId(npc){
+  if(!npc.npcId) npc.npcId=crypto.randomUUID();
+  return npc;
+}
+for(const npc of [...S.list.filter(c=>!c.pc),...(S.town||[]),...(S.dead||[])]) ensureNpcId(npc);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const d20=()=>1+Math.floor(Math.random()*20);
 function rollDice(str){const m=String(str||"").match(/(\d*)d(\d+)\s*([+-]\s*\d+)?/i); if(!m) return {total:+str||0,rolls:[]};
   const n=Math.min(50,+m[1]||1), f=+m[2], rolls=[]; for(let i=0;i<n;i++) rolls.push(1+Math.floor(Math.random()*f));
-  return {total:rolls.reduce((a,b)=>a+b,0)+(m[3]?+m[3].replace(/\s/g,""):0), rolls};}
+  return {total:rolls.reduce((a,b)=>a+b,0)+(m[3]?+m[3].replace(/\s/g,""):0), rolls, faces:f};}
+const npcRolls=new Map();
+function diceTiles(rolls,settled=false){
+  const hi=Math.max(...rolls), lo=Math.min(...rolls);
+  return rolls.map(v=>`<span class="die ${settled?(v===hi?"hi":v===lo?"lo":""):""}">${v}</span>`).join("");
+}
+function animateDice(roll,draw,finish){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
+  draw(diceTiles(roll()));
+  let frame=1;
+  const spin=setInterval(()=>{
+    if(++frame>=8){clearInterval(spin);finish();}
+    else draw(diceTiles(roll()));
+  },45);
+  return spin;
+}
+function showNpcRoll(c,label,rolls,faces,total){
+  clearInterval(npcRolls.get(c.id)?.spin);
+  const state={html:""};
+  npcRolls.set(c.id,state);
+  const draw=html=>{
+    state.html=html;
+    const row=$("list").querySelector(`[data-npc-roll="${c.id}"]`);
+    if(row) row.innerHTML=html;
+  };
+  const finish=()=>draw(diceTiles(rolls,true)+`<span class="tot">${label} ${total}</span>`);
+  if(rolls.length) state.spin=animateDice(
+    ()=>rolls.map(()=>1+Math.floor(Math.random()*faces)),draw,finish);
+  else finish();
+}
 const CONDS=["Stunned","Prone","Bleeding","Blinded","Grappled","Hidden"];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function log(t){S.log.unshift((S.round?`R${S.round} · `:"")+t); S.log=S.log.slice(0,200);}
-function add(name,hp,pp,ib,pc){S.list.push({id:Date.now()+Math.random(),name,hp,max:hp,pp,ppMax:pp,ib,ini:null,conds:[],pc:!!pc}); log(`${name} joins the fight.`);}
+function add(name,hp,pp,ib,pc){const fighter={id:Date.now()+Math.random(),name,hp,max:hp,pp,ppMax:pp,ib,ini:null,conds:[],pc:!!pc}; if(!pc) ensureNpcId(fighter); S.list.push(fighter); log(`${name} joins the fight.`);}
 const rank=c=>(c.hp!=null&&c.hp<=0)?2:(c.hp==null&&c.ini==null)?0:1;
 function orderCmp(a,b){return rank(a)-rank(b)||(b.ini??-99)-(a.ini??-99)||b.ib-a.ib}
 function sortList(){const cur=S.list[S.turn]; S.list.sort(orderCmp); if(cur) S.turn=Math.max(0,S.list.indexOf(cur));}
 function alive(c){return c.hp==null||c.hp>0}
+function characterPP(c){
+  if(Number.isFinite(c.pp)) return c.pp;
+  if(c.pp && typeof c.pp==="object") return (+c.pp.ap||0)+(+c.pp.dp||0)+(+c.pp.ep||0);
+  // Older Player Manager exports may have no saved protection breakdown.
+  const armor=c.armors?.length
+    ? c.armors.reduce((total,a)=>total+(+a.tier||0)*(a.slot==="torso"?2:1),0)
+    : (+c.armor?.ap||0);
+  const weapons=(c.weapons||[]).filter(w=>w.equipped)
+    .reduce((total,w)=>total+(+w.ap||0)+(+w.dp||0)+(+w.ep||0),0);
+  return armor+(+c.armor?.ep||0)+(+c.scores?.strength||0)+(+c.scores?.agility||0)+weapons;
+}
 function render(){
   $("round").textContent=S.round?`Round ${S.round}`:"Not started";
   $("list").innerHTML=S.list.length?S.list.map((c,i)=>{
@@ -167,7 +213,7 @@ function render(){
           <div class="acts"><button data-a="dmg">Damage</button><button data-a="heal">Heal</button></div></div>
         <div class="row"><input class="n" type="number" placeholder="init" data-amt></div>
         <div class="row"><button class="sm" data-a="ini">Set init</button><button class="sm" data-a="del">Remove</button></div>
-      </div></div>`}).join(""):`<div class="empty">No combatants yet. Add enemies above or import player characters.</div>`;
+      </div><div class="dres npc-roll" data-npc-roll="${c.id}" aria-live="polite">${npcRolls.get(c.id)?.html||""}</div></div>`}).join(""):`<div class="empty">No combatants yet. Add enemies above or import player characters.</div>`;
   if(typeof drawBanks==="function") drawBanks();
   $("log").innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join("")||'<div class="empty">Nothing yet.</div>';
   save();
@@ -177,9 +223,13 @@ $("add").onclick=()=>{const n=$("aName").value.trim()||"Enemy", q=Math.max(1,Mat
   $("aName").value=""; render();};
 $("imp").onclick=()=>$("file").click();
 $("file").onchange=async e=>{for(const f of e.target.files){try{const c=JSON.parse(await f.text());
-  const ag=((c.scores||{}).agility||0)+(((c.mods||{}).free||{}).agility||0);
-  if(c.type==="3mckos-npc"||/\.npc\.3mckos\.json$/.test(f.name)){add(c.name||"NPC",Math.max(1,+c.hp||1),Math.max(0,+c.pp||0),+((c.aspects||{}).body)||0,false); const z=S.list[S.list.length-1]; z.attacks=(c.attacks||[]).map(t=>({name:t.name||"Attack",hit:+t.hit||0,damage:t.damage||"1d4",dmg:+t.dmg||0,notes:t.notes||""})); z.level=+c.level||0; continue}
-  const hp=+c.hp||+c.hpMax||10; add(c.name||f.name.replace(/\.char\.3mckos\.json$/,""),hp,0,ag,true);}catch(x){log(`Could not read ${f.name}.`)}}
+  if(c.type==="3mckos-npc"||/\.npc\.3mckos\.json$/.test(f.name)){joinFight(c,false); continue}
+  const maxHP=Number.isFinite(c.hpMax) && c.hpMax>0 ? c.hpMax : null;
+  const hp=Number.isFinite(c.hp) ? Math.max(0,c.hp) : (maxHP??10);
+  const agility=Number.isFinite(c.scores?.agility) ? c.scores.agility : 0;
+  add(c.name||f.name.replace(/\.char\.3mckos\.json$/,""),hp,characterPP(c),agility,true);
+  S.list[S.list.length-1].max=Math.max(hp,maxHP??(hp||10));
+  }catch(x){log(`Could not read ${f.name}.`)}}
   e.target.value=""; render();};
 $("roll").onclick=()=>{S.list.forEach(c=>{if(c.hp==null) return;const r=d20(); c.ini=r+c.ib; log(`${c.name} rolls ${r}${c.ib?` + ${c.ib}`:""} = ${c.ini} for initiative.`)});
   sortList(); S.turn=0; if(!S.round) S.round=1; render();};
@@ -187,26 +237,30 @@ $("next").onclick=()=>{if(!S.list.length) return; if(!S.round){S.round=1;S.turn=
   let n=0; do{S.turn++; if(S.turn>=S.list.length){S.turn=0;S.round++;log(`Round ${S.round} begins.`)} n++;}while(!alive(S.list[S.turn])&&n<=S.list.length);
   log(`${S.list[S.turn].name}'s turn.`); render();};
 $("end").onclick=()=>{if(!confirmEnd()) return;
+  for(const roll of npcRolls.values()) clearInterval(roll.spin);
+  npcRolls.clear();
   const npcs=S.list.filter(c=>!c.pc), alive=npcs.filter(c=>c.hp==null||c.hp>0), dead=npcs.filter(c=>c.hp!=null&&c.hp<=0);
-  const back=alive.map(c=>({name:c.name,hp:c.hp,max:c.max,pp:c.pp,ib:c.ib,level:c.level,role:c.role,attacks:c.attacks,picture:c.picture,aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,ally:c.ally})); S.town=S.town||[];
-  for(const b of back){const k=S.town.findIndex(t=>t.name===b.name); if(k>=0) S.town[k]=Object.assign({},S.town[k],b); else S.town.push(b);}
-  S.town=S.town.filter(t=>!dead.some(d=>d.name===t.name));
-  S.dead=(S.dead||[]).concat(dead.map(c=>({name:c.name,role:c.role||"",picture:c.picture||"",aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,when:new Date().toLocaleString()})));
+  const back=alive.map(c=>({npcId:c.npcId,name:c.name,hp:c.hp,max:c.max,pp:c.pp,ib:c.ib,level:c.level,role:c.role,attacks:c.attacks,picture:c.picture,aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,ally:c.ally})); S.town=S.town||[];
+  for(const b of back){const k=S.town.findIndex(t=>t.npcId===b.npcId); if(k>=0) S.town[k]=Object.assign({},S.town[k],b); else S.town.push(b);}
+  S.town=S.town.filter(t=>!dead.some(d=>d.npcId===t.npcId));
+  S.dead=(S.dead||[]).concat(dead.map(c=>({npcId:c.npcId,name:c.name,role:c.role||"",picture:c.picture||"",aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,when:new Date().toLocaleString()})));
   S={round:0,turn:0,town:S.town,dead:S.dead,list:S.list.filter(c=>c.pc).map(c=>({...c,ini:null,conds:[]})),log:[`Combat ended. ${alive.length} NPC${alive.length===1?"":"s"} back to Planned NPCs with their HP, ${dead.length} added to the death list.`]}; sortList(); render();};
 function confirmEnd(){const b=$("end"); if(b.dataset.armed){delete b.dataset.armed;b.textContent="End combat";return true} b.dataset.armed=1;b.textContent="Sure? Click again";setTimeout(()=>{delete b.dataset.armed;b.textContent="End combat"},2500);return false}
 $("list").onclick=e=>{const el=e.target.closest("[data-a]"); if(!el) return; const box=el.closest(".c"), c=S.list[+box.dataset.i]; const a=el.dataset.a;
   const amt=Math.max(1,c.amt||1);
   if(a==="side"){c.ally=!c.ally; log(`${c.name} is now ${c.ally?"friendly":"hostile"}.`);}
   else if(a==="atkhit"){const t=c.attacks[+el.dataset.k], r=d20(), h=r+(t.hit||0);
+    showNpcRoll(c,"To hit",[r],20,h);
     log(`${c.name} attacks with ${t.name}: to hit ${h} (d20 ${r}${t.hit?(t.hit>0?" + ":" − ")+Math.abs(t.hit):""})${r===20?" CRITICAL":r===1?" MISS":""}.`);}
   else if(a==="atkdmg"){const t=c.attacks[+el.dataset.k], dm=rollDice(t.damage), tot=Math.max(0,dm.total+(t.dmg||0));
+    showNpcRoll(c,"Damage",dm.rolls,dm.faces,tot);
     log(`${c.name} ${t.name} damage: ${tot} (${t.damage}: ${dm.rolls.join(", ")}${t.dmg?(t.dmg>0?" + ":" − ")+Math.abs(t.dmg):""}).`);}
   else if(a==="step"){c.amt=Math.max(1,Math.min(999,(c.amt||1)+(+el.dataset.v)));}
   else if(a==="dmg"){const d=amt; c.hp=Math.max(0,c.hp-d); log(`${c.name} takes ${d} damage. HP ${c.hp}/${c.max}.`); if(c.hp===0) log(`${c.name} is incapacitated.`); sortList();}
   else if(a==="heal"){c.hp=Math.min(c.max,c.hp+amt); sortList(); log(`${c.name} heals ${amt}. HP ${c.hp}/${c.max}.`);}
   else if(a==="cond"){const k=el.dataset.k, i=c.conds.indexOf(k); if(i<0){c.conds.push(k);log(`${c.name} is ${k.toLowerCase()}.`)} else {c.conds.splice(i,1);log(`${c.name} is no longer ${k.toLowerCase()}.`)}}
   else if(a==="ini"){const v=+box.querySelector("[data-amt]").value; if(!isNaN(v)&&box.querySelector("[data-amt]").value!==""){c.ini=v; sortList(); log(`${c.name}'s initiative set to ${v}.`)}}
-  else if(a==="del"){const cur=S.list[S.turn]; S.list.splice(+box.dataset.i,1); S.turn=Math.max(0,cur&&S.list.includes(cur)?S.list.indexOf(cur):Math.min(S.turn,S.list.length-1)); log(`${c.name} removed.`);}
+  else if(a==="del"){clearInterval(npcRolls.get(c.id)?.spin);npcRolls.delete(c.id);const cur=S.list[S.turn]; S.list.splice(+box.dataset.i,1); S.turn=Math.max(0,cur&&S.list.includes(cur)?S.list.indexOf(cur):Math.min(S.turn,S.list.length-1)); log(`${c.name} removed.`);}
   render();};
 function drawParty(){$("partyInfo").textContent=P.length?`${P.length} member${P.length>1?"s":""}: ${P.map(m=>m.character).join(", ")}`:"No party yet. Make one in the Party Manager.";}
 $("pFight").onclick=()=>{try{P=JSON.parse(localStorage.getItem("kos-party")||"[]")}catch(e){} const before=S.list.length; syncParty(); const n=S.list.length-before; drawParty(); log(n?`${n} party member${n>1?"s":""} join the fight.`:"The whole party is already in the fight."); render();};
@@ -218,14 +272,20 @@ function addParty(){let n=0; for(const m of P){ if(!m.character||S.list.some(c=>
   if(n) log(`${n} party member${n>1?"s":""} join the fight.`); render();}
 drawParty();
 // Town fight hand-off from the Location & Random Encounter Generator
-try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"null"); if(q&&q.length){localStorage.removeItem("kos-combat-incoming"); S.town=(S.town||[]).concat(q); log(`${q.length} more NPCs added to Planned NPCs.`);}}catch(e){}
+try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"null"); if(q&&q.length){localStorage.removeItem("kos-combat-incoming"); S.town=(S.town||[]).concat(q.map(ensureNpcId)); log(`${q.length} more NPCs added to Planned NPCs.`);}}catch(e){}
 const RACEART={human:"human",clone:"human",mutant:"human",variant:"human",ascendant:"ascendant",stikrok:"stikrok",aetherin:"aetherin"};
 function npcPic(n){ if(n.picture) return `<img src="${esc(n.picture)}" alt="">`; const a=RACEART[n.race]; if(n.npcType==="Humanoid"&&a) return `<img class="race" src="../../player/art/${a}-${a==="aetherin"?"any":(n.chromosomes||"XY")}.png" alt="">`; return ""; }
 function npcToFighter(n){const body=+((n.aspects||{}).body)||0; return {name:n.name||"NPC",hp:Math.max(1,+n.hp||1),max:Math.max(1,+(n.max||n.hp)||1),pp:Math.max(0,+n.pp||0),ib:n.ib!=null?+n.ib:body,level:+n.level||0,role:n.role||"",
   attacks:(n.attacks||[]).map(t=>({name:t.name||"Attack",hit:+t.hit||0,damage:t.damage||"1d4",dmg:+t.dmg||0,notes:t.notes||""})),picture:n.picture||"",aspects:n.aspects||{},npcType:n.npcType||"",race:n.race||"",chromosomes:n.chromosomes||"",ally:!!n.ally};}
-function joinFight(n){S.list.push(Object.assign({id:Date.now()+Math.random(),ini:null,conds:[],pc:false,amt:1},npcToFighter(n))); log(`${n.name} joins the fight.`); sortList(); render();}
+function joinFight(n,copy=false){
+  const occupied=n.npcId && [...S.list,...(S.town||[]),...(S.dead||[])].some(c=>c.npcId===n.npcId);
+  const npcId=copy||occupied ? crypto.randomUUID() : ensureNpcId(n).npcId;
+  S.list.push(Object.assign({id:Date.now()+Math.random(),npcId,ini:null,conds:[],pc:false,amt:1},npcToFighter(n)));
+  log(`${n.name} joins the fight.`); sortList(); render();
+}
 let NB=[]; try{NB=JSON.parse(localStorage.getItem("kos-npc-bank")||"[]")}catch(e){}
 const saveNB=()=>{try{localStorage.setItem("kos-npc-bank",JSON.stringify(NB))}catch(e){log("The NPC bank is too big to remember after a refresh (pictures take space).")}};
+if(NB.some(n=>!n.npcId)){NB.forEach(ensureNpcId);saveNB();}
 const bkCard=(n,src,i)=>`<div class="bk"><div class="ph">${npcPic(n)}</div><div><b>${esc(n.name)}</b>${n.level?` <span class="sub">lv ${n.level}</span>`:""}<div class="asp">Body ${(n.aspects||{}).body??0} · Mind ${(n.aspects||{}).mind??0} · Spirit ${(n.aspects||{}).spirit??0}</div><button class="sm" data-add="${src}" data-ix="${i}">Add to fight</button><br><button class="sm" data-rm="${src}" data-ix="${i}">Clear</button></div></div>`;
 function drawBanks(){
   const D=S.dead||[]; $("deadList").innerHTML=D.length?D.map(n=>`<div class="bk"><div class="ph">${npcPic(n)}</div><div><b style="text-decoration:line-through">${esc(n.name)}</b><div class="asp">${esc(n.role||"")}${n.when?" · "+esc(n.when):""}</div></div></div>`).join(""):'<div class="empty">Nobody has died yet.</div>';
@@ -234,10 +294,10 @@ function drawBanks(){
   const q=$("bankQ").value.trim().toLowerCase();
   $("bankList").innerHTML=NB.map((n,i)=>[n,i]).filter(([n])=>!q||(n.name||"").toLowerCase().includes(q)).map(([n,i])=>bkCard(n,"bank",i)).join("")||'<div class="empty">No NPCs loaded.</div>';
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-add]"); if(b){const fromTown=b.dataset.add==="town", n=(fromTown?S.town:NB)[+b.dataset.ix]; if(n){ if(fromTown) S.town.splice(+b.dataset.ix,1); joinFight(n);} return}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-add]"); if(b){const fromTown=b.dataset.add==="town", n=(fromTown?S.town:NB)[+b.dataset.ix]; if(n){ if(fromTown) S.town.splice(+b.dataset.ix,1); joinFight(n,!fromTown);} return}
   const r=e.target.closest("[data-rm]"); if(r){const i=+r.dataset.ix; if(r.dataset.rm==="town") S.town.splice(i,1); else {NB.splice(i,1); saveNB();} render(); return}
   if(e.target.id==="deadClear"){S.dead=[];render()}});
-async function loadNPCs(files){let k=0; for(const f of files){ if(!/\.json$/i.test(f.name)) continue; try{const d=JSON.parse(await f.text()); if(d.type&&d.type!=="3mckos-npc") continue; NB=NB.filter(x=>x.name!==d.name); NB.push(d); k++;}catch(x){}}
+async function loadNPCs(files){let k=0; for(const f of files){ if(!/\.json$/i.test(f.name)) continue; try{const d=JSON.parse(await f.text()); if(!d||typeof d!=="object"||Array.isArray(d)||(d.type&&d.type!=="3mckos-npc")) continue; ensureNpcId(d); NB=NB.filter(x=>x.npcId!==d.npcId); NB.push(d); k++;}catch(x){}}
   NB.sort((a,b)=>(a.name||"").localeCompare(b.name||"")); saveNB(); log(`${k} NPC${k===1?"":"s"} added to the NPC bank.`); render();}
 $("bankPick").onclick=()=>$("bankFile").click(); $("bankFile").onchange=e=>{loadNPCs([...e.target.files]); e.target.value=""};
 $("bankQ").oninput=drawBanks;
@@ -254,10 +314,10 @@ let dN=1; const DICE=[["Coin",2],["d4",4],["d6",6],["d8",8],["d10",10],["d12",12
 $("dBtns").innerHTML=DICE.map(([n,f])=>`<button class="sm" data-die="${f}" data-dn="${n}">${n}</button>`).join("");
 $("dMinus").onclick=()=>{dN=Math.max(1,dN-1);$("dN").textContent=dN};$("dPlus").onclick=()=>{dN=Math.min(10,dN+1);$("dN").textContent=dN};
 $("dBtns").onclick=e=>{const b=e.target.closest("[data-die]"); if(!b) return; const f=+b.dataset.die, name=b.dataset.dn, coin=f===2;
-  const roll=()=>Array.from({length:dN},()=>coin?Math.floor(Math.random()*2):1+Math.floor(Math.random()*f));
-  let k=0; const spin=setInterval(()=>{$("dRes").innerHTML=roll().map(v=>`<span class="die">${v}</span>`).join(""); if(++k>=8){clearInterval(spin); show(roll())}},45);
-  function show(r){const hi=Math.max(...r), lo=Math.min(...r), tot=r.reduce((a,b)=>a+b,0);
-    $("dRes").innerHTML=r.map(v=>`<span class="die ${r.length>1&&v===hi?"hi":r.length>1&&v===lo?"lo":r.length===1?"hi":""}">${v}</span>`).join("")+(r.length>1?`<span class="tot">Total ${tot}</span>`:"");
+  const count=dN, roll=()=>Array.from({length:count},()=>coin?Math.floor(Math.random()*2):1+Math.floor(Math.random()*f));
+  animateDice(roll,html=>{$("dRes").innerHTML=html;},()=>show(roll()));
+  function show(r){const tot=r.reduce((a,b)=>a+b,0);
+    $("dRes").innerHTML=diceTiles(r,true)+(r.length>1?`<span class="tot">Total ${tot}</span>`:"");
     log(`Dice: ${r.length}× ${name} → ${r.join(", ")}${r.length>1?` (total ${tot})`:""}.`); render();}};
 render();
 </script>

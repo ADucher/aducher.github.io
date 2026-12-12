@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Simulator · 3MC:KOS</title>
+<link rel="icon" href="../favicon.png">
+<base target="_blank">
+<style>
+@font-face{font-family:Departure;src:url("../player/fonts/DepartureMono-Regular.otf")}
+*{box-sizing:border-box}
+body{background:#050505;color:#eee;margin:0;font:13px Departure,monospace}
+main{max-width:1020px;margin:auto;padding:24px 16px}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{color:#aaa;font-size:11px;letter-spacing:.08em}
+button,a,select{background:#080808;color:#eee;border:1px solid #777;padding:9px 14px;font:inherit;text-decoration:none;cursor:pointer}
+button:hover,a:hover,button:focus-visible{background:#eee;color:#111}
+h1{font-size:clamp(22px,5vw,40px);text-transform:uppercase;margin:24px 0 16px}
+svg{display:block;width:100%;background:#000;border:1px solid #404040;cursor:crosshair}
+footer{padding:12px 0;border-bottom:1px solid #333;flex-wrap:wrap}output{color:#c0c0c0}
+p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:hover text{text-decoration:underline} svg text{paint-order:stroke;stroke:#000;stroke-width:2px;stroke-linejoin:round}
+@media(max-width:540px){svg{aspect-ratio:1/1}header{letter-spacing:0}}
+</style>
+<style>
+.era-control{display:flex;align-items:center;gap:10px;margin-bottom:12px}.map-frame{position:relative}
+.cartographer-control{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+#cartographer{appearance:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:1px solid #555;border-radius:0;background:#000;cursor:pointer}
+#cartographer::before{content:"";width:8px;height:8px;box-sizing:border-box;border:1px solid #eee}
+#cartographer:checked{background:#eee;border-color:#eee}
+#cartographer:checked::before{background:#000;border-color:#000}
+#cartographer:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(forced-colors:active){#cartographer{appearance:auto}#cartographer::before{content:none}}
+#orbit-locations{width:max-content;max-width:310px;background:#000e;border:1px solid #aaa;padding:7px;font-size:11px}
+#orbit-locations h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#location-list{display:grid;gap:6px;color:#bbb}
+#location-list a{display:flex;align-items:center;gap:8px;padding:6px;min-height:36px}
+#location-list a span{min-width:0;overflow-wrap:anywhere}
+#travel-event aside{display:grid;gap:6px;background:#000;border:1px solid #aaa;padding:7px;font-size:11px}
+#travel-event a,#travel-event button{text-align:left;padding:7px}
+#event-link{display:flex;align-items:center;gap:7px}
+#event-fuel-alert{color:#ff6666}
+.marker{width:20px;height:20px;border:1px solid #aaa;background:#000;object-fit:contain;flex:none}
+.fuel{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #333;font-size:12px}
+.stepper{display:inline-flex;align-items:stretch;gap:4px;vertical-align:middle}.stepper button{padding:0;width:30px;min-height:34px;border-color:#555}.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fuel input{appearance:textfield;text-align:center;width:4.5em;background:#080808;border:1px solid #777;color:#eee;font:inherit;padding:5px}
+#tank{appearance:none;width:9em;height:1em;vertical-align:middle;border:1px solid #ed6ae4;border-radius:0;background:#180d19}
+#tank::-webkit-meter-bar{height:100%;border:0;border-radius:0;background:#180d19}
+#tank::-webkit-meter-optimum-value,#tank::-webkit-meter-suboptimum-value,#tank::-webkit-meter-even-less-good-value{border-radius:0;background:#ed6ae4}
+#tank::-moz-meter-bar{border-radius:0;background:#ed6ae4}
+</style>
+</head>
+<body><main>
+<header><span>3MC / KINGDOM OF SOL</span><a href="../gm/">◀ GM Tools</a></header>
+<section><h1>Travel Simulator</h1><button id="toggle" type="button">Pause</button></section>
+<label class="era-control">Campaign era <select id="era" disabled></select></label>
+<div class="era-control"><label class="cartographer-control"><input id="cartographer" type="checkbox"> Cartographer</label>
+<output id="course-estimate" hidden></output></div>
+<div class="map-frame"><svg id="chart" viewBox="-330 -258 660 516" aria-label="Top-down navigation chart of Sol">
+<g id="belts" pointer-events="none" aria-hidden="true"></g>
+<g id="tracks" fill="none" stroke="#373737"></g>
+<path id="course" stroke="#9e9e9e" fill="none"/>
+<circle r="17" fill="#000" stroke="#eee"/><text x="19" y="-18" font-size="9" fill="#eee">SUN</text>
+<g id="bodies"></g>
+<path id="ship" d="M 7 0 L -5 -4 L -3 0 L -5 4 Z" fill="#d0d0d0" stroke="#0e0e0e" pointer-events="none"/>
+<foreignObject id="menu-anchor" width="148" height="160" style="display:none;pointer-events:none">
+<aside style="pointer-events:auto" id="orbit-locations" aria-labelledby="location-heading">
+<h2 id="location-heading"></h2><div id="location-list"></div>
+</aside>
+</foreignObject>
+<foreignObject id="travel-event" width="166" height="92" style="display:none">
+<aside aria-label="Travel discovery">
+<strong id="event-fuel-alert" hidden>OUT OF FUEL</strong>
+<a id="event-link" target="_blank" rel="noopener"></a>
+<button id="continue-travel" type="button">Continue travel</button>
+</aside>
+</foreignObject>
+</svg>
+</div>
+<footer><span>CREW SHIP</span><output id="status"></output></footer>
+<div class="fuel">
+<span><label for="tank">Vesperite tank</label> <meter id="tank" min="0" max="20" value="20" low="4" optimum="20"></meter> <b id="remaining">20.00</b> / <span class="stepper"><button type="button" data-delta="-1" aria-label="Decrease tank capacity">−</button><input id="capacity" aria-label="Tank capacity in liters" type="number" min="0.01" step="any" value="20" required><button type="button" data-delta="1" aria-label="Increase tank capacity">+</button></span> L</span>
+<button id="refill" type="button" disabled>Refill tank</button>
+<span id="fuel-warning" role="status"></span>
+<span><label for="burn-rate">Consumption</label> <span class="stepper"><button type="button" data-delta="-1" aria-label="Decrease consumption">−</button><input id="burn-rate" type="number" min="0" step="any" value="10" required><button type="button" data-delta="1" aria-label="Increase consumption">+</button></span> Vesperite Liters / 100 Astrometers</span>
+<span>Distance <b id="distance">0.00</b> Astrometers</span>
+<span>Fuel used <b id="liters">0.00</b> L</span>
+</div>
+<p>Each course dash marks 1 Astrometer. Click open space to set a course, or select a planet to enter orbit.</p>
+</main><script type="module" src="travel.js"></script><footer style="display:block;border:0;text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4</footer>
+</body>
+</html>

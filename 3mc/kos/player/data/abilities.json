@@ -751,52 +751,7 @@
    "desc": "Aimed shots at long and extreme range with quadruple advantage."
   },
   {
-   "id": "thick-skin-1",
-   "name": "Thick Skin I",
-   "category": "Defense & Survival",
-   "where": "Dojo",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "stamina": 2
-    }
-   },
-   "desc": "+1 Armor Potential (AP)."
-  },
-  {
-   "id": "thick-skin-2",
-   "name": "Thick Skin II",
-   "category": "Defense & Survival",
-   "where": "Dojo",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "stamina": 4
-    },
-    "abilities": [
-     "thick-skin-1"
-    ]
-   },
-   "desc": "+2 Armor Potential (AP)."
-  },
-  {
-   "id": "thick-skin-3",
-   "name": "Thick Skin III",
-   "category": "Defense & Survival",
-   "where": "Dojo",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "stamina": 6
-    },
-    "abilities": [
-     "thick-skin-2"
-    ]
-   },
-   "desc": "+3 Armor Potential (AP)."
-  },
-  {
-   "id": "quick-reflexes-1",
+   "id": "evasion-1",
    "name": "Quick Reflexes I",
    "category": "Defense & Survival",
    "where": "Dojo",
@@ -806,10 +761,10 @@
      "agility": 2
     }
    },
-   "desc": "+1 Evasion Potential (EP)."
+   "desc": "+2 Evasion Potential (EP)."
   },
   {
-   "id": "quick-reflexes-2",
+   "id": "evasion-2",
    "name": "Quick Reflexes II",
    "category": "Defense & Survival",
    "where": "Dojo",
@@ -819,26 +774,10 @@
      "agility": 4
     },
     "abilities": [
-     "quick-reflexes-1"
+     "evasion-1"
     ]
    },
-   "desc": "+2 Evasion Potential (EP)."
-  },
-  {
-   "id": "quick-reflexes-3",
-   "name": "Quick Reflexes III",
-   "category": "Defense & Survival",
-   "where": "Dojo",
-   "cost": 1,
-   "req": {
-    "scores": {
-     "agility": 6
-    },
-    "abilities": [
-     "quick-reflexes-2"
-    ]
-   },
-   "desc": "+3 Evasion Potential (EP)."
+   "desc": "Adds another 2 EP, for a total Quick Reflexes bonus of +4 EP."
   },
   {
    "id": "armor-training-1",

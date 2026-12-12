@@ -12,6 +12,16 @@
   "Inn"
  ],
  "styles": {
+  "stikrok": {
+   "single": [
+    "Siko", "Kossik", "Iskor", "Oskis", "Sokri", "Kiros", "Skossi", "Kosrik", "Iksor", "Siskon", "Osrik", "Kisko",
+    "Sikor", "Roskik", "Sokiss", "Kosit", "Toski", "Kossir", "Skiron", "Orsik", "Kiskor", "Sokran", "Kirosk", "Issoki",
+    "Siskor", "Kossin", "Oskiri", "Skoriss", "Kisrok", "Isokor", "Sokrek", "Oskrit", "Kirsok", "Sokir", "Krostik", "Iksori",
+    "Kostri", "Skorik", "Sikros", "Kossi", "Kisori", "Sorkis", "Krosik", "Istrik", "Korsk", "Sikrot", "Oskarin", "Rikos",
+    "Kistok", "Stiros", "Soktin", "Koskar", "Skrion", "Kisron", "Ossik", "Kostik", "Skirro", "Kirosin", "Sorko", "Oskor",
+    "Sikron", "Kostrin", "Skorit", "Osskir", "Iksot", "Sorkin", "Skessi", "Kistor", "Sikris", "Oskivo", "Rokiss", "Kessikor"
+   ]
+  },
   "drs": {
    "label": "Democratic Republic of Sol",
    "style": "American, broad mix",

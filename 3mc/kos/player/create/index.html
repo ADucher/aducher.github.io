@@ -190,6 +190,7 @@ body.dragging{user-select:none;cursor:grabbing}
 <div class="wrap" id="app"><div class="empty">Loading…</div></div>
 <div class="bar"><div class="in" id="bar"></div></div>
 <div class="toast" id="toast"></div>
+<script src="../fire-rate.js"></script>
 <script>
 "use strict";
 /* ===== Rules (same as the character manager) ===== */
@@ -200,7 +201,7 @@ const ASPECTS = {
 };
 const STAT_DESC = {
   body:"Physical speed, toughness and power.", mind:"Senses, knowledge and mental strength.", spirit:"Personality, faith and luck.",
-  agility:"Speed, reflexes and aim. Hits with Light and Medium weapons, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Hits with Heavy and Colossal weapons, carrying, Armor Potential.",
+  agility:"Speed, reflexes and aim. Hits with Light and Medium weapons, dodging, driving.", stamina:"Endurance. Adds to HP and movement.", strength:"Raw power. Hits with Heavy and Colossal weapons, and carrying.",
   awareness:"Noticing things. Senses, spotting danger, aiming at range.", insight:"Understanding. Reading people, maps and tech.", resilience:"Mental toughness. Resisting fear, pain and control.",
   charisma:"Persuading, leading and deceiving.", conviction:"Faith and resolve. Oaths and holding your ground.", fortune:"Luck. When chance decides."
 };
@@ -631,7 +632,12 @@ const WEALTH=[["Broke",80,"a basic weapon or a +1 chestplate"],["Poor",180,""],[
 let NAMES=null; fetch("../../gm/data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d.styles||null}).catch(()=>{});
 const NAME_STYLE={"fac-hokushin-security":"hokushin","fac-social-communist-federation":"scf","fac-red-army-of-sol":"scf","fac-democratic-republic-of-sol":"drs","fac-united-companies-conglomeration":"ucc","fac-star-base-ii":"ucc","fac-corven-applied-science":"ucc","fac-national-fascist-powers":"nfp","fac-fascist":"nfp","fac-other-company":"ucc","fac-state-vigilance":"scf","fac-ice-wranglers":"ucc","fac-the-gentlemen":"knos","fac-space-pirates":"breakline","fac-seedline":"breakline","fac-children-of-the-hollow":"breakline","fac-liberation-front-of-sol":"breakline","fac-the-insurgency":"breakline","fac-kingdom-of-sol":"knos"};
 function nameStyleOf(f){for(let k=0;f&&k<10;k++){if(NAME_STYLE[f.id]) return NAME_STYLE[f.id]; f=DATA.factions.find(x=>x.id===f.parent);} return "drs";}
-function randomName(){if(!NAMES) return st.name; const S=NAMES[nameStyleOf(st.faction)]||NAMES.drs, r=a=>a[Math.floor(Math.random()*a.length)]; return `${r(S.first)} ${r(S.last)}`;}
+function randomName(){
+  if(!NAMES) return st.name;
+  const style=st.race?.id==="stikrok"||st.faction?.id==="fac-stikrok-empire" ? "stikrok" : nameStyleOf(st.faction);
+  const S=NAMES[style]||NAMES.drs, r=a=>a[Math.floor(Math.random()*a.length)];
+  return S.single ? r(S.single) : `${r(S.first)} ${r(S.last)}`;
+}
 function stepBudget(){
   return `<section class="step"><h2><span class="n">04</span> Net worth</h2>
   <div class="dim small" style="margin-bottom:8px">Your GM gives you a starting net worth in grams of gold. You spend it in the next tabs on weapons, gear and money (bills, Gold, IOUs, ETH Sticks). What you buy keeps its value, so your net worth stays the same: you only choose what it's made of.</div>
@@ -644,7 +650,6 @@ function stepBudget(){
 const STAT_OPTS=[...Object.keys(ASPECTS).map(a=>({value:a,label:ASPECTS[a].label+" (Aspect)"})),...Object.keys(SCORE_LABEL).map(s=>({value:s,label:SCORE_LABEL[s]}))];
 const statName = k => ASPECTS[k]?ASPECTS[k].label:SCORE_LABEL[k]||k;
 const TIERS=[["Common","#f2f2f2"],["Uncommon","#4caf50"],["Rare","#3d7bff"],["Epic","#a259ff"],["Legendary","#e0b04a"],["Mythic","#6fd8ff"]];
-const WTYPES=["Melee","Medium range","Long range","Extreme range","Shield"];
 const isRanged = w => w.type!=="Melee"&&w.type!=="Shield";
 const DIE_LADDER=["1d4","1d6","1d8","1d10","1d12","2d8","2d10"];
 function weaponDie(size,type){ if(type==="Shield") return "1d4";
@@ -652,9 +657,11 @@ function weaponDie(size,type){ if(type==="Shield") return "1d4";
 function wDmgText(w){const z=WSIZES[w.size]; if(!z) return "";
   const die=weaponDie(w.size,w.type), st_=z.mod.toLowerCase(), m=sc(st_), t=+w.tier||0, tot=m+t;
   return `<b>${die}${tot?(tot>0?"+":"−")+Math.abs(tot):""}</b> <span class="dim">(${w.type==="Shield"?"shields always 1d4":`${w.size} ${(w.type||"").toLowerCase()} ${die}`}, ${z.mod} ${m>=0?"+":"−"}${Math.abs(m)}${t?`, tier +${t}`:""})</span>`;}
-const WSIZES={Light:{weight:500,volume:1,frame:"fast",dp:1,mod:"Agility"},Medium:{weight:1500,volume:6,frame:"mid",dp:2,mod:"Agility"},Heavy:{weight:3000,volume:10,frame:"strong",dp:3,mod:"Strength"},Colossal:{weight:6000,volume:20,frame:"ultra",dp:4,mod:"Strength"}};
+const WSIZES={Light:{weight:500,volume:1,frame:"fast",mod:"Agility"},Medium:{weight:1500,volume:6,frame:"mid",mod:"Agility"},Heavy:{weight:3000,volume:10,frame:"strong",mod:"Strength"},Colossal:{weight:6000,volume:20,frame:"ultra",mod:"Strength"}};
 /* Prices (KoS Weapon/Armor Prices sheets) */
 const PRICE={size:{Light:10,Medium:20,Heavy:40,Colossal:80},type:{"Melee":1,"Medium range":1.5,"Long range":2,"Extreme range":3,"Shield":1},tierX:2,armor:20};
+const armorModifierMax=slot=>slot==="torso"?4:2;
+const armorModifier=(slot,value)=>Math.max(0,Math.min(armorModifierMax(slot),Math.trunc(+value||0)));
 const ARMOR_KG=slot=>slot==="torso"?4:2, ARMOR_VOL=slot=>slot==="torso"?2:1;
 const haggle=()=>tierOf("haggler")*0.1;
 const r2=n=>Math.round(n*100)/100;
@@ -663,7 +670,7 @@ const aList=a=>!(+a.tier)?0:PRICE.armor*(a.slot==="torso"?2:1)*Math.pow(PRICE.ti
 const pay=list=>r2(list*(1-haggle()));
 const priceNote=list=>{const h=tierOf("haggler");return `<div class="small" style="margin-top:4px">Price <b id="%ID%">${fmtG(pay(list))}</b> g of gold${h?` <span class="dim">(Haggler ${"I".repeat(h)}: −${h*10}% off ${fmtG(r2(list))} g)</span>`:""}</div>`};
 const fld=(l,inp)=>`<div class="lbl">${l}</div><div class="row">${inp}</div>`;
-const tierChips=(kind,i,cur,names)=>`<div class="row tiers">${TIERS.map(([n,c],k)=>`<button class="sm tier ${cur===k?"on":""}" style="--tc:${c}" data-act="${kind}tier" data-i="${i}" data-v="${k}">${names?n:"+"+k}</button>`).join("")}</div>`;
+const tierChips=(kind,i,cur,names,max=TIERS.length-1)=>`<div class="row tiers">${TIERS.slice(0,max+1).map(([n,c],k)=>`<button class="sm tier ${cur===k?"on":""}" style="--tc:${c}" data-act="${kind}tier" data-i="${i}" data-v="${k}">${names?n:"+"+k}</button>`).join("")}</div>`;
 function syncAmmo(){for(const w of st.weapons){const a=(w.ammo||"").trim();if(isRanged(w)&&a&&!(a in st.ammo)){st.ammo[a]=0;st.ammoInfo[a]={weight:0,volume:0};}}}
 const ammoW = () => Object.entries(st.ammo).reduce((t,[a,n])=>t+n*(+(st.ammoInfo[a]||{}).weight||0),0);
 const ammoV = () => Object.entries(st.ammo).reduce((t,[a,n])=>t+n*(+(st.ammoInfo[a]||{}).volume||0),0);
@@ -688,15 +695,15 @@ function stepWeapons(){
     ${(()=>{const why=w.equipped?"":equipBlock(st.weapons,i,id=>st.abilities.includes(id),sc("strength")),u=untrained(w,id=>st.abilities.includes(id));return why||u?`<div class="small" style="margin-top:4px">${why?`<span class="dim">${esc(why)}</span>`:""}${why&&u?` · `:""}${u?`<span class="warn">no proficiency: disadvantage</span>`:""}</div>`:""})()}
     <textarea class="wf" data-i="${i}" data-f="desc" placeholder="Description" style="min-height:44px;margin-top:6px">${esc(w.desc||"")}</textarea>
     <div class="lbl">Type</div><div class="row">${WTYPES.map(x=>`<button class="sm ${w.type===x?"on":""}" data-act="wtype" data-i="${i}" data-v="${x}">${x}</button>`).join("")}</div>
-    <div class="lbl">Size</div><div class="row">${Object.keys(WSIZES).map(x=>`<button class="sm ${w.size===x?"on":""}" data-act="wsize" data-i="${i}" data-v="${x}">${x}</button>`).join("")}</div>
+    ${isRanged(w)?`<div class="dim small">Range: ${weaponRange(w)}</div>`:""}<div class="lbl">Size</div><div class="row">${Object.keys(WEAPON_DP[w.type]).map(x=>`<button class="sm ${w.size===x?"on":""}" data-act="wsize" data-i="${i}" data-v="${x}">${x}</button>`).join("")}</div>
     <div class="lbl">Weight &amp; volume</div><div class="small">${fmtG(w.weight)} g · ${fmtG(w.volume)} L <span class="dim">(set by the size)</span></div>
     ${priceNote(wList(w)).replace("%ID%","wp"+i)}
-    ${w.type==="Shield"?`<div class="dim small" style="margin-top:4px">Using a shield needs the melee proficiency of its size (Light buckler, Medium round shield, Heavy tower shield, Colossal wall shield). A weapon and a shield, or two shields, need the melee Dual Wield of the shield's size. Shield attacks are bashes: they knock the target Prone and deal your CQC damage. Shield Proficiency doubles its DP, and each tier adds +1 DP.</div>`:""}<div class="dim small" style="margin-top:4px;${w.type==="Shield"?"display:none":""}">Damage modifier: <b style="color:var(--fg)">${WSIZES[w.size].mod}</b> <span class="dim">(Light and Medium use Agility, Heavy and Colossal use Strength)</span></div>
+    ${w.type==="Shield"?`<div class="dim small" style="margin-top:4px">Using a shield needs the melee proficiency of its size (Light buckler, Medium round shield, Heavy tower shield, Colossal wall shield). A weapon and a shield, or two shields, need the melee Dual Wield of the shield's size. ${SHIELD_RULES}</div>`:""}<div class="dim small" style="margin-top:4px;${w.type==="Shield"?"display:none":""}">Damage modifier: <b style="color:var(--fg)">${WSIZES[w.size].mod}</b> <span class="dim">(Light and Medium use Agility, Heavy and Colossal use Strength)</span></div>
     <div class="lbl">Damage</div><div class="small">${wDmgText(w)}</div>
-    <div class="lbl">Defensive Potential (DP)</div><div class="small"><b>${wDP(w)}</b> <span class="dim">(size ${WSIZES[w.size].dp}${DP_TYPE[w.type]?` ${DP_TYPE[w.type]} for ${w.type.toLowerCase()}`:""}${w.type==="Shield"?`${st.abilities.includes("shield")?", ×2 Shield Proficiency":""}${w.tier?`, +${w.tier} tier`:""}`:""})</span></div>
-      <div class="row" style="margin-top:6px">${!isRanged(w)?"":`<button class="sm ${w.precision?"on":""}" data-act="wprec" data-i="${i}">${w.precision?"■":"□"} Precision type</button><span class="dim small">can't be dual wielded</span>`}</div>
+    <div class="lbl">Defensive Potential (DP)</div><div class="small"><b>${wDP(w)}</b> <span class="dim">(base ${baseDP(w)}${w.type==="Shield"?`${st.abilities.includes("shield")?", ×2 Shield Proficiency":""}`:""})</span></div>
+      <div class="row" style="margin-top:6px">${!canPrecision(w)?"":`<button class="sm ${w.precision?"on":""}" data-act="wprec" data-i="${i}">${w.precision?"■":"□"} Precision type (+50 m max range)</button><span class="dim small">can't be dual wielded</span>`}</div>
     ${isRanged(w)?`<div class="lbl">Ammo type</div><input class="wf" data-i="${i}" data-f="ammo" value="${esc(w.ammo||"")}" placeholder="e.g. 9mm, energy cell" style="width:100%">
-      ${fld("Mag capacity (rounds)",`<input type="number" min="0" step="1" class="wf" data-i="${i}" data-f="mag" value="${w.mag||""}" placeholder="0" style="width:110px;text-align:right">`)}`:""}
+      ${fld("Fire rate (hit rolls per turn)",`<select class="wf" data-i="${i}" data-f="fireRate">${fireRateOptions(w)}</select>`)}`:""}
     <div class="lbl">Modifier (adds to hit and damage)</div>${tierChips("w",i,w.tier,false)}
     <div class="lbl">Stat modifiers</div>
     ${(w.mods||[]).map((m,j)=>`<div class="row" style="margin-bottom:6px">${dropdown(`wm-${i}-${j}`,m.stat,STAT_OPTS)}
@@ -711,11 +718,10 @@ function stepWeapons(){
 }
 const ASLOTS=[["head","Head"],["torso","Torso"],["arms","Arms"],["legs","Legs"]];
 const PROF=w=>w.type==="Shield"?{Light:"small-melee",Medium:"medium-melee",Heavy:"heavy-melee",Colossal:"colossal-melee"}[w.size]:(w.type==="Melee"?{Light:"small-melee",Medium:"medium-melee",Heavy:"heavy-melee",Colossal:"colossal-melee"}:{Light:"light-ranged",Medium:"medium-ranged",Heavy:"heavy-ranged",Colossal:"colossal-ranged"})[w.size];
-const DP_TYPE={"Melee":0,"Medium range":-1,"Long range":-1,"Extreme range":-2,"Shield":0};
-const baseDP=w=>Math.max(0,WSIZES[w.size].dp+(DP_TYPE[w.type]||0));
-const wDP=w=>{const b=baseDP(w);return w.type==="Shield"?b*(st.abilities.includes("shield")?2:1)+(+w.tier||0):b;};
-const aAP=a=>(+a.tier||0)*(a.slot==="torso"?2:1);
-const ppAP=()=>scP("strength")+st.armors.reduce((t,a)=>t+aAP(a),0)+tierOf("thick-skin");
+const baseDP=w=>WEAPON_DP[w.type][w.size];
+const wDP=w=>weaponDP(w,st.abilities.includes("shield"));
+const aAP=a=>armorModifier(a.slot,a.tier);
+const ppAP=()=>Math.min(11,1+st.armors.reduce((t,a)=>t+aAP(a),0));
 /* ===== Equip: what's in your hands ===== */
 const EQ_SZ={Light:"Small",Medium:"Medium",Heavy:"Heavy",Colossal:"Colossal"};
 const isMeleeLike = w => w.type==="Melee"||w.type==="Shield";
@@ -753,16 +759,16 @@ function eqDPParts(list,dpOf,label){ // equipped: every equipped weapon's and sh
 const DUAL={Light:"dual-small",Medium:"dual-medium",Heavy:"dual-heavy",Colossal:"dual-colossal"};
 const wLabel=w=>w.name||(w.type==="Shield"?w.size+" shield":w.size+" "+w.type.toLowerCase()+" weapon");
 function dpParts(){return eqDPParts(st.weapons,wDP,w=>esc(wLabel(w)));}
-const ppDP=()=>dpParts().total;
-const ppEP=()=>scP("agility")+tierOf("quick-reflexes");
+const ppDP=()=>Math.min(11,1+dpParts().total);
+const ppEP=()=>Math.min(11,1+scP("agility")+2*tierOf("evasion"));
 function stepPP(){
   const row=(k,full,v,by,pur,id,top)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line,#333);${top?"border-top:2px solid var(--fg);":""}"><div class="row" style="justify-content:space-between"><span><b>${k}</b> ${full}</span><b class="num" ${id?`id="${id}"`:""} style="font-size:18px">${v}</b></div><div class="dim small" style="margin-top:4px">Determined by: ${by}</div><div class="dim small">Purpose: ${pur}</div></div>`;
   return `<section class="step"><h2><span class="n">06</span> Protection</h2>
   <div class="dim small" style="margin-bottom:8px">AP is passive protection, EP is reactive protection, and DP is protection from the equipment you wield.</div>
-  ${row("AP","Armor Potential",ppAP(),"Strength and equipped armor","Absorbing incoming attacks","ppap")}
-  ${row("DP","Defensive Potential",ppDP(),"Equipped weapon and weapon proficiency"+(dpParts().text?`<br><span style="color:var(--fg)">${dpParts().text}</span>`:""),"Deflecting incoming attacks")}
-  ${row("EP","Evasion Potential",ppEP(),"Agility, size and mobility","Evading incoming attacks")}
-  ${row("PP","Protection Potential",ppAP()+ppDP()+ppEP(),`AP ${ppAP()} + DP ${ppDP()} + EP ${ppEP()}`,"All your protection added up","",true)}
+  ${row("AP","Armor Potential",ppAP(),"1 starting AP + armor (maximum 11)","Absorbing incoming attacks","ppap")}
+  ${row("DP","Defensive Potential",ppDP(),"1 starting DP + equipped weapon DP (maximum 11)"+(dpParts().text?`<br><span style="color:var(--fg)">${dpParts().text}</span>`:""),"Deflecting incoming attacks")}
+  ${row("EP","Evasion Potential",ppEP(),"1 starting EP + Agility + ability bonuses (maximum 11)","Evading incoming attacks")}
+  ${row("PP","Protection Potential",ppAP()+ppDP()+ppEP(),`AP ${ppAP()} + DP ${ppDP()} + EP ${ppEP()}`,"Maximum 33 PP","",true)}
   ${st.weapons.length?`<div class="lbl">Equip</div>${st.weapons.map((w,i)=>{const why=equipBlock(st.weapons,i,id=>st.abilities.includes(id),sc("strength"));return `<div class="row small" style="margin:3px 0">${w.equipped?`<button class="sm on" data-act="weq" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="weq" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`}<span>${esc(wLabel(w))} · DP ${wDP(w)}${untrained(w,id=>st.abilities.includes(id))?` · <span class="warn">no proficiency: disadvantage</span>`:""}</span>${!w.equipped&&why?`<span class="dim">${esc(why)}</span>`:""}</div>`}).join("")}`:`<div class="dim small" style="margin-top:8px">No weapons yet: add them in the Weapons tab to equip them.</div>`}
   <div class="lbl">Armor</div>
   <div class="wallet">${ASLOTS.map(([k,lbl])=>{const i=st.armors.findIndex(a=>a.slot===k),a=st.armors[i];
@@ -771,10 +777,10 @@ function stepPP(){
     <div class="lbl" style="margin-top:0">${lbl}</div><div class="row"><input class="grow af" data-i="${i}" data-f="name" value="${esc(a.name)}" placeholder="${lbl} armor name" style="width:100%"></div>
     <div class="row" style="margin-top:6px"><button class="sm" data-act="adel" data-i="${i}">Remove</button></div>
     <textarea class="af" data-i="${i}" data-f="desc" placeholder="Description" style="min-height:44px;margin-top:6px">${esc(a.desc||"")}</textarea>
-    <div class="lbl">Modifier (adds AP)</div>${tierChips("a",i,a.tier||0,false)}
+    <div class="lbl">Modifier (adds AP)</div>${tierChips("a",i,armorModifier(a.slot,a.tier),false,armorModifierMax(a.slot))}
     ${!(+a.tier)?`<div class="dim small" style="margin-top:6px">+0 is clothes: no AP, no weight, no volume, no price.</div>`:`${fld("Weight (kg)",`<input type="number" step="0.5" min="0.5" class="af" data-i="${i}" data-f="kg" value="${(+a.weight||0)/1000}" style="width:110px;text-align:right">`)}
     <div class="lbl">Volume</div><div class="small">${(+a.volume||0)/1000} m³</div>
-    <div class="dim small" style="margin-top:6px">AP ${aAP(a)} (only the modifier gives AP${a.slot==="torso"?", doubled on the torso":""}). Each kg under ${ARMOR_KG(a.slot)} kg counts as +1 tier on the price, each kg over as −1 tier.</div>
+    <div class="dim small" style="margin-top:6px">AP ${aAP(a)} (1 AP per modifier point). Each kg under ${ARMOR_KG(a.slot)} kg counts as +1 tier on the price, each kg over as −1 tier.</div>
     ${priceNote(aList(a)).replace("%ID%","ap"+i)}`}
   </div>`}).join("")}</div>
   ${carryLine()}
@@ -916,10 +922,10 @@ function build(){
     mods:mods(),
     abilities:st.abilities.map(id=>{const a=abil(id);return {id,name:a.name,pts:a.cost,note:a.desc,where:a.where||""}}),
     hp:hpOf(), vesperite:0, resources:[], conditions:[],
-    weapons:[{id:"",name:"Unarmed",frame:"unarmed",die:"1d4-1",dp:1,ap:0,ep:0,hit:0,dmgBonus:0,equipped:!st.weapons.some(w=>w.equipped)},
+    weapons:[{id:"",name:"Unarmed",frame:"unarmed",die:"1d4-1",dp:0,ap:0,ep:0,hit:0,dmgBonus:0,equipped:!st.weapons.some(w=>w.equipped)},
       ...st.weapons.map(w=>{const F={fast:["1d4",2],mid:["1d6",5],strong:["1d12",6],ultra:["2d8",8]}[WSIZES[w.size].frame];
         return {id:"",name:w.name||(w.type==="Shield"?`${w.size} shield`:`${w.size} ${w.type.toLowerCase()} weapon`),frame:WSIZES[w.size].frame,die:weaponDie(w.size,w.type),dp:wDP(w),ap:0,ep:0,hit:0,dmgBonus:0,equipped:!!w.equipped,precision:!!w.precision,
-          type:w.type,size:w.size,desc:w.desc||"",mods:(w.mods||[]).filter(m=>m.value).map(m=>({...m})),worth:pay(wList(w)),weight:+w.weight||0,volume:+w.volume||0,ammo:isRanged(w)?(w.ammo||"").trim():"",mag:isRanged(w)?(+w.mag||0):0,tier:w.tier}})],
+          type:w.type,size:w.size,desc:w.desc||"",mods:(w.mods||[]).filter(m=>m.value).map(m=>({...m})),worth:pay(wList(w)),weight:+w.weight||0,volume:+w.volume||0,ammo:isRanged(w)?(w.ammo||"").trim():"",fireRate:isRanged(w)?fireRate(w):0,tier:w.tier}})],
     armor:{name:st.armors.map(a=>a.name).filter(Boolean).join(" + "),ap:st.armors.reduce((t,a)=>t+aAP(a),0),ep:0}, armors:st.armors.map(a=>({slot:a.slot,name:a.name||"Armor",desc:a.desc||"",weight:+a.weight||0,volume:+a.volume||0,ap:0,tier:a.tier||0,worth:pay(aList(a))})), debt:debtInfo(), portrait:st.portrait||"", pp:{ap:ppAP(),dp:ppDP(),ep:ppEP()}, items:[...st.items.map(x=>({...x})),
       ...st.gear.map(g=>({id:"",name:g.name||"Item",desc:g.desc,qty:1,weight:+g.weight||0,volume:+g.volume||0,worth:+g.worth||0,tier:g.tier})),
       ...Object.entries(st.ammo).map(([a,n])=>({id:"",name:a,desc:"Ammo",qty:n,weight:+(st.ammoInfo[a]||{}).weight||0,volume:+(st.ammoInfo[a]||{}).volume||0,ammo:true}))], effects:[], techniques:[], notes:st.notes, log:[],
@@ -988,13 +994,13 @@ function act(el){
     case "wmadd": {const w=st.weapons[+el.dataset.i];(w.mods=w.mods||[]).push({stat:"agility",value:1});break}
     case "wmdel": st.weapons[+el.dataset.i].mods.splice(+el.dataset.j,1); break;
     case "wmv": {const m=st.weapons[+el.dataset.i].mods[+el.dataset.j];m.value=clamp(m.value+v,-10,10);break}
-    case "wtype": {const w=st.weapons[+el.dataset.i]; w.type=el.dataset.v; if(!isRanged(w)) w.precision=false; if(!WSIZES[w.size]) w.size="Medium"; syncAmmo(); break}
+    case "wtype": {const w=st.weapons[+el.dataset.i]; setWeaponType(w,el.dataset.v); w.weight=WSIZES[w.size].weight; w.volume=WSIZES[w.size].volume; syncAmmo(); break}
     case "wsize": {const w=st.weapons[+el.dataset.i];w.size=el.dataset.v;w.weight=WSIZES[w.size].weight;w.volume=WSIZES[w.size].volume;break}
     case "wtier": st.weapons[+el.dataset.i].tier=v; break;
     case "weq": equipToggle(st.weapons,+el.dataset.i); break;
     case "wprec": {const w=st.weapons[+el.dataset.i];w.precision=!w.precision;break}
     case "aadd": {const k=el.dataset.slot,t=k==="torso";st.armors.push({slot:k,name:"",desc:"",weight:0,volume:0,tier:0});break}
-    case "atier": {const a=st.armors[+el.dataset.i],was=+a.tier||0;a.tier=v;if(!v){a.weight=0;a.volume=0}else if(!was){a.weight=ARMOR_KG(a.slot)*1000;a.volume=ARMOR_VOL(a.slot)*1000}break}
+    case "atier": {const a=st.armors[+el.dataset.i],was=+a.tier||0;a.tier=armorModifier(a.slot,v);if(!a.tier){a.weight=0;a.volume=0}else if(!was){a.weight=ARMOR_KG(a.slot)*1000;a.volume=ARMOR_VOL(a.slot)*1000}break}
     case "adel": st.armors.splice(+el.dataset.i,1); break;
     case "gadd": st.gear.push({name:"",desc:"",weight:0,volume:0,worth:0,tier:0}); break;
     case "gdel": st.gear.splice(+el.dataset.i,1); break;
@@ -1066,7 +1072,7 @@ document.addEventListener("change",e=>{const t=e.target; if(t.classList&&/^(af|g
 document.addEventListener("input",e=>{ setTimeout(refreshCarry,0);
   const t=e.target;
   if(t.id==="facFilter"){st.facFilter=t.value;const p=t.selectionStart;render();const n=$("facFilter");n.focus();n.setSelectionRange(p,p);return}
-  if(t.classList&&t.classList.contains("wf")){const w=st.weapons[+t.dataset.i],f=t.dataset.f;w[f]=(["weight","volume","worth","dp","mag"].includes(f))?(+t.value||0):t.value;if(f==="worth") updLeft();return}
+  if(t.classList&&t.classList.contains("wf")){const w=st.weapons[+t.dataset.i],f=t.dataset.f;w[f]=(["weight","volume","worth","dp","fireRate"].includes(f))?(+t.value||0):t.value;if(f==="worth") updLeft();return}
   if(t.classList&&t.classList.contains("af")){const a=st.armors[+t.dataset.i],f=t.dataset.f;if(f==="kg"){a.weight=Math.max(0.5,+t.value||0)*1000;const x=$("ap"+t.dataset.i);if(x)x.textContent=fmtG(pay(aList(a)));updLeft();} else a[f]=t.value;return}
   if(t.classList&&t.classList.contains("gf")){const g=st.gear[+t.dataset.i],f=t.dataset.f;g[f]=(["weight","volume","worth"].includes(f))?(+t.value||0):t.value;if(f==="worth"){const b=$("bleft");if(b){b.textContent=fmtG(budgetLeft());b.classList.toggle("bad",budgetLeft()<0);const sp=$("bspent");if(sp)sp.textContent=fmtG(netWorth())}renderBar();}return}
   if(t.classList&&t.classList.contains("ammoi")){const a=t.dataset.a;st.ammoInfo[a]=st.ammoInfo[a]||{weight:0,volume:0};st.ammoInfo[a][t.dataset.f]=+t.value||0;return}
@@ -1096,6 +1102,6 @@ Promise.all(["races","factions","abilities","chromosomes","eras","currencies","i
     render();
   }).catch(e=>{$("app").innerHTML=`<div class="empty bad">Could not load the data files (${esc(e.message)}).</div>`});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.3.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.4</footer>
 </body>
 </html>

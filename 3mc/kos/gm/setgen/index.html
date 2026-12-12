@@ -18,6 +18,11 @@ header h1{margin:4px 0 0;font-size:22px;letter-spacing:.06em;text-transform:uppe
 .panel{border:1px solid var(--line);padding:14px;margin-bottom:16px}
 .lbl{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.faction-picker{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:12px}
+.faction-picker .chips{margin-bottom:0}
+button.random{margin-left:auto;min-width:155px;min-height:44px;background:var(--fg);color:var(--bg);font-size:16px}
+button.random:hover{background:var(--bg);color:var(--fg)}
+button.random:disabled{opacity:.5;cursor:default}
 .facs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .fac{display:flex;gap:10px;align-items:center;text-align:left;font-size:13px}
 .fac img,.fac .ph{width:42px;height:42px;object-fit:contain;flex:none}
@@ -61,14 +66,20 @@ button.kind{display:inline-flex;align-items:center}
 <body>
 <div class="wrap">
 <a class="sitebk" href="../" style="margin-bottom:12px">◀ Back</a>
+<a class="sitebk" id="travel-link" href="../../travel/" style="display:none">Travel Simulator</a>
 <header>
   <div class="k">Kingdom of Sol · Galactic Archives · GM Tools</div>
-  <h1 class="blink">Location &amp; Random Encounter Generator</h1>
+  <h1 class="blink" id="heading">Location &amp; Random Encounter Generator</h1>
 </header>
 
 <div class="panel">
-  <div class="lbl">1 · Faction</div>
-  <div class="chips" id="facCats"></div>
+  <div class="faction-picker">
+    <div>
+      <div class="lbl">1 · Faction</div>
+      <div class="chips" id="facCats"></div>
+    </div>
+    <button class="go random" id="random" type="button" disabled>Random</button>
+  </div>
   <div class="facs" id="facs"></div>
   <div class="lbl" style="margin-top:12px">2 · Type</div>
   <div class="chips" id="types"></div>
@@ -80,7 +91,7 @@ button.kind{display:inline-flex;align-items:center}
 <div class="panel" id="out"><div class="empty">Pick a faction and a type, then Generate.</div></div>
 
 <div class="panel saved">
-  <div class="lbl">Saved locations</div>
+  <div class="lbl" id="saved-label">Saved locations and encounters</div>
   <div id="saved"></div>
 </div>
 </div>
@@ -150,6 +161,17 @@ const FIXED = {
 
 let state = {fac:null, type:null, cur:null};
 const $ = id => document.getElementById(id);
+const generatorMode=new URLSearchParams(location.search).get("mode");
+if(generatorMode==="locations"||generatorMode==="encounters"){
+  const locations=generatorMode==="locations";
+  $("heading").textContent=locations?"Location Generator":"Random Encounter Generator";
+  document.title=$("heading").textContent+" · 3MC:KOS";
+  $("saved-label").textContent=locations?"Saved locations":"Saved encounters";
+  if(locations){
+    document.querySelector(".sitebk").href="../locations/";
+    $("travel-link").style.display="inline-block";
+  }
+}
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nameStyle = k => k==="uccco" ? "ucc" : k;
@@ -161,30 +183,41 @@ function kindsFor(w){const W=WORLDS[w];const k=[...W.kinds];if(W.ucc)k.push("ucc
 function npcStyle(s){
   return nameStyle(s.kind);
 }
-function person(style){const S=NAMES.styles[style];return {first:pick(S.first),last:pick(S.last),style}}
+function person(style){
+  const S=NAMES.styles[style];
+  if(S.single){const name=pick(S.single);return {name,last:name};}
+  const first=pick(S.first), last=pick(S.last);
+  return {name:first+" "+last,last};
+}
 function fill(pat,ctx){
   return pat.replace("{p}",ctx.place).replace("{l}",ctx.last).replace("{c}",ctx.company).replace("{n}",String(1+Math.floor(Math.random()*48)));
+}
+function pickCompany(){
+  const companies=NAMES.styles.ucc.companies;
+  return pick(generatorMode==="locations"
+    ? companies.filter(name=>name!=="Ludlow Food and Supply Services"&&name!=="Maggie's")
+    : companies);
 }
 function makeEst(type,s){
   const E=EST[type], fk=s.kind==="uccco"?"ucc":s.kind;
   const st=npcStyle(s), who=person(st);
   const S=NAMES.styles[nameStyle(s.kind)];
   const pats=[...E.pats, ...((E.over[fk])||[]), ...((E.over[fk])||[])]; // weight faction flavour
-  const ctx={place:pick(S.places), last:who.last, company:s.company||pick(NAMES.styles.ucc.companies)};
-  return {type, name:fill(pick(pats),ctx), role:E.role, npc:who.first+" "+who.last, npcFaction:st};
+  const ctx={place:pick(S.places), last:who.last, company:s.company||pickCompany()};
+  return {type, name:fill(pick(pats),ctx), role:E.role, npc:who.name, npcFaction:st};
 }
 function makeSettlement(world,kind){
   const s={world,kind};
   const S=NAMES.styles[nameStyle(kind)];
   const gas=WORLDS[world].gas;
-  if(kind==="uccco"){s.company=pick(NAMES.styles.ucc.companies);s.name=s.company+" "+pick(gas?["Station","Orbital","Platform","Refinery Platform","Skyport"]:["Station","Works","Platform","Depot","Refinery Annex"])}
+  if(kind==="uccco"){s.company=pickCompany();s.name=s.company+" "+pick(gas?["Station","Orbital","Platform","Refinery Platform","Skyport"]:["Station","Works","Platform","Depot","Refinery Annex"])}
   else if(gas){const pl=pick(S.places);const st=STATION[kind]||["Station"];
     s.name=/\b(Station|Orbital|Platform|Ring)\b/.test(pl)?pl:pl+" "+pick(st);}
   else{const pl=pick(S.places);const words=["Outpost","Station","Hold","Camp","Block","Watch","Keep","Post","Colony","Plaza","Hub","Gate","Yard","Den"];
     s.name=words.some(w=>pl.split(" ").includes(w))?pl:pl+" "+pick(SETTLE[kind]);}
   const ldr=person(nameStyle(kind));
-  s.leader={npc:ldr.first+" "+ldr.last, role:{drs:"Mayor",scf:"Commissar",ucc:"Site Manager",uccco:"Station Director",hokushin:"Commander",nfp:"Warden",breakline:"Boss",knos:"Knight-Warden"}[kind]};
-  const sh=person(nameStyle(kind));s.sheriff=sh.first+" "+sh.last;
+  s.leader={npc:ldr.name, role:{drs:"Mayor",scf:"Commissar",ucc:"Site Manager",uccco:"Station Director",hokushin:"Commander",nfp:"Warden",breakline:"Boss",knos:"Knight-Warden"}[kind]};
+  s.sheriff=person(nameStyle(kind)).name;
   s.ests=NAMES.establishments.map(t=>makeEst(t,s));
   s.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   return s;
@@ -194,17 +227,31 @@ function makeSettlement(world,kind){
 // ===== Faction picker (same categories as character creation) =====
 const MAIN_GROUP="Main Allegiances", MAIN_IDS=["fac-kingdom-of-sol","fac-democratic-republic-of-sol","fac-social-communist-federation","fac-united-companies-conglomeration","fac-liberation-front-of-sol","fac-fascist","fac-national-fascist-powers","fac-lone-wolf","fac-prisoner"];
 const FAC_GROUPS=[["KOS","fac-kingdom-of-sol"],["DRS","fac-democratic-republic-of-sol"],["SCF","fac-social-communist-federation"],["UCC","fac-united-companies-conglomeration"],["LFS","fac-liberation-front-of-sol"],["NFP","fac-national-fascist-powers"]];
+const FAC_CATEGORIES=[MAIN_GROUP,...FAC_GROUPS.map(([name])=>name),"Underworld","Religious","Other"];
 const FAC_EXTRA={"fac-hokushin-security":"UCC","fac-corven-applied-science":"UCC","fac-star-base-ii":"UCC","fac-red-army-of-sol":"SCF","fac-other-company":"UCC","fac-seedline":"LFS","fac-open-hand":"LFS","fac-palamara-mafia":"Underworld","fac-the-gentlemen":"Underworld","fac-space-pirates":"Underworld","fac-children-of-the-hollow":"Religious","fac-starward":"Religious","fac-other-religion":"Religious","fac-other-underworld":"Underworld","fac-the-rippers":"Underworld"};
 const SHORTCUT={UCC:["Corporate","flags/corporate.png"],Religious:["Religious","flags/religious.png"],Underworld:["Underworld","flags/underworld.png"]};
-let FACS=[], facCat=MAIN_GROUP;
+const LOCATION_SHORTCUTS={KOS:["Kingdom of Sol","flags/fac-kingdom-of-sol.png"],...SHORTCUT};
+let FACS=[], facCat=MAIN_GROUP, randomFactions=[], rollingRandom=false;
 function groupOf(x){ if((x.politics||[]).includes("Old World")) return "Old World";
   for(let f=x,k=0;f&&k<10;k++){const g=FAC_GROUPS.find(([,id])=>id===f.id); if(g) return g[0]; if(FAC_EXTRA[f.id]) return FAC_EXTRA[f.id]; f=FACS.find(y=>y.id===f.parent);} return "Other"; }
-function loadFactions(){fetch("../../player/data/factions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{FACS=d.factions||[];drawPicker()}).catch(()=>{});}
+function loadFactions(){fetch("../../player/data/factions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  FACS=d.factions||[];
+  randomFactions=FACS.filter(f=>(MAIN_IDS.includes(f.id)||FAC_CATEGORIES.includes(groupOf(f)))&&typesFor(f).length);
+  $("random").disabled=!randomFactions.length;
+  const query=new URLSearchParams(location.search);
+  const faction=FACS.find(f=>f.id===query.get("faction"));
+  if(generatorMode==="locations" && faction && typesFor(faction).includes(query.get("type"))){
+    facCat=groupOf(faction);
+    state.fac=faction;
+    state.type=query.get("type");
+  }
+  drawPicker();
+}).catch(()=>{});}
 // settlement style for a faction (null = no settlements)
 function kindOf(f){ if(!f) return null; if(/hokushin/.test(f.id)) return "hokushin"; if(f.id==="fac-fascist") return "nfp";
   return {KOS:"knos",DRS:"drs",SCF:"scf",UCC:"ucc",LFS:"breakline",NFP:"nfp"}[groupOf(f)]||null; }
 // name style for anyone
-function styleOf(f){ return kindOf(f) || ({"fac-the-gentlemen":"knos","fac-space-pirates":"breakline","fac-children-of-the-hollow":"breakline","fac-the-rippers":"breakline"}[f&&f.id]) || "drs"; }
+function styleOf(f){ return kindOf(f) || ({"fac-stikrok-empire":"stikrok","fac-the-gentlemen":"knos","fac-space-pirates":"breakline","fac-children-of-the-hollow":"breakline","fac-the-rippers":"breakline"}[f&&f.id]) || "drs"; }
 const TYPE_LABEL={settlement:"Settlement",base:"Base",monastery:"Monastery",hideout:"Hideout / base",patrol:"Patrol / squad",ship:"Ship",dship:"Diplomatic ship",tship:"Transport ship",outpost:"Outpost",facility:"Correctional facility"};
 const POLICE=["fac-new-concord-police-department","fac-red-meridian-militsiya","fac-star-base-ii-police","fac-maggies-mall-police","fac-jupiter-hokushin-fortress-police","fac-saturn-hokushin-fortress-police"];
 const RULES={
@@ -220,7 +267,34 @@ const RULES={
   "fac-state-vigilance":["hideout","patrol","ship"],
 };
 POLICE.forEach(id=>RULES[id]=["outpost","hideout","patrol","ship"]);
-function typesFor(f){ if(f.id==="fac-lone-wolf") return (f.backgrounds||[]).map(b=>"lone:"+b.name);
+const isLocationType=type=>type==="settlement"||type==="base";
+const LOCATION_EXCLUSIONS=new Set([
+  "fac-jupiter-hokushin-fortress", "fac-maggies-mall", "fac-saturn-hokushin-fortress",
+  "fac-star-base-ii", "fac-breakline",
+]);
+const LOCATION_BASES=new Set([
+  "fac-children-of-the-hollow", "fac-starward", "fac-sol-correction-bureau",
+  "fac-knights-of-sol", "fac-white-knights-of-sol", "fac-the-rippers", "fac-space-pirates",
+]);
+const ENCOUNTER_EXCLUSIONS=new Set([
+  "fac-jupiter-hokushin-fortress-police", "fac-jupiter-hokushin-fortress",
+  "fac-maggies-mall-police", "fac-maggies-mall",
+  "fac-saturn-hokushin-fortress-police", "fac-saturn-hokushin-fortress",
+  "fac-star-base-ii-police", "fac-breakline", "fac-the-insurgency",
+]);
+function typesFor(f){
+  const types=factionTypes(f);
+  if(generatorMode==="locations"){
+    if(f.id==="fac-sol-correction-bureau") return ["base","facility"];
+    if(f.id==="fac-national-fascist-powers") return [...types.filter(isLocationType),"facility"];
+    if(LOCATION_EXCLUSIONS.has(f.id)) return [];
+    if(LOCATION_BASES.has(f.id)) return ["base"];
+    return types.filter(isLocationType);
+  }
+  if(generatorMode==="encounters") return ENCOUNTER_EXCLUSIONS.has(f.id)?[]:types.filter(type=>!isLocationType(type));
+  return types;
+}
+function factionTypes(f){ if(f.id==="fac-lone-wolf") return (f.backgrounds||[]).map(b=>"lone:"+b.name);
   if(RULES[f.id]) return RULES[f.id];
   const g=groupOf(f), t=[]; if(g==="Religious") t.push("monastery"); else if(kindOf(f)) t.push("settlement"); t.push("hideout","patrol","ship"); return t; }
 const typeLabel=t=>t.startsWith("lone:")?t.slice(5):TYPE_LABEL[t];
@@ -242,17 +316,23 @@ const CREWS={
   Other:["The Grey Wolves","The Night Owls","The Dust Riders","The Steel Crows","The Ghost Line"]};
 function crewName(f){ if(POLICE.includes(f.id)){const L="ABCDEFGHJKLMNPRSTUVWXYZ"[Math.floor(Math.random()*23)]; return `${f.abbr||f.name.split(/\s+/).map(w=>w[0]).join("").toUpperCase()} Unit ${L}${100+Math.floor(Math.random()*900)}`;}
   return pick(CREWS[f.id]||CREWS[groupOf(f)]||CREWS.Other); }
+function factionsIn(category){
+  const factions=category===MAIN_GROUP
+    ? MAIN_IDS.map(id=>FACS.find(f=>f.id===id)).filter(Boolean)
+    : FACS.filter(f=>groupOf(f)===category);
+  return factions.filter(f=>typesFor(f).length);
+}
 function drawPicker(){
-  const cats=[MAIN_GROUP,...FAC_GROUPS.map(g=>g[0]),"Underworld","Religious","Other"];
-  const inG=(x,g)=>g===MAIN_GROUP?MAIN_IDS.includes(x.id):groupOf(x)===g;
-  $("facCats").innerHTML=cats.filter(g=>FACS.some(x=>inG(x,g))).map(g=>`<button class="small ${facCat===g?"on":""}" data-cat="${esc(g)}">${esc(g)}</button>`).join("");
-  let list=FACS.filter(x=>inG(x,facCat)); if(facCat===MAIN_GROUP) list.sort((a,b)=>MAIN_IDS.indexOf(a.id)-MAIN_IDS.indexOf(b.id));
+  $("facCats").innerHTML=FAC_CATEGORIES.filter(g=>factionsIn(g).length).map(g=>`<button class="small ${facCat===g?"on":""}" data-cat="${esc(g)}">${esc(g)}</button>`).join("");
+  const list=factionsIn(facCat);
   let h=list.map(x=>`<button class="fac ${state.fac&&state.fac.id===x.id?"on":""}" data-fac="${esc(x.id)}">${x.flag?`<img src="../../player/${esc(x.flag)}" alt="">`:'<span class="ph"></span>'}<span>${esc(x.name)}</span></button>`).join("");
-  if(facCat===MAIN_GROUP) h+=Object.entries(SHORTCUT).map(([g,[n,f]])=>`<button class="fac" data-cat="${g}"><img src="../../player/${f}" alt=""><span>${n}</span></button>`).join("");
+  const shortcuts=generatorMode==="locations"?LOCATION_SHORTCUTS:SHORTCUT;
+  if(facCat===MAIN_GROUP) h+=Object.entries(shortcuts).filter(([g])=>factionsIn(g).length).map(([g,[n,f]])=>`<button class="fac" data-cat="${g}"><img src="../../player/${f}" alt=""><span>${n}</span></button>`).join("");
   $("facs").innerHTML=h;
   $("types").innerHTML=state.fac?typesFor(state.fac).map(t=>`<button class="${state.type===t?"on":""}" data-type="${t}">${typeLabel(t)}</button>`).join(""):'<span class="meta">Choose a faction first.</span>';
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-cat],[data-fac],[data-type]"); if(!t||!t.closest(".panel")||t.closest("#out")) return;
+  if(rollingRandom) return;
   if(t.dataset.cat!==undefined){facCat=t.dataset.cat;drawPicker();return}
   if(t.dataset.fac!==undefined){ {const g=FAC_GROUPS.find(x=>x[1]===t.dataset.fac); if(facCat===MAIN_GROUP&&g) facCat=g[0];} state.fac=FACS.find(x=>x.id===t.dataset.fac); const ty=typesFor(state.fac); if(!ty.includes(state.type)) state.type=ty[0]; drawPicker();return}
   if(t.dataset.type){state.type=t.dataset.type;drawPicker()}});
@@ -262,9 +342,9 @@ const SHIP_WORDS=["Rust Saint","Long Shot","Cold Mercy","Ninth Wake","Lucky Debt
 function roleList(f){return (f.backgrounds||[]).map(b=>b.name).filter(Boolean)}
 function generate(f,type){
   if(type==="settlement"||type==="base"){const k=kindOf(f)||"drs", s=makeSettlement(worldFor(k),k); s.facName=f.name; s.facFlag=f.flag||""; s.typeLabel=TYPE_LABEL[type]; return s;}
-  const st=styleOf(f), S=NAMES.styles[st], who=()=>{const p=person(st);return p.first+" "+p.last}, roles=roleList(f), any=()=>roles.length?pick(roles):"Member";
+  const st=styleOf(f), S=NAMES.styles[st], who=()=>person(st).name, roles=roleList(f), any=()=>roles.length?pick(roles):"Member";
   const g={grp:true,type,typeLabel:typeLabel(type),facId:f.id,facName:f.name,facFlag:f.flag||"",style:st,level:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),members:[]};
-  const place=pick(S.places), n=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const place=pick(S.places||NAMES.styles.drs.places), n=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   if(type==="monastery"){g.name=`${place} ${pick(["Monastery","Abbey","Sanctuary","Chapel","Retreat","Cloister"])}`; g.members.push({role:"Elder",npc:who(),boss:true}); for(let i=n(3,6);i--;) g.members.push({role:any(),npc:who()});}
   else if(type==="hideout"){g.name=`${place} ${pick(["Den","Hideout","Safehouse","Base","Lair","Warehouse","Bunker"])}`; g.members.push({role:"Boss",npc:who(),boss:true}); for(let i=n(3,6);i--;) g.members.push({role:any(),npc:who()});}
   else if(type==="patrol"){g.name=crewName(f); g.members.push({role:POLICE.includes(f.id)?"Sergeant":"Squad leader",npc:who(),boss:true}); for(let i=n(2,5);i--;) g.members.push({role:POLICE.includes(f.id)?"Officer":any(),npc:who()});}
@@ -287,7 +367,7 @@ function renderGroup(s){
   $("again").onclick=()=>{const lv=s.level; state.cur=generate(f,s.type); state.cur.level=lv; render()};
   $("copy").onclick=copy; $("save").onclick=save; $("fight").onclick=()=>groupFight(s);
   $("out").querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{s.level=+b.dataset.lvl;render()});
-  $("out").querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{const p=person(s.style);s.members[+b.dataset.mi].npc=p.first+" "+p.last;render()});
+  $("out").querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{s.members[+b.dataset.mi].npc=person(s.style).name;render()});
   $("out").querySelector('[data-gr="name"]').onclick=()=>{const n=generate(f,s.type);s.name=n.name;render()};
 }
 function groupFight(s){
@@ -318,14 +398,14 @@ function fighter(name,role,level,kit){
   const spirit=Math.max(0,Math.min(5,Math.round(level/4)+rnd(0,1)));
   const tier=Math.min(3,Math.floor(level/5)), die=wn==="Bare hands"?"1d4":weaponDie(size,type);
   const atkBonus=(ranged?Math.max(mind,body):body)+tier;
-  return {name,role,level,hp:(10+body)*level,max:(10+body)*level,pp:8+body,ib:body,aspects:{body,mind,spirit},
+  return {npcId:crypto.randomUUID(),name,role,level,hp:(10+body)*level,max:(10+body)*level,pp:8+body,ib:body,aspects:{body,mind,spirit},
     attacks:[{name:wn+(tier?` +${tier}`:""),hit:atkBonus,damage:die,dmg:(ranged?0:body)+tier,notes:`${size} ${type.toLowerCase()}`}]};
 }
 function civilian(name,role,armed){
   const body=rnd(0,1), mind=rnd(0,2), spirit=rnd(0,2);
   const atk=armed?(()=>{const k=KITS.small[rnd(0,KITS.small.length-1)], r=k[2]!=="Melee"; return {name:k[0],hit:r?Math.max(mind,body):body,damage:weaponDie(k[1],k[2]),dmg:r?0:body,notes:`${k[1]} ${k[2].toLowerCase()}`}})()
     :{name:"Fists",hit:body,damage:"1d4",dmg:body-1,notes:"Unarmed"};
-  return {name,role,level:1,hp:10+body,max:10+body,pp:6+body,ib:body,aspects:{body,mind,spirit},attacks:[atk]};
+  return {npcId:crypto.randomUUID(),name,role,level:1,hp:10+body,max:10+body,pp:6+body,ib:body,aspects:{body,mind,spirit},attacks:[atk]};
 }
 function startFight(s){
   const L=s.level||1, pick1=a=>a[rnd(0,a.length-1)], out=[], pic=k=>FLAG[k]?{picture:`../setgen/flags/${FLAG[k]}.png`}:{};
@@ -372,8 +452,8 @@ function render(){
   $("fight").onclick=()=>startFight(s);
   $("out").querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{s.level=+b.dataset.lvl;render()});
   $("out").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;s.ests[i]=makeEst(s.ests[i].type,s);render()});
-  $("out").querySelector('[data-r="leader"]').onclick=()=>{const p=person(nameStyle(s.kind));s.leader.npc=p.first+" "+p.last;render()};
-  $("out").querySelector('[data-r="sheriff"]').onclick=()=>{const p=person(nameStyle(s.kind));s.sheriff=p.first+" "+p.last;render()};
+  $("out").querySelector('[data-r="leader"]').onclick=()=>{s.leader.npc=person(nameStyle(s.kind)).name;render()};
+  $("out").querySelector('[data-r="sheriff"]').onclick=()=>{s.sheriff=person(nameStyle(s.kind)).name;render()};
   $("out").querySelector('[data-r="name"]').onclick=()=>{const n=makeSettlement(s.world,s.kind);s.name=n.name;if(n.company){s.company=n.company}render()};
 }
 function asText(s){
@@ -395,9 +475,9 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){
 function store(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 function save(){const a=load();const s=JSON.parse(JSON.stringify(state.cur));a.unshift(s);store(a);renderSaved();toast("Saved")}
 function renderSaved(){
-  const a=load();
+  const a=load().map((s,i)=>({s,i})).filter(({s})=>generatorMode==="locations"?(!s.grp||s.type==="facility"):generatorMode==="encounters"?s.grp:true);
   if(!a.length){$("saved").innerHTML='<div class="meta">Nothing saved yet. Saved settlements stay in this browser.</div>';return}
-  $("saved").innerHTML=a.map((s,i)=>`<div class="item"><div>${s.facFlag?`<img class="flag" src="../../player/${esc(s.facFlag)}" alt="">`:(s.kind?flag(s.kind):"")}<b>${esc(s.name)}</b> <small>${esc(s.facName||SHORT[s.kind]||"")} · ${esc(s.grp?(s.typeLabel||TYPE_LABEL[s.type]):(s.typeLabel||"Settlement"))}</small></div>
+  $("saved").innerHTML=a.map(({s,i})=>`<div class="item"><div>${s.facFlag?`<img class="flag" src="../../player/${esc(s.facFlag)}" alt="">`:(s.kind?flag(s.kind):"")}<b>${esc(s.name)}</b> <small>${esc(s.facName||SHORT[s.kind]||"")} · ${esc(s.grp?(s.typeLabel||TYPE_LABEL[s.type]):(s.typeLabel||"Settlement"))}</small></div>
     <div class="row"><button class="small" data-o="${i}">Open</button><button class="small" data-d="${i}">Remove</button></div></div>`).join("");
   $("saved").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{state.cur=load()[+b.dataset.o];render();window.scrollTo({top:0,behavior:"smooth"})});
   $("saved").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const x=load();x.splice(+b.dataset.d,1);store(x);renderSaved()});
@@ -408,9 +488,45 @@ $("gen").onclick=()=>{
   const types=typesFor(state.fac); if(!state.type||!types.includes(state.type)) state.type=types[0];
   state.cur=generate(state.fac,state.type); render(); drawPicker();
 };
+function sweepRandom(options,winner,start,stop,highlight){
+  const beforeWinner=options.slice(0,options.indexOf(winner));
+  const previews=beforeWinner.length>=3 ? beforeWinner : [...options,...beforeWinner];
+  previews.forEach((value,index)=>{
+    const progress=index/previews.length;
+    setTimeout(()=>{highlight(value);drawPicker();},start+(stop-start)*progress);
+  });
+  setTimeout(()=>{highlight(winner);drawPicker();},stop);
+}
+$("random").onclick=()=>{
+  if(rollingRandom||!randomFactions.length) return;
+  const finalFaction=pick(randomFactions);
+  const finalCategory=MAIN_IDS.includes(finalFaction.id)?MAIN_GROUP:groupOf(finalFaction);
+  const types=typesFor(finalFaction), finalType=pick(types);
+  const finish=()=>{
+    facCat=finalCategory;
+    state.fac=finalFaction;
+    state.type=finalType;
+    rollingRandom=false;
+    $("random").disabled=false;
+    $("gen").disabled=false;
+    $("random").textContent="Random";
+    $("gen").onclick();
+  };
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
+  rollingRandom=true;
+  $("random").disabled=true;
+  $("gen").disabled=true;
+  $("random").textContent="Rolling…";
+  state.fac=null;
+  state.type=null;
+  sweepRandom(FAC_CATEGORIES.filter(g=>factionsIn(g).length),finalCategory,0,430,g=>{facCat=g;});
+  sweepRandom(factionsIn(finalCategory),finalFaction,520,930,f=>{state.fac=f;});
+  sweepRandom(types,finalType,1020,1420,t=>{state.type=t;});
+  setTimeout(finish,1500);
+};
 fetch("../data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d;renderSaved();loadFactions();})
   .catch(()=>{$("out").innerHTML='<div class="empty">Could not load ../data/names.json</div>'});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.3.1</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4</footer>
 </body>
 </html>

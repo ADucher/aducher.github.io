@@ -99,13 +99,13 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
   <div class="lbl">Description</div>
   <textarea id="desc" placeholder="Who they are, how they act, what they want."></textarea>
 </div>
-<footer>ALPHA 0.3.1</footer>
+<footer>ALPHA 0.4</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="kos-npc-draft";
-const blank=()=>({type:"3mckos-npc",version:1,name:"",picture:"",level:1,hp:10,pp:0,aspects:{body:0,mind:0,spirit:0},attacks:[{name:"Unarmed",hit:0,damage:"1d4",dmg:0,notes:""}],allegiance:"",description:"",npcType:"Humanoid",race:"human",chromosomes:"XY"});
+const blank=()=>({type:"3mckos-npc",version:1,npcId:crypto.randomUUID(),name:"",picture:"",level:1,hp:10,pp:0,aspects:{body:0,mind:0,spirit:0},attacks:[{name:"Unarmed",hit:0,damage:"1d4",dmg:0,notes:""}],allegiance:"",description:"",npcType:"Humanoid",race:"human",chromosomes:"XY"});
 let N=blank(); try{const d=JSON.parse(localStorage.getItem(KEY)||"null"); if(d) N=Object.assign(blank(),d);}catch(e){}
 const MAIN_GROUP="Main Allegiances", MAIN_IDS=["fac-kingdom-of-sol","fac-democratic-republic-of-sol","fac-social-communist-federation","fac-united-companies-conglomeration","fac-liberation-front-of-sol","fac-fascist","fac-national-fascist-powers","fac-lone-wolf","fac-prisoner"];
 const FAC_GROUPS=[["KOS","fac-kingdom-of-sol"],["DRS","fac-democratic-republic-of-sol"],["SCF","fac-social-communist-federation"],["UCC","fac-united-companies-conglomeration"],["LFS","fac-liberation-front-of-sol"],["NFP","fac-national-fascist-powers"]];
@@ -183,7 +183,7 @@ function stepify(root){root.querySelectorAll('input[type=number]').forEach(i=>{i
   const mk=(t,d)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{const mn=i.min!==""?+i.min:-Infinity,mx=i.max!==""?+i.max:Infinity;i.value=Math.max(mn,Math.min(mx,(+i.value||0)+d));i.dispatchEvent(new Event("input",{bubbles:true}))};return b};
   w.append(mk("−",-1),i,mk("+",1));});}
 const _da=drawAtks; drawAtks=function(){_da(); stepify($("atks"));};
-fill(); stepify(document);
+store(); fill(); stepify(document);
 </script>
 </body>
 </html>

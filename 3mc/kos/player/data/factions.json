@@ -967,10 +967,6 @@
         {
           "name": "Stranded",
           "desc": "Your unit is gone. You stayed behind among humans."
-        },
-        {
-          "name": "Defector",
-          "desc": "You turned on the Empire, and neither side fully trusts you."
         }
       ],
       "politics": [

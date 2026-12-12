@@ -219,7 +219,7 @@
       "small-melee",
       "dual-small",
       "riposte",
-      "thick-skin-1"
+      "evasion-1"
      ],
      "weapons": [
       {
@@ -407,7 +407,7 @@
       "dual-small",
       "brace",
       "riposte",
-      "thick-skin-1",
+      "evasion-1",
       "heavy-melee",
       "sworn-oath",
       "unbreakable-1"
@@ -505,10 +505,10 @@
       "dual-small",
       "brace",
       "riposte",
-      "thick-skin-1",
+      "evasion-1",
       "heavy-melee",
       "sworn-oath",
-      "thick-skin-2",
+      "evasion-2",
       "unbreakable-1",
       "breaker"
      ],
@@ -604,7 +604,6 @@
      "abilities": [
       "light-ranged",
       "slinger",
-      "quick-reflexes-1",
       "take-cover"
      ],
      "weapons": [
@@ -702,7 +701,6 @@
       "light-ranged",
       "dual-light-ranged",
       "slinger",
-      "quick-reflexes-1",
       "take-cover",
       "return-fire"
      ],
@@ -801,7 +799,6 @@
       "light-ranged",
       "dual-light-ranged",
       "slinger",
-      "quick-reflexes-1",
       "take-cover",
       "return-fire",
       "low-caliber-1",
@@ -902,15 +899,12 @@
       "light-ranged",
       "dual-light-ranged",
       "slinger",
-      "quick-reflexes-1",
       "take-cover",
       "return-fire",
       "low-caliber-1",
       "low-caliber-2",
-      "quick-reflexes-2",
       "disengage",
-      "low-caliber-3",
-      "quick-reflexes-3"
+      "low-caliber-3"
      ],
      "weapons": [
       {
@@ -1008,15 +1002,12 @@
       "light-ranged",
       "dual-light-ranged",
       "slinger",
-      "quick-reflexes-1",
       "take-cover",
       "return-fire",
       "low-caliber-1",
       "low-caliber-2",
-      "quick-reflexes-2",
       "disengage",
-      "low-caliber-3",
-      "quick-reflexes-3"
+      "low-caliber-3"
      ],
      "weapons": [
       {
@@ -1114,15 +1105,12 @@
       "light-ranged",
       "dual-light-ranged",
       "slinger",
-      "quick-reflexes-1",
       "take-cover",
       "return-fire",
       "low-caliber-1",
       "low-caliber-2",
-      "quick-reflexes-2",
       "disengage",
-      "low-caliber-3",
-      "quick-reflexes-3"
+      "low-caliber-3"
      ],
      "weapons": [
       {
@@ -1741,7 +1729,7 @@
      },
      "abilities": [
       "heavy-caliber-1",
-      "thick-skin-1"
+      "evasion-1"
      ],
      "weapons": [
       {
@@ -1821,7 +1809,7 @@
      "abilities": [
       "heavy-caliber-1",
       "heavy-ranged",
-      "thick-skin-1"
+      "evasion-1"
      ],
      "weapons": [
       {
@@ -1901,7 +1889,7 @@
      "abilities": [
       "heavy-caliber-1",
       "heavy-ranged",
-      "thick-skin-1",
+      "evasion-1",
       "strong-back-1",
       "heavy-caliber-2",
       "pack-mule-1",
@@ -1985,7 +1973,7 @@
      "abilities": [
       "heavy-caliber-1",
       "heavy-ranged",
-      "thick-skin-1",
+      "evasion-1",
       "strong-back-1",
       "heavy-caliber-2",
       "pack-mule-1",
@@ -2072,7 +2060,7 @@
      "abilities": [
       "heavy-caliber-1",
       "heavy-ranged",
-      "thick-skin-1",
+      "evasion-1",
       "strong-back-1",
       "heavy-caliber-2",
       "pack-mule-1",
@@ -2081,7 +2069,7 @@
       "heavy-caliber-3",
       "strong-back-2",
       "dual-heavy-ranged",
-      "thick-skin-2"
+      "evasion-2"
      ],
      "weapons": [
       {
@@ -2162,7 +2150,7 @@
      "abilities": [
       "heavy-caliber-1",
       "heavy-ranged",
-      "thick-skin-1",
+      "evasion-1",
       "strong-back-1",
       "heavy-caliber-2",
       "pack-mule-1",
@@ -2171,7 +2159,7 @@
       "heavy-caliber-3",
       "strong-back-2",
       "dual-heavy-ranged",
-      "thick-skin-2"
+      "evasion-2"
      ],
      "weapons": [
       {
@@ -4218,9 +4206,7 @@
       "pilot-1",
       "wheelman-1",
       "light-ranged",
-      "quick-reflexes-1",
-      "disengage",
-      "quick-reflexes-2"
+      "disengage"
      ],
      "weapons": [
       {
@@ -4388,9 +4374,7 @@
       "pilot-2",
       "wheelman-2",
       "mechanic-1",
-      "quick-reflexes-1",
-      "disengage",
-      "quick-reflexes-2"
+      "disengage"
      ],
      "weapons": [
       {
@@ -4476,12 +4460,10 @@
       "pilot-2",
       "wheelman-2",
       "mechanic-1",
-      "quick-reflexes-1",
       "pilot-3",
       "wheelman-3",
       "disengage",
-      "mechanic-2",
-      "quick-reflexes-2"
+      "mechanic-2"
      ],
      "weapons": [
       {
@@ -4567,12 +4549,10 @@
       "pilot-2",
       "wheelman-2",
       "mechanic-1",
-      "quick-reflexes-1",
       "pilot-3",
       "wheelman-3",
       "disengage",
-      "mechanic-2",
-      "quick-reflexes-2"
+      "mechanic-2"
      ],
      "weapons": [
       {
