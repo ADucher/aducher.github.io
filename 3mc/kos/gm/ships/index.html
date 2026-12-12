@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicule Generator · Kingdom of Sol</title>
+<link rel="icon" href="../../favicon.png">
+<style>
+@font-face{font-family:Departure;src:url("../../player/fonts/DepartureMono-Regular.otf")}
+*{box-sizing:border-box}body{background:#050505;color:#eee;font:14px Departure,monospace;margin:0}
+main{max-width:860px;margin:auto;padding:28px 18px}a{color:inherit}h1{margin:32px 0 18px;text-transform:uppercase}
+nav,header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}button{background:#090909;color:inherit;font:inherit;border:1px solid #666;padding:11px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#eee;color:#111}article{margin-top:20px;border:1px solid #555;padding:18px}header{justify-content:space-between}h2{margin:0}p{line-height:1.6}
+dl{margin-bottom:0}dl div{display:grid;grid-template-columns:minmax(140px,1fr) 2fr;gap:12px;border-top:1px solid #333;padding:10px 0}dt{color:#bbb}dd{margin:0;line-height:1.5}
+.manufacturer{display:flex;align-items:center;gap:14px}
+@media(max-width:480px){dl div{grid-template-columns:1fr;gap:4px}}
+#models button{display:inline-flex;align-items:center;gap:8px}
+.upgrades{margin-top:12px;border:1px solid #555}
+.upgrades summary{padding:14px 18px;cursor:pointer;font-weight:bold}
+.upgrades summary:hover,.upgrades summary:focus-visible{background:#eee;color:#111}
+.upgrades ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 24px;list-style:none;margin:0;padding:16px 18px;border-top:1px solid #333}
+.upgrades li{line-height:1.5}.upgrades strong{display:block}
+.upgrades label{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid #555;cursor:pointer;height:100%}
+.upgrades label:has(:checked){border-color:#eee;background:#171717}
+.upgrades input{accent-color:#eee;margin-top:4px}.price{color:#edcc84}
+.upgrade-total{margin:0;padding:12px 18px;border-top:1px solid #333}
+.purchase{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border:1px solid #555;padding:12px 18px;margin-top:8px}.ship-naming button{margin-left:8px}
+</style></head><body><main>
+<a href="../">◀ GM tools</a><h1>Vehicule Generator</h1>
+<nav aria-label="Ship tier"><button data-tier="1">Ship tier I</button><button data-tier="2">Ship tier II</button><button data-tier="3">Ship tier III</button></nav>
+<nav id="models" aria-label="Ship models" style="margin-top:16px"></nav>
+<article><header><div class="manufacturer"><img id="manufacturer-logo" width="88" height="59" alt=""><h2 id="name" aria-live="polite"></h2></div></header>
+<p class="ship-naming"><strong>Ship name</strong> · <output id="ship-name"></output> <button type="button" id="rename">Roll name</button></p>
+<p><strong>Model</strong> · <span id="model"></span><br><strong>Made by</strong> · <span id="madeBy"></span><br><strong>Quality</strong> · <span id="quality"></span><br><strong>Flaw</strong> · <span id="flaw"></span></p><dl></dl></article>
+<details class="upgrades">
+<summary>Upgrades</summary>
+<ul>
+<li><label><input type="checkbox" value="Backup Systems" data-base-price="180"><span><strong>Backup Systems</strong><span class="price"></span><br>Reduces the chance of system failure per Astrometer.</span></label></li>
+<li><label><input type="checkbox" value="Maneuvering Thrusters" data-base-price="240"><span><strong>Maneuvering Thrusters</strong><span class="price"></span><br>Improves handling by one tier, up to Tier III.</span></label></li>
+<li><label><input type="checkbox" value="Escape Pod" data-base-price="160"><span><strong>Escape Pod</strong><span class="price"></span><br>Lets the crew evacuate a disabled ship.</span></label></li>
+<li><label><input type="checkbox" value="Cargo Pod" data-base-price="100"><span><strong>Cargo Pod</strong><span class="price"></span><br>Adds space for freight.</span></label></li>
+<li><label><input type="checkbox" value="Crew Quarters" data-base-price="140"><span><strong>Crew Quarters</strong><span class="price"></span><br>Improves onboard comfort.</span></label></li>
+<li><label><input type="checkbox" value="Turret" data-base-price="300"><span><strong>Turret</strong><span class="price"></span><br>Rotating mount for covering multiple firing arcs.</span></label></li>
+<li><label><input type="checkbox" value="Fuel Tank +" data-base-price="80"><span><strong>Fuel Tank +</strong><span class="price"></span><br>Extra storage for Vesperite between refills.</span></label></li>
+<li><label><input type="checkbox" value="Cannon" data-base-price="260"><span><strong>Cannon</strong><span class="price"></span><br>Forward-facing ship weapon.</span></label></li>
+<li><label><input type="checkbox" value="Radar" data-base-price="120"><span><strong>Radar</strong><span class="price"></span><br>Scans for nearby ships and debris.</span></label></li>
+<li><label><input type="checkbox" value="Grappling Hook" data-base-price="60"><span><strong>Grappling Hook</strong><span class="price"></span><br>Tethers the ship to nearby objects for towing or salvage.</span></label></li>
+<li><label><input type="checkbox" value="Shield Capacitor" data-base-price="200"><span><strong>Shield Capacitor</strong><span class="price"></span><br>Increases maximum SPP.</span></label></li>
+<li><label><input type="checkbox" value="Reinforced Hull Plating" data-base-price="220"><span><strong>Reinforced Hull Plating</strong><span class="price"></span><br>Increases maximum SHP.</span></label></li>
+</ul>
+<p class="upgrade-total">Selected upgrades · <output id="upgrade-total">0 Gold</output></p>
+</details>
+<div class="purchase"><strong>Ship + selected upgrades · <output id="ship-total"></output></strong><button type="button" id="buy">Buy (Export)</button></div>
+</main><script src="names.js"></script><script src="ships.js"></script><footer style="text-align:center;color:#888;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
+</body></html>

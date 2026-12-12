@@ -47,14 +47,29 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
 #tank::-webkit-meter-bar{height:100%;border:0;border-radius:0;background:#180d19}
 #tank::-webkit-meter-optimum-value,#tank::-webkit-meter-suboptimum-value,#tank::-webkit-meter-even-less-good-value{border-radius:0;background:#ed6ae4}
 #tank::-moz-meter-bar{border-radius:0;background:#ed6ae4}
+@media(min-width:1040px){
+  main{max-width:1370px}
+  .flight-layout{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"controls chart" "crew chart";grid-template-rows:auto 1fr;column-gap:24px;align-items:start}
+  .flight-controls{grid-area:controls;min-width:0}
+  .flight-controls .era-control{flex-wrap:wrap}
+  .map-frame{grid-area:chart}
+  .crew-panel{grid-area:crew}
+  .crew-panel footer,.fuel{align-items:flex-start;flex-direction:column}
+  .fuel{line-height:1.8}
+  .fuel>span>label{display:block}
+  #fuel-warning:empty{display:none}
+}
 </style>
 </head>
 <body><main>
 <header><span>3MC / KINGDOM OF SOL</span><a href="../gm/">◀ GM Tools</a></header>
 <section><h1>Travel Simulator</h1><button id="toggle" type="button">Pause</button></section>
+<div class="flight-layout">
+<div class="flight-controls">
 <label class="era-control">Campaign era <select id="era" disabled></select></label>
 <div class="era-control"><label class="cartographer-control"><input id="cartographer" type="checkbox"> Cartographer</label>
 <output id="course-estimate" hidden></output></div>
+</div>
 <div class="map-frame"><svg id="chart" viewBox="-330 -258 660 516" aria-label="Top-down navigation chart of Sol">
 <g id="belts" pointer-events="none" aria-hidden="true"></g>
 <g id="tracks" fill="none" stroke="#373737"></g>
@@ -76,6 +91,7 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
 </foreignObject>
 </svg>
 </div>
+<aside class="crew-panel" aria-label="Crew ship controls">
 <footer><span>CREW SHIP</span><output id="status"></output></footer>
 <div class="fuel">
 <span><label for="tank">Vesperite tank</label> <meter id="tank" min="0" max="20" value="20" low="4" optimum="20"></meter> <b id="remaining">20.00</b> / <span class="stepper"><button type="button" data-delta="-1" aria-label="Decrease tank capacity">−</button><input id="capacity" aria-label="Tank capacity in liters" type="number" min="0.01" step="any" value="20" required><button type="button" data-delta="1" aria-label="Increase tank capacity">+</button></span> L</span>
@@ -86,6 +102,8 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
 <span>Fuel used <b id="liters">0.00</b> L</span>
 </div>
 <p>Each course dash marks 1 Astrometer. Click open space to set a course, or select a planet to enter orbit.</p>
-</main><script type="module" src="travel.js"></script><footer style="display:block;border:0;text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4</footer>
+</aside>
+</div>
+</main><script type="module" src="travel.js"></script><footer style="display:block;border:0;text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
 </body>
 </html>

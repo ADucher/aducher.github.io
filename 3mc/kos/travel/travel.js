@@ -143,8 +143,9 @@ const names = ["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Nep
 const sizes = [3,5,9,4,9,8,6,6];
 const bodies = names.map((name, i) => {
   const radius = 38 + i * 28;
-  element(document.querySelector("#tracks"), "circle", {r:radius});
-  return createBody(name, radius, sizes[i], i*2.38+.5);
+  const planet = createBody(name, radius, sizes[i], i*2.38+.5);
+  planet.track = element(document.querySelector("#tracks"), "circle", {r:radius});
+  return planet;
 });
 const labStation = createBody("Stikrok Lab", beltRadius, 5, -2.1);
 bodies.push(labStation);
@@ -230,20 +231,37 @@ function positionMenu() {
   menu.setAttribute("y", Math.min(10, 256 - orbit.y - menu.height.baseVal.value));
 }
 
-function applyEra(entities, era) {
+const concealedBodies = [bodies.find(body => body.name === "Mercury"), labStation];
+
+function applyEra(entities, era, spoilerFree = false) {
+  for (const body of concealedBodies) {
+    body.node.style.display = spoilerFree ? "none" : "";
+    if (body.track) body.track.style.display = body.node.style.display;
+  }
+  if (spoilerFree && (concealedBodies.includes(orbit) || concealedBodies.includes(destination))) {
+    destination = null;
+    orbit = bodies[2];
+    estimate.hidden = true;
+    eventActive = false;
+    eventBox.style.display = "none";
+    setPlaying(playing);
+    statusLine.textContent = "Orbiting Earth";
+    advance(0);
+  }
   const date = era.end;
   entriesByBody.clear();
-  const shattered = date >= "2024-11-30";
+  const shattered = !spoilerFree && date >= "2024-11-30";
   document.querySelector("#earth-intact").setAttribute("display", shattered ? "none" : "inline");
   document.querySelector("#earth-rubble").setAttribute("display", shattered ? "inline" : "none");
   bodies[2].node.querySelector("text").textContent = shattered ? "EARTH RUBBLE" : "EARTH";
   const factions = new Map(entities.filter(entry => entry.type === "faction").map(entry => [entry.id, entry]));
   for (const entry of entities) {
     if (entry.type !== "location" || entry.status !== "published" || !visibleAt(entry, date)) continue;
-    if (entry.id === "loc-last-stikrok-mothership") continue;
+    if (entry.id === "loc-last-stikrok-mothership" && era.name !== "Founding Era") continue;
     const fields = stateAt(entry, date);
 
     const body = fields.body || fields.region;
+    if (spoilerFree && (body === "bod-mercury" || entry.id === "loc-stikrok-lab")) continue;
     if (!entriesByBody.has(body)) entriesByBody.set(body, []);
     const owners = fields.affiliations || fields.jurisdictions || [fields.jurisdiction];
     const emblems = [...new Set(owners)].map(id => factions.get(id)).filter(Boolean)
@@ -283,8 +301,13 @@ async function loadLocations() {
     const eras = chapter.eras.filter(era => !["Pre-War Era", "War Era"].includes(era.name));
     const select = document.querySelector("#era");
     for (const era of eras) select.add(new Option(era.name, era.start));
+    const founding = eras.find(era => era.name === "Founding Era");
+    if (founding) select.add(new Option("Spoiler free", "spoiler-free"));
     select.value = eras.at(-1).start;
-    const update = () => applyEra(entities, eras[select.selectedIndex]);
+    const update = () => {
+      const spoilerFree = select.value === "spoiler-free";
+      applyEra(entities, spoilerFree ? founding : eras[select.selectedIndex], spoilerFree);
+    };
     select.addEventListener("change", update);
     select.disabled = false;
     update();

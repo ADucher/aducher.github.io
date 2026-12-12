@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversion rate · GM tools</title>
+<link rel="icon" href="../../favicon.png">
+<style>
+@font-face{font-family:Departure;src:url("../../player/fonts/DepartureMono-Regular.otf")}
+*{box-sizing:border-box}
+body{color-scheme:dark;background:#000;color:#eee;font:15px Departure,monospace;margin:0}
+main{max-width:660px;margin:auto;padding:28px 18px}
+a{color:inherit} h1{margin:32px 0 20px}
+.controls{display:flex;flex-wrap:wrap;gap:16px}
+label{flex:1 1 180px}
+input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#111;color:#fff;border:1px solid #666;font:inherit}
+.stepper,.currency-name{display:flex;align-items:center;gap:4px}
+.stepper{margin-top:6px}
+.stepper button,.stepper input{background:#090909;color:white;border:1px solid #555;height:34px;font:inherit;text-align:center}
+.stepper button{width:31px;cursor:pointer}
+.stepper button:hover{border-color:white}
+.stepper input{appearance:textfield;width:7ch;min-width:52px;margin:0;padding:0 3px}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none}
+.currency-name{gap:10px}
+.flag{width:32px;height:22px;object-fit:contain}
+table{width:100%;border-collapse:collapse;margin-top:24px}
+td,th{text-align:left;padding:12px 4px;border-bottom:1px solid #333}
+td:last-child,th:last-child{text-align:right}
+</style>
+</head>
+<body><main>
+<a href="../">◀ GM tools</a>
+<h1>Conversion rate</h1>
+<div class="controls">
+<div><label for="amount">Amount</label><div class="stepper">
+<button type="button" data-step="-1" aria-label="Decrease amount by one">-</button>
+<input id="amount" type="number" min="0" step="any" value="1">
+<button type="button" data-step="1" aria-label="Increase amount by one">+</button>
+</div></div>
+<label>From currency<select id="source" disabled></select></label>
+</div>
+<p id="status" role="status">Loading currencies…</p>
+<table hidden><thead><tr><th>Currency</th><th>Equivalent amount</th></tr></thead><tbody></tbody></table>
+</main>
+<script>
+const amount = document.querySelector('#amount');
+const source = document.querySelector('#source');
+const statusLine = document.querySelector('#status');
+const table = document.querySelector('table');
+const format = new Intl.NumberFormat(undefined, {maximumSignificantDigits: 15});
+
+async function loadCurrencies() {
+  const response = await fetch('../../player/data/currencies.json', {cache: 'no-store'});
+  if (!response.ok) throw Error('Currency data unavailable');
+  const {currencies} = await response.json();
+  const rows = currencies.map(currency => {
+    source.add(new Option(currency.name, currency.id));
+    const row = table.tBodies[0].insertRow();
+    const name = row.insertCell();
+    const label = document.createElement('span');
+    label.className = 'currency-name';
+    if (currency.flag) {
+      const flag = new Image();
+      flag.className = 'flag';
+      flag.src = '../../player/' + currency.flag;
+      flag.alt = '';
+      label.append(flag);
+    }
+    label.append(currency.name);
+    name.append(label);
+    return row.insertCell();
+  });
+  function update() {
+    const value = amount.valueAsNumber;
+    const valid = Number.isFinite(value) && amount.validity.valid;
+    table.hidden = !valid;
+    statusLine.textContent = valid ? '' : 'Enter an amount of zero or more.';
+    if (!valid) return;
+    const from = currencies[source.selectedIndex];
+    currencies.forEach((currency, index) => {
+      const equivalent = value * (from.rate / currency.rate);
+      rows[index].textContent = Number.isFinite(equivalent) ? format.format(equivalent) : 'Out of range';
+    });
+  }
+  for (const button of document.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => {
+      const next = (amount.valueAsNumber || 0) + Number(button.dataset.step);
+      amount.value = Math.max(0, Number(next.toPrecision(15)));
+      update();
+    });
+  }
+  source.disabled = false;
+  source.addEventListener('change', update);
+  amount.addEventListener('input', update);
+  update();
+}
+loadCurrencies().catch(() => { statusLine.textContent = 'Could not load currency rates. Reload to try again.'; });
+</script>
+<footer style="text-align:center;color:#888;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
+</body></html>
