@@ -1125,6 +1125,6 @@ document.addEventListener("keydown",e=>{
   if(/[?&]list\b/.test(location.search)){history.replaceState(null,"",location.pathname);ch=null;render();return;}
   const id=getCur();ch=chars.find(c=>c.id===id)||null;if(ch){mode="play";ui.lastRoll=ch.log[0]||null}render()})();
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.4</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 70px">ALPHA 0.4.1</footer>
 </body>
 </html>

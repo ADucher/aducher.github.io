@@ -527,6 +527,6 @@ $("random").onclick=()=>{
 fetch("../data/names.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{NAMES=d;renderSaved();loadFactions();})
   .catch(()=>{$("out").innerHTML='<div class="empty">Could not load ../data/names.json</div>'});
 </script>
-<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4</footer>
+<footer style="text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
 </body>
 </html>
