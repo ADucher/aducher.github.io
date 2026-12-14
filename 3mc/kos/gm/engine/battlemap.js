@@ -191,11 +191,12 @@ window.KosBattlemap = (() => {
     }
     // Read-only: the board can still be looked at and panned, but not changed (e.g. while the GM is away).
     let readOnly = null;
-    function setReadOnly(message) {
+    // quiet: lock the board without the big message box (e.g. during a short reconnect).
+    function setReadOnly(message, quiet = false) {
       readOnly = message || null;
       if (readOnly) { drawing = dragging = null; }
       const box = $("[data-pause]");
-      box.hidden = !readOnly;
+      box.hidden = !readOnly || quiet;
       box.textContent = readOnly || "";
       root.classList.toggle("bm-readonly", !!readOnly);
       draw();

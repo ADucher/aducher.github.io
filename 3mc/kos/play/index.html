@@ -85,8 +85,8 @@ button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
   </div>
 </main>
 <script src="../gm/engine/peerjs.min.js?v=1.5.5"></script>
-<script src="../gm/engine/room.js?v=room1"></script>
-<script src="../gm/engine/battlemap.js?v=room1"></script>
+<script src="../gm/engine/room.js?v=room2"></script>
+<script src="../gm/engine/battlemap.js?v=room2"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -96,7 +96,7 @@ if (!me) { me = "p" + Math.random().toString(36).slice(2, 10); sessionStorage.se
 
 // Players draw in dark gray and move unlocked tokens. The wheel always zooms here (the page doesn't scroll).
 // Not in a room, the board is a practice board saved in this browser.
-let room = null;
+let room = null, awayTimer = null;
 const map = window.KosBattlemap.create($("map"), {role: "player", me, clickToZoom: false, onPatch: p => room?.send(p)});
 
 function setConn(text, kind) {
@@ -115,9 +115,16 @@ function joinRoom(code) {
   $("room-code").textContent = code;
   setConn("Connecting…", "wait");
   room = window.KosRoom.join({map, code, me, onStatus: info => {
+    if (info.state !== "waiting") { clearTimeout(awayTimer); awayTimer = null; }
     if (info.state === "connected") { setConn("Connected", "ok"); map.setReadOnly(null); }
     else if (info.state === "connecting") { setConn("Looking for the GM…", "wait"); map.setReadOnly(info.message); }
-    else if (info.state === "waiting") { setConn("GM away", "wait"); map.setReadOnly(info.message); }
+    else if (info.state === "waiting") {
+      // A short drop only shows "Reconnecting…" up top; the big box comes after 10 seconds without the GM.
+      if (awayTimer) return;
+      setConn("Reconnecting…", "wait");
+      map.setReadOnly(info.message, true);
+      awayTimer = setTimeout(() => { setConn("GM away", "wait"); map.setReadOnly(info.message); }, 10000);
+    }
     else { // full, closed, error: back to the practice board
       leaveRoom();
       setConn(info.message, "bad");
@@ -127,6 +134,7 @@ function joinRoom(code) {
 }
 function leaveRoom() {
   room?.leave(); room = null;
+  clearTimeout(awayTimer); awayTimer = null;
   sessionStorage.removeItem("kos-play-room");
   $("join").hidden = false; $("show-join").hidden = true; $("joined").hidden = true;
   map.setReadOnly(null);

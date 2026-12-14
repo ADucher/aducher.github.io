@@ -186,8 +186,11 @@ window.KosRoom = (() => {
       });
     }
     // If the GM goes quiet (tab closed, computer asleep), notice it within a few seconds.
+    // We also say "still here" every 2 seconds, or the GM would hang up on players who are only watching.
+    let lastPing = 0;
     const watchdog = setInterval(() => {
-      if (connected && Date.now() - last > HOST_TIMEOUT) { try { conn?.close(); } catch {} conn = null; waiting(); }
+      if (connected && Date.now() - last > HOST_TIMEOUT) { try { conn?.close(); } catch {} conn = null; waiting(); return; }
+      if (connected && conn && Date.now() - lastPing >= PING) { lastPing = Date.now(); send(conn, {t: "ping"}); }
     }, 1000);
     function cleanup() {
       clearInterval(watchdog); clearTimeout(retryTimer);
