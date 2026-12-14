@@ -9,7 +9,7 @@
 <style>
 /* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
 @font-face{font-family:'Departure Mono';src:url('../player/fonts/DepartureMono-Regular.otf') format('opentype');font-display:swap}
-:root{--fg:#f2f2f2;--hi:#fff;--dim:#9a9a9a;--line:#555;--top:72px;--font:'Departure Mono','Consolas','Courier New',monospace}
+:root{--fg:#f2f2f2;--hi:#fff;--dim:#9a9a9a;--line:#555;--top:52px;--font:'Departure Mono','Consolas','Courier New',monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:var(--font);font-size:14px;letter-spacing:.04em;overflow:hidden}
@@ -21,21 +21,29 @@ button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
 .top h1{margin:0;font-size:16px;letter-spacing:.12em;text-transform:uppercase;font-weight:normal}
 .top .k{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
 .grow{flex:1}
-.join,.joined{display:flex;align-items:center;gap:8px}
-.join{gap:12px}
-.join label{font-size:13px;color:var(--fg)}
-.join input{width:190px;height:50px;padding:0 10px;font-size:28px;letter-spacing:.3em;text-transform:uppercase;text-align:center;border:2px solid var(--fg);background:#0b0b0b}
-.join input::placeholder{color:#444}
+.joined{display:flex;align-items:center;gap:8px}
+.joined button,.show-join{padding:6px 14px}
+.show-join{border-color:var(--fg)}.show-join:hover{background:var(--fg);color:#000}
+/* The big Join panel, in the middle of the map until you're in a room */
+.mapwrap{position:relative;display:flex;min-width:0;min-height:0}
+.mapwrap #map{flex:1}
+.join{position:absolute;z-index:5;left:50%;top:44%;transform:translate(-50%,-50%);width:min(760px,88%);padding:38px 40px 30px;background:#000000ee;border:2px solid var(--fg);display:grid;gap:18px;justify-items:center;text-align:center}
+.join h2{margin:0;font-size:30px;letter-spacing:.2em;text-transform:uppercase;font-weight:normal}
+.join p{margin:0;color:var(--dim);font-size:14px;line-height:1.5}
+.join .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.join input{width:300px;max-width:100%;height:76px;padding:0 10px;font-size:46px;letter-spacing:.32em;text-transform:uppercase;text-align:center;border:2px solid var(--fg);background:#0b0b0b}
+.join input::placeholder{color:#3a3a3a}
 .join input:focus{outline:none;border-color:#8fd19e}
-.join button{height:50px;padding:0 30px;font-size:20px;letter-spacing:.14em;text-transform:uppercase;background:var(--fg);color:#000;border:2px solid var(--fg)}
-.join button:hover{background:#8fd19e;border-color:#8fd19e;color:#000}
-.joined button{padding:6px 14px}
+.join .go{height:76px;padding:0 44px;font-size:28px;letter-spacing:.16em;text-transform:uppercase;background:var(--fg);color:#000;border:2px solid var(--fg)}
+.join .go:hover{background:#8fd19e;border-color:#8fd19e;color:#000}
+.join .practice{border:0;background:none;color:var(--dim);font-size:12px;text-decoration:underline;padding:2px}
+.join .practice:hover{color:var(--fg)}
 .code{font-size:18px;letter-spacing:.22em;border:1px solid #fff;padding:2px 8px 2px 11px}
 .conn{font-size:12px;color:#edcc84;border:1px solid #6b5a2e;padding:5px 10px;white-space:nowrap}
 .conn.ok{color:#8fd19e;border-color:#3e6b48}
 .conn.bad{color:#ff6b5b;border-color:#7a3030}
 .conn.wait{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
-.join-msg{font-size:12px;color:#ff6b5b}
+.join-msg{font-size:14px;color:#ff6b5b}
 .play{display:grid;grid-template-columns:minmax(340px,1fr) 2fr;height:calc(100vh - var(--top))}
 .sheet{border:0;border-right:1px solid var(--line);width:100%;height:100%;display:block;background:#000}
 #map{border:0;display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -54,11 +62,7 @@ button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
   <a class="back" href="../">◀ Main menu</a>
   <div><div class="k">3MC : Kingdom of Sol</div><h1>Online Play</h1></div>
   <span class="grow"></span>
-  <form class="join" id="join" autocomplete="off">
-    <label for="code" class="k">Room code</label>
-    <input id="code" maxlength="5" placeholder="ABCDE" spellcheck="false" aria-label="Room code">
-    <button type="submit">Join</button>
-  </form>
+  <button type="button" class="show-join" id="show-join" hidden>Join a room</button>
   <div class="joined" id="joined" hidden>
     <span class="k">Room</span><b class="code" id="room-code"></b>
     <span class="conn" id="conn"></span>
@@ -67,7 +71,18 @@ button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
 </div>
 <main class="play">
   <iframe class="sheet" src="../player/" title="Character sheet"></iframe>
-  <div id="map"></div>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <form class="join" id="join" autocomplete="off">
+      <h2>Join a game</h2>
+      <p>Type the room code your GM gives you.</p>
+      <div class="row">
+        <input id="code" maxlength="5" placeholder="ABCDE" spellcheck="false" aria-label="Room code">
+        <button type="submit" class="go">Join</button>
+      </div>
+      <button type="button" class="practice" id="practice">or practice on the board</button>
+    </form>
+  </div>
 </main>
 <script src="../gm/engine/peerjs.min.js?v=1.5.5"></script>
 <script src="../gm/engine/room.js?v=room1"></script>
@@ -96,7 +111,7 @@ function joinRoom(code) {
   map.setPersist(false); // the GM's board doesn't overwrite your practice board
   map.setReadOnly(`Looking for room ${code}…`);
   sessionStorage.setItem("kos-play-room", code);
-  $("join").hidden = true; $("joined").hidden = false;
+  $("join").hidden = true; $("show-join").hidden = true; $("joined").hidden = false;
   $("room-code").textContent = code;
   setConn("Connecting…", "wait");
   room = window.KosRoom.join({map, code, me, onStatus: info => {
@@ -113,7 +128,7 @@ function joinRoom(code) {
 function leaveRoom() {
   room?.leave(); room = null;
   sessionStorage.removeItem("kos-play-room");
-  $("join").hidden = false; $("joined").hidden = true;
+  $("join").hidden = false; $("show-join").hidden = true; $("joined").hidden = true;
   map.setReadOnly(null);
   map.setPersist(true);
   map.reload();
@@ -123,6 +138,9 @@ function showJoinMessage(text) {
   if (!el) { el = document.createElement("span"); el.className = "join-msg"; $("join").append(el); }
   el.textContent = text;
 }
+// The panel can be put away to doodle on the practice board; "Join a room" in the top bar brings it back.
+$("practice").addEventListener("click", () => { $("join").hidden = true; $("show-join").hidden = false; });
+$("show-join").addEventListener("click", () => { $("join").hidden = false; $("show-join").hidden = true; $("code").focus(); });
 $("join").addEventListener("submit", e => { e.preventDefault(); document.querySelector(".join-msg")?.remove(); joinRoom($("code").value); });
 $("code").addEventListener("input", e => { e.target.value = window.KosRoom.cleanCode(e.target.value); });
 $("leave").addEventListener("click", e => {
