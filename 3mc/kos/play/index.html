@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Online Play · 3MC:KOS</title>
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="../gm/engine/battlemap.css">
+<link rel="stylesheet" href="../gm/engine/battlemap.css?v=room1">
 <style>
 /* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
 @font-face{font-family:'Departure Mono';src:url('../player/fonts/DepartureMono-Regular.otf') format('opentype');font-display:swap}
-:root{--fg:#f2f2f2;--hi:#fff;--dim:#9a9a9a;--line:#555;--top:52px;--font:'Departure Mono','Consolas','Courier New',monospace}
+:root{--fg:#f2f2f2;--hi:#fff;--dim:#9a9a9a;--line:#555;--top:72px;--font:'Departure Mono','Consolas','Courier New',monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:var(--font);font-size:14px;letter-spacing:.04em;overflow:hidden}
@@ -22,9 +22,14 @@ button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
 .top .k{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
 .grow{flex:1}
 .join,.joined{display:flex;align-items:center;gap:8px}
-.join input{width:96px;padding:6px 8px;font-size:16px;letter-spacing:.22em;text-transform:uppercase;text-align:center}
-.join button,.joined button{padding:6px 14px}
-.join button{border-color:var(--fg)}.join button:hover{background:var(--fg);color:#000}
+.join{gap:12px}
+.join label{font-size:13px;color:var(--fg)}
+.join input{width:190px;height:50px;padding:0 10px;font-size:28px;letter-spacing:.3em;text-transform:uppercase;text-align:center;border:2px solid var(--fg);background:#0b0b0b}
+.join input::placeholder{color:#444}
+.join input:focus{outline:none;border-color:#8fd19e}
+.join button{height:50px;padding:0 30px;font-size:20px;letter-spacing:.14em;text-transform:uppercase;background:var(--fg);color:#000;border:2px solid var(--fg)}
+.join button:hover{background:#8fd19e;border-color:#8fd19e;color:#000}
+.joined button{padding:6px 14px}
 .code{font-size:18px;letter-spacing:.22em;border:1px solid #fff;padding:2px 8px 2px 11px}
 .conn{font-size:12px;color:#edcc84;border:1px solid #6b5a2e;padding:5px 10px;white-space:nowrap}
 .conn.ok{color:#8fd19e;border-color:#3e6b48}
@@ -64,9 +69,9 @@ button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
   <iframe class="sheet" src="../player/" title="Character sheet"></iframe>
   <div id="map"></div>
 </main>
-<script src="../gm/engine/peerjs.min.js"></script>
-<script src="../gm/engine/room.js"></script>
-<script src="../gm/engine/battlemap.js"></script>
+<script src="../gm/engine/peerjs.min.js?v=1.5.5"></script>
+<script src="../gm/engine/room.js?v=room1"></script>
+<script src="../gm/engine/battlemap.js?v=room1"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
