@@ -20,7 +20,8 @@ const locationAffiliations = {
   'loc-brussels': ['fac-nato', 'fac-european-union'],
   'loc-un-headquarters': ['fac-united-nations'],
 };
-const includedLocation = fields => fields.body !== 'bod-earth' || fields.kind === 'Mothership';
+// Earth's old cities stay in the archive; ships and arks around the Earth Rubble are playable locations.
+const includedLocation = fields => fields.body !== 'bod-earth' || /ship|station|^ark$/i.test(fields.kind || '');
 const newConcordFactions = [
   'fac-civic-union-party',
   'fac-democratic-armed-forces',
@@ -127,9 +128,30 @@ function locationCard(entry, entities, date, era) {
   return card;
 }
 
-function showLocation(entry, entities, chapter, maps) {
+// GM Engine: a location card that folds open in place instead of opening a page.
+function locationFold(entry, entities, date, chapter, maps) {
+  const fold = document.createElement('details');
+  fold.className = 'location-fold';
+  fold.dataset.location = entry.id;
+  const card = locationCard(entry, entities, date);
+  const summary = document.createElement('summary');
+  summary.className = 'location-card';
+  summary.innerHTML = card.innerHTML;
+  const body = document.createElement('div');
+  body.className = 'fold-body';
+  fold.append(summary, body);
+  fold.addEventListener('toggle', () => {
+    if (fold.open && !body.childElementCount) showLocation(entry, entities, chapter, maps, { target: body, date: fold.dataset.date || date });
+  });
+  return fold;
+}
+
+function showLocation(entry, entities, chapter, maps, view = {}) {
+  // view.target: render inside a GM Engine fold-out instead of the whole page.
+  const target = view.target || list;
+  const standalone = !view.target;
   const dates = locationDates(entry, chapter);
-  const requested = params.get('date');
+  const requested = view.date ?? params.get('date');
   const validRequest = isValidDate(requested) && compareDates(requested, chapter.minDate) >= 0
     && compareDates(requested, chapter.maxDate) <= 0 && visibleAt(entry, requested)
     && includedLocation(stateAt(entry, requested));
@@ -162,7 +184,7 @@ function showLocation(entry, entities, chapter, maps) {
   if (entry.id === 'loc-star-base-iii') {
     cityMap = { file: 'star-base-iii-exterior.png', label: name };
   }
-  if (['loc-maggies-mall', 'loc-mercury-temple', 'loc-stikrok-lab'].includes(entry.id) && entry.image) {
+  if (['loc-maggies-mall', 'loc-mercury-temple', 'loc-stikrok-lab', 'loc-the-arch', 'loc-the-threshold', 'loc-cas-atlas', 'loc-solace', 'loc-the-oathkeep'].includes(entry.id) && entry.image) {
     cityMap = { src: '../lore/' + entry.image, label: name + ' exterior' };
   }
   if (entry.id === 'loc-mercury-temple') {
@@ -224,15 +246,17 @@ function showLocation(entry, entities, chapter, maps) {
   }[entry.id];
   const localFactions = (factionIds || []).map(id => entities.get(id))
     .filter(faction => faction && visibleAt(faction, date));
-  document.title = `${name} · Locations · 3MC:KOS`;
-  const heading = document.querySelector('#heading');
-  heading.innerHTML = `<span class="location-flags">${locationFlags(entry, fields, entities, date)}</span>${esc(name)}`;
-  const back = document.querySelector('#back');
-  back.href = locationQuery(null, null);
-  back.textContent = '◀ Locations';
-  document.querySelector('#generate').hidden = true;
-  document.querySelector('#catalog-heading').hidden = true;
-  list.innerHTML = `
+  if (standalone) {
+    document.title = `${name} · Locations · 3MC:KOS`;
+    const heading = document.querySelector('#heading');
+    heading.innerHTML = `<span class="location-flags">${locationFlags(entry, fields, entities, date)}</span>${esc(name)}`;
+    const back = document.querySelector('#back');
+    back.href = locationQuery(null, null);
+    back.textContent = '◀ Locations';
+    document.querySelector('#generate').hidden = true;
+    document.querySelector('#catalog-heading').hidden = true;
+  }
+  target.innerHTML = `
     ${cityEraNav}
     ${cityEraNav ? '' : `<nav class="controls" aria-label="Archive dates">${dateLinks.sort(([a], [b]) => compareDates(a, b)).map(([value, label]) =>
       `<a class="date-link" href="${esc(locationQuery(entry.id, value))}"${value === date ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>`}
@@ -267,14 +291,14 @@ function showLocation(entry, entities, chapter, maps) {
     ${services}
     <section class="location-section">
       <h2>Quests</h2>
-      <form id="quests">
-        <label for="quest-notes">GM quest notes</label>
-        <textarea id="quest-notes"></textarea>
-        <button class="action">Save notes</button> <span class="meta" role="status" id="quest-status">Saved in this browser.</span>
+      <form class="quests">
+        <label for="quest-notes-${esc(entry.id)}">GM quest notes</label>
+        <textarea id="quest-notes-${esc(entry.id)}"></textarea>
+        <button class="action">Save notes</button> <span class="meta" role="status" class="quest-status">Saved in this browser.</span>
       </form>
     </section>`;
   const key = `kos-location-quests:${entry.id}`;
-  for (const toggle of list.querySelectorAll('.city-map-toggle')) {
+  for (const toggle of target.querySelectorAll('.city-map-toggle')) {
     const view = toggle.parentElement;
     let drag;
     let dragged = false;
@@ -315,11 +339,11 @@ function showLocation(entry, entities, chapter, maps) {
       view.scrollTo(x, y);
     });
   }
-  const notes = document.querySelector('#quest-notes');
+  const notes = target.querySelector('.quests textarea');
   try { notes.value = localStorage.getItem(key) || ''; } catch {}
-  document.querySelector('#quests').addEventListener('submit', event => {
+  target.querySelector('.quests').addEventListener('submit', event => {
     event.preventDefault();
-    const status = document.querySelector('#quest-status');
+    const status = target.querySelector('.quest-status');
     try {
       localStorage.setItem(key, notes.value);
       status.textContent = 'Quest notes saved.';
@@ -339,7 +363,8 @@ try {
     && includedLocation(stateAt(entry, chapter.maxDate)))
     .sort((a, b) => a.title.localeCompare(b.title));
   const requested = params.get('id');
-  if (requested) {
+  const inEngine = document.documentElement.classList.contains('in-engine');
+  if (requested && !inEngine) {
     const entry = locations.find(location => location.id === requested);
     if (entry) showLocation(entry, byId, chapter, maps);
     else list.textContent = 'Location not found.';
@@ -351,7 +376,7 @@ try {
     const date = era?.end || chapter.maxDate;
     const tabs = document.querySelector('#eras');
     tabs.hidden = !eras.length;
-    tabs.innerHTML = eras.map(entry => `<a class="date-link" href="${esc(locationQuery(null, null, entry.start))}"${entry === era ? ' aria-current="page"' : ''}>${esc(entry.name)}</a>`).join('');
+    tabs.innerHTML = eras.map(entry => `<a class="date-link era-tab" href="${esc(locationQuery(null, null, entry.start))}"${entry === era ? ' aria-current="page"' : ''}>${esc(entry.name)}<span>${esc(entry.start.slice(0, 4))}–${esc(entry.end.slice(0, 4))}</span></a>`).join('');
     const byRegion = new Map();
     for (const entry of locations) {
       const fields = stateAt(entry, date);
@@ -369,10 +394,24 @@ try {
       group.className = 'planet-group';
       const heading = document.createElement('h3');
       heading.textContent = byId.get(bodyId)?.title || bodyId || 'No recorded planet';
-      group.append(heading, ...entries.map(entry => locationCard(entry, byId, date, era?.start)));
+      group.append(heading, ...entries.map(entry => inEngine
+        ? locationFold(entry, byId, date, chapter, maps) : locationCard(entry, byId, date, era?.start)));
       return group;
     }));
     if (!groups.length) list.textContent = 'No locations recorded in this era.';
+    if (inEngine && requested) {
+      let fold = [...list.querySelectorAll('.location-fold')].find(item => item.dataset.location === requested);
+      const entry = locations.find(location => location.id === requested);
+      if (!fold && entry) {
+        fold = locationFold(entry, byId, date, chapter, maps);
+        list.prepend(fold);
+      }
+      if (fold) {
+        fold.dataset.date = params.get('date') || '';
+        fold.open = true;
+        setTimeout(() => window.kosHost?.scrollTo(fold, window), 300);
+      }
+    }
   }
 } catch (error) {
   console.error(error);

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../engine/embed.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Conversion rate · GM tools</title>
 <link rel="icon" href="../../favicon.png">
@@ -26,6 +27,11 @@ input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#11
 table{width:100%;border-collapse:collapse;margin-top:24px}
 td,th{text-align:left;padding:12px 4px;border-bottom:1px solid #333}
 td:last-child,th:last-child{text-align:right}
+*{scrollbar-color:#9a9a9a #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:#9a9a9a;border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:#f2f2f2}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
 </style>
 </head>
 <body><main>

@@ -2146,7 +2146,7 @@
      }
     ]
    },
-   "desc": "Roll-off: your Charisma or Strength against their Conviction. On a win, the target backs off or loses its next action."
+   "desc": "Roll-off: your Charisma or Strength against their Conviction. On a win, the target backs off, giving you an opportunity attack, or loses its next action."
   },
   {
    "id": "battle-cry",
@@ -2181,9 +2181,18 @@
    "where": "Temple",
    "cost": 1,
    "req": {
-    "scores": {
-     "conviction": 2
-    }
+    "any": [
+     {
+      "scores": {
+       "conviction": 2
+      }
+     },
+     {
+      "scores": {
+       "resilience": 2
+      }
+     }
+    ]
    },
    "desc": "Advantage against fear, mind control and torture."
   },
@@ -2194,11 +2203,20 @@
    "where": "Temple",
    "cost": 1,
    "req": {
-    "scores": {
-     "conviction": 4
-    },
     "abilities": [
      "unbreakable-1"
+    ],
+    "any": [
+     {
+      "scores": {
+       "conviction": 4
+      }
+     },
+     {
+      "scores": {
+       "resilience": 4
+      }
+     }
     ]
    },
    "desc": "Double advantage against fear, mind control and torture."
@@ -2210,11 +2228,20 @@
    "where": "Temple",
    "cost": 1,
    "req": {
-    "scores": {
-     "conviction": 6
-    },
     "abilities": [
      "unbreakable-2"
+    ],
+    "any": [
+     {
+      "scores": {
+       "conviction": 6
+      }
+     },
+     {
+      "scores": {
+       "resilience": 6
+      }
+     }
     ]
    },
    "desc": "Triple advantage against fear, mind control and torture."

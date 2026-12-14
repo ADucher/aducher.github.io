@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../engine/embed.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NPC Builder · 3MC:KOS</title>
 <link rel="icon" href="../../favicon.png">
@@ -63,6 +64,8 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
     <button id="new">New NPC</button>
     <button id="open">Open .npc file</button><input type="file" id="file" accept=".json" hidden>
     <span class="grow"></span>
+    <button id="toBank" class="engine-only" hidden>Add to NPC bank</button>
+    <button id="toFight" class="engine-only" hidden>Send to Combat</button>
     <button class="go" id="save">Save file</button>
   </div>
 </div>
@@ -178,6 +181,10 @@ function alertBox(t){const s=document.createElement("div");s.className="sub";s.s
 $("save").onclick=()=>{const fn=(N.name||"npc").trim().replace(/[^\p{L}\p{N} _.-]+/gu,"").replace(/\s+/g,"_")||"npc";
   const b=new Blob([JSON.stringify(N,null,1)],{type:"application/json"}), a=document.createElement("a");
   a.href=URL.createObjectURL(b); a.download=fn+".npc.3mckos.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+// GM Engine: hand the NPC to the Combat Manager (bank or Planned NPCs).
+function engineNpc(){const c=JSON.parse(JSON.stringify(N)); c.max=c.max||c.hp; return c;}
+$("toBank").onclick=()=>{try{const bank=JSON.parse(localStorage.getItem("kos-npc-bank")||"[]"), c=engineNpc(); localStorage.setItem("kos-npc-bank",JSON.stringify(bank.filter(x=>x.npcId!==c.npcId).concat(c))); alertBox(`${N.name||"NPC"} is in the NPC bank.`); window.kosHost?.show("combat");}catch(x){alertBox("The NPC bank is full (pictures take space).")}};
+$("toFight").onclick=()=>{try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"[]"), c=engineNpc(); c.npcId=crypto.randomUUID(); localStorage.setItem("kos-combat-incoming",JSON.stringify(q.concat(c))); window.kosGo("../combat/");}catch(x){alertBox("Could not send this NPC (pictures take space).")}};
 function stepify(root){root.querySelectorAll('input[type=number]').forEach(i=>{if(i.dataset.st) return; i.dataset.st=1;
   const w=document.createElement("span"); w.className="step"; i.parentNode.insertBefore(w,i);
   const mk=(t,d)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{const mn=i.min!==""?+i.min:-Infinity,mx=i.max!==""?+i.max:Infinity;i.value=Math.max(mn,Math.min(mx,(+i.value||0)+d));i.dispatchEvent(new Event("input",{bubbles:true}))};return b};

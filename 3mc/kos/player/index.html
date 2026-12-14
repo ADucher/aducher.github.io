@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Character Sheet · 3MC:KOS</title>
 <link rel="icon" href="../favicon.png">
+<script>if(window.top!==window)document.documentElement.classList.add("in-play")</script>
 <style>
+html.in-play .homebtn{display:none!important}
+html.in-play .wrap{padding:12px 12px 60px}
 /* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
 @font-face{font-family:'Departure Mono';src:url('fonts/DepartureMono-Regular.otf') format('opentype');font-weight:normal;font-style:normal;font-display:swap}
 :root{--bg:#000;--fg:#f2f2f2;--dim:#9a9a9a;--line:#555;--hi:#fff;--bad:#ff6b5b;--warn:#e0b04a;--good:#8fd19e;--font:'Departure Mono','Consolas','Courier New',monospace;--track:0.04em}
@@ -355,6 +358,11 @@ const untrained=(w,has)=>{const p=eqProf(w);return !!(p&&!has(p));};
 const isRangedW=w=>w.type&&!/^(Melee|Shield)$/.test(w.type);
 function caliber(w){ if(!isRangedW(w)||!EQ_SZ[w.size]) return null; const base=/^(Light|Medium)$/.test(w.size)?"low-caliber":"heavy-caliber";
   const t=[3,2,1].find(n=>hasAb(base+"-"+n)); return t?{name:(base==="low-caliber"?"Low Caliber ":"Heavy Caliber ")+"I".repeat(t),sets:t+1,word:["","advantage","triple advantage","quadruple advantage"][t]}:null;}
+// Abilities that give advantage on a weapon roll: shown on the weapon row and applied automatically.
+const ADV_WORD=["","advantage","triple advantage","quadruple advantage"];
+const isUnarmedW=w=>w.frame==="unarmed"&&!w.type;
+function cqcAdv(w){const t=isUnarmedW(w)&&tierOfAb("cqc"); return t?{name:"CQC "+"I".repeat(t),adv:t,word:ADV_WORD[t]}:null;}
+function marksmanAdv(w){const t=/^(Long range|Extreme range)$/.test(w.type||"")&&tierOfAb("marksman"); return t?{name:"Marksman "+"I".repeat(t),adv:t,word:ADV_WORD[t]}:null;}
 function fixEquip(list,has,str){ // unequip anything you no longer qualify for
   let changed=false;
   for(let k=0;k<list.length;k++){const w=list[k]; if(!w.equipped||!w.type) continue; w.equipped=false; if(equipBlock(list,k,has,str)) changed=true; else w.equipped=true;}
@@ -816,6 +824,9 @@ function renderWeapons(){
     <div class="grow"><b>${esc(w.name)}</b>${w.tier?` <small style="color:${["#f2f2f2","#4caf50","#3d7bff","#a259ff","#e0b04a","#6fd8ff"][w.tier]}">+${w.tier}</small>`:""} <small>${w.type?esc(w.type)+" · ":""}${f.label} · ${esc(w.die)} · DP ${sheetWeaponDP(w)}${+w.ap?` · AP ${sgn(+w.ap)}`:""}${+w.ep?` · EP ${sgn(+w.ep)}`:""}${w.id?` · ${esc(w.id)}`:""}${range?` · ${w.precision&&canPrecision(w)?"Precision range":"Range"}: ${range}`:""}${w.ammo?` · ammo: ${esc(w.ammo)}`:""}${ammo!==undefined?` · ${fireRate(w)} hit roll(s) per turn`:""}${(w.mods||[]).length?` · ${w.mods.map(x=>`${({body:"Body",mind:"Mind",spirit:"Spirit"})[x.stat]||SCORE_LABEL[x.stat]||x.stat} ${x.value>0?"+":""}${x.value}`).join(", ")}`:""}${w.worth?` · ${w.worth} g`:""}</small>${w.desc?`<div class="small dim">${esc(w.desc)}</div>`:""}</div>
     ${(()=>{const why=equipBlock(ch.weapons,i,hasAb,sc("strength"));return (w.equipped?`<button class="sm on" data-act="equip" data-i="${i}">Unequip</button>`:`<button class="sm" data-act="equip" data-i="${i}" ${why?`disabled title="${esc(why)}"`:""}>Equip</button>`)+(untrained(w,hasAb)?` <small class="bad">no proficiency: disadvantage on hit</small>`:"")+(caliber(w)?` <small class="adv-t">${caliber(w).name}: ${caliber(w).word} on damage</small>`:"")})()}
     <button class="sm" data-act="atk" data-i="${i}" ${ammo===null||(limited && !shotsLeft(w))?"disabled":""} title="d20 + ${hitStat(w)==="strength"?"Strength":"Agility"}${+w.tier?` + ${w.tier} tier`:""}">Hit ${sgn(hit)}</button>${ammo===null?`<small class="bad">Out of ammo</small>`:limited?`<small>${shotsLeft(w)} hit rolls left this turn</small>`:""}
+    ${(()=>{const c=cqcAdv(w),m=marksmanAdv(w);
+      return (c?`<button class="sm" data-act="cqc" data-i="${i}" title="Grab, hold, throw, disarm or strangle: same roll as Unarmed (d20 + Agility), with ${c.word}">CQC ${sgn(hit)}</button> <small class="adv-t">${c.name}: ${c.word}</small>`:"")
+        +(m?`<button class="sm" data-act="aim" data-i="${i}" ${ammo===null||(limited && !shotsLeft(w))?"disabled":""} title="Aimed shot at long or extreme range, ${m.word}${untrained(w,hasAb)?" (one cancelled by no proficiency)":""}">Aimed ${sgn(hit)}</button> <small class="adv-t">${m.name}: ${m.word} on aimed shots</small>`:"");})()}
     <button class="sm" data-act="dmg" data-i="${i}">Dmg ${esc(w.die)} ${sgn(db)}</button>
     <button class="sm" data-act="del" data-list="weapons" data-i="${i}">Drop</button>
     </div>`}).join("")}</div>
@@ -944,6 +955,10 @@ function act(el){
         ammo.qty-=1;
         if(ch.combat) w.shotsThisTurn=(+w.shotsThisTurn||0)+1;
       } rollD20(w.name+" hit", hitBonus(w), untrained(w,hasAb)?-1:0);return}
+    case "cqc": {const w=ch.weapons[+el.dataset.i],c=cqcAdv(w); if(!c) return; rollD20(`${w.name} CQC (${c.name})`, hitBonus(w), c.adv); return}
+    case "aim": {const w=ch.weapons[+el.dataset.i],m=marksmanAdv(w), ammo=weaponAmmo(w); if(!m||ammo===null || (ammo && ch.combat && !shotsLeft(w))) return;
+      if(ammo){ ammo.qty-=1; if(ch.combat) w.shotsThisTurn=(+w.shotsThisTurn||0)+1; }
+      rollD20(`${w.name} aimed shot (${m.name})`, hitBonus(w), m.adv-(untrained(w,hasAb)?1:0)); return}
     case "dmg": {const w=ch.weapons[+el.dataset.i],c=caliber(w);rollDamage(w.name+" damage", w.die, dmgBonusOf(w), c?c.sets:1, c?`${c.name}, ${c.word}`:"");return}
     case "clearlog": ch.log=[]; ui.lastRoll=null; break;
     case "amt": ui.hpAmt=Math.max(0,(parseInt($("hpAmt").value)||0)+v); break;

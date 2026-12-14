@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../engine/embed.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Locations · 3MC:KOS</title>
@@ -29,6 +30,7 @@ a{color:inherit}
 .controls[hidden]{display:none}
 .date-link{padding:4px 8px;border:1px solid #555;text-decoration:none}
 .date-link[aria-current]{background:#f2f2f2;color:#000}
+.era-tab{text-align:center;padding:5px 10px}.era-tab span{display:block;font-size:11px;color:#999}.era-tab[aria-current] span{color:#444}
 .city-eras{margin-bottom:12px}
 .city-eras .date-link{flex:1 1 140px;padding:8px}
 .city-eras .date-link span{display:block}
@@ -48,6 +50,16 @@ textarea{display:block;width:100%;min-height:8em;margin:8px 0;background:#000;co
 button.action{font:inherit;background:#000;color:inherit;cursor:pointer}
 button.action:hover,button.action:focus-visible{background:#f2f2f2;color:#000}
 img{max-width:100%}
+.location-fold{margin-bottom:8px}.location-fold>summary{cursor:pointer;list-style:none;margin-bottom:0}
+.location-fold>summary::-webkit-details-marker{display:none}
+.location-fold>summary::after{content:"▸";margin-left:auto;color:#aaa}.location-fold[open]>summary::after{content:"▾"}
+.location-fold[open]>summary{border-color:#f2f2f2;background:#151515}
+.fold-body{border:1px solid #555;border-top:0;padding:4px 16px 16px}
+*{scrollbar-color:#9a9a9a #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:#9a9a9a;border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:#f2f2f2}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
 </style>
 </head>
 <body>

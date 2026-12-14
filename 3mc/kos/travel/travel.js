@@ -1,5 +1,7 @@
 import { visibleAt } from "../gm/lore/engine/schema.js";
 import { stateAt } from "../gm/lore/engine/history.js";
+import { readShip, displayShip, failureChance } from "./vessel.js?v=hubs1";
+let vessel = null, failed = false;
 const chart = document.querySelector("#chart");
 const ship = document.querySelector("#ship");
 const course = document.querySelector("#course");
@@ -28,6 +30,7 @@ function setCapacity(capacity) {
   fuel = Math.min(fuel, capacity);
 }
 function restoreFuel() {
+  if (vessel) return;
   try {
     const stored = JSON.parse(localStorage.getItem(tankKey));
     if (Number.isFinite(stored?.capacity) && stored.capacity >= 0.01 &&
@@ -44,7 +47,7 @@ function restoreFuel() {
 }
 let fuelDirty = false;
 function saveFuel() {
-  if (!fuelDirty) return;
+  if (!fuelDirty || vessel) return;
   try {
     localStorage.setItem(tankKey, JSON.stringify({capacity:tank.max, fuel}));
     fuelDirty = false;
@@ -242,8 +245,7 @@ function applyEra(entities, era, spoilerFree = false) {
     destination = null;
     orbit = bodies[2];
     estimate.hidden = true;
-    eventActive = false;
-    eventBox.style.display = "none";
+    closeEncounter();
     setPlaying(playing);
     statusLine.textContent = "Orbiting Earth";
     advance(0);
@@ -271,7 +273,7 @@ function applyEra(entities, era, spoilerFree = false) {
       emblems,
       id: entry.id,
       name: fields.name || entry.title,
-      href: fields.body === "bod-earth" && fields.kind !== "Mothership"
+      href: fields.body === "bod-earth" && !/ship|station|^ark$/i.test(fields.kind || "")
         ? "../gm/lore/#/e/" + encodeURIComponent(entry.id) + "?d=" + date
         : "../gm/locations/?" + new URLSearchParams({id:entry.id, date, era:era.start})
     });
@@ -304,6 +306,8 @@ async function loadLocations() {
     const founding = eras.find(era => era.name === "Founding Era");
     if (founding) select.add(new Option("Spoiler free", "spoiler-free"));
     select.value = eras.at(-1).start;
+    const wantedEra = window.kosTravelEra?.();
+    if (wantedEra && [...select.options].some(option => option.value === wantedEra)) select.value = wantedEra;
     const update = () => {
       const spoilerFree = select.value === "spoiler-free";
       applyEra(entities, spoilerFree ? founding : eras[select.selectedIndex], spoilerFree);
@@ -320,13 +324,13 @@ showOrbitLocations();
 loadLocations();
 const cartographer = document.querySelector("#cartographer");
 const estimate = document.querySelector("#course-estimate");
-const cruiseSpeed = 58;
+let cruiseSpeed = 58;
 function estimatedDistance(target) {
   if (!target.name) return Math.hypot(target.x-x, target.y-y);
   // Follow the same moving target and capture radius as the flight simulation.
   let sx = x, sy = y, angle = target.angle, length = 0;
   const dt = 1/60;
-  for (;;) {
+  for (let steps = 0; steps < 36000; steps++) {
     angle += target.speed * dt;
     const dx = target.radius*Math.cos(angle)-sx, dy = target.radius*Math.sin(angle)-sy;
     const distance = Math.hypot(dx,dy);
@@ -337,11 +341,13 @@ function estimatedDistance(target) {
     sy += step*dy/distance;
     length += step;
   }
+  return Infinity;
 }
 function refreshEstimate() {
   if (estimate.hidden || !destination) return;
   const cost = estimatedDistance(destination)/unitsPerAstrometer * burnRate/100;
   const share = fuel > 0 ? (100*cost/fuel).toFixed(1)+"% of fuel aboard" : "tank empty";
+  if (!Number.isFinite(cost)) { estimate.textContent = "Target outside interception estimate."; return; }
   estimate.textContent = "Estimated burn: "+cost.toFixed(2)+" L · "+share+(cost > fuel ? " · Refill needed" : "");
 }
 cartographer.onchange = () => {
@@ -354,7 +360,7 @@ refill.addEventListener("click", refreshEstimate);
 capacityInput.addEventListener("change", refreshEstimate);
 rateInput.addEventListener("input", refreshEstimate);
 function depart(target, preview = cartographer.checked) {
-  if (eventActive) return;
+  if (eventActive || failed) return;
   destination = target;
   orbit = null;
   showOrbitLocations();
@@ -372,7 +378,7 @@ chart.addEventListener("click", event => {
 });
 const eventBox = document.querySelector("#travel-event");
 const eventLink = document.querySelector("#event-link");
-let eventActive = false;
+let eventActive = false, engagementRequired = false;
 function nextEventDelay() {
   return 5 + Math.random() * 10;
 }
@@ -392,6 +398,24 @@ function showDiscovery(label, href, message, outOfFuel) {
   document.querySelector("#event-fuel-alert").hidden = !outOfFuel;
   eventLink.textContent = label + " ↗";
   eventLink.href = href;
+  // Radar lets the crew choose: engage, bypass, or (for the GM) cancel. Without Radar, Continue travel just continues.
+  const radar = label === "Random encounter" && !!vessel && vessel.has("Radar");
+  engagementRequired = false;
+  if (radar) eventLink.textContent = "Engage encounter ↗";
+  const resume = document.querySelector("#continue-travel");
+  resume.textContent = radar ? "Bypass encounter" : failed ? "Return to ship" : "Continue travel";
+  resume.dataset.bypass = radar ? "1" : "";
+  document.querySelector("#cancel-encounter").hidden = !radar;
+  resume.disabled = false;
+  toggle.disabled = failed;
+  eventLink.onclick = () => {
+    engagementRequired = false;
+    resume.dataset.bypass = "";
+    document.querySelector("#cancel-encounter").hidden = true;
+    resume.disabled = false;
+    toggle.disabled = failed;
+    resume.textContent = failed ? "Return to ship" : "Continue travel";
+  };
   statusLine.textContent = message;
   eventBox.setAttribute("x", x + 180 <= 330 ? x + 12 : x - 178);
   eventBox.style.display = "";
@@ -399,32 +423,51 @@ function showDiscovery(label, href, message, outOfFuel) {
   eventBox.setAttribute("height", height);
   eventBox.setAttribute("y", Math.min(256 - height, Math.max(-256, y + 10)));
   eventActive = true;
+  document.querySelector("#wait").disabled = document.querySelector("#fix").disabled = failed;
   secondsToEvent = nextEventDelay();
   setPlaying(false);
   eventLink.focus({preventScroll:true});
 }
-function continueTravel() {
-  eventActive = false;
+function closeEncounter() {
+  eventActive = engagementRequired = false;
+  document.querySelector("#wait").disabled = document.querySelector("#fix").disabled = false;
   eventBox.style.display = "none";
+  document.querySelector("#continue-travel").disabled = false;
+  toggle.disabled = failed;
+}
+function continueTravel() {
+  if (engagementRequired) eventLink.click();
+  closeEncounter();
+  if (failed) {
+    statusLine.textContent = "System Failure · Holding position";
+    document.querySelector("#fix").focus();
+    return;
+  }
   if (destination) depart(destination, false);
   else statusLine.textContent = orbit ? "Orbiting "+orbit.name : "Holding position";
+  if (destination && fuel === 0) statusLine.textContent = "Tank empty · Refill to resume course";
   setPlaying(true);
   toggle.focus({preventScroll:true});
 }
 eventBox.addEventListener("click", event => event.stopPropagation());
-document.querySelector("#continue-travel").onclick = continueTravel;
+document.querySelector("#continue-travel").onclick = event => {
+  const bypassed = event.currentTarget.dataset.bypass === "1";
+  continueTravel();
+  if (bypassed) statusLine.textContent = "Encounter bypassed · " + statusLine.textContent;
+};
+document.querySelector("#cancel-encounter").onclick = continueTravel;
 toggle.onclick = () => {
   estimate.hidden = true;
   if (eventActive) continueTravel(); else setPlaying(!playing);
 };
-function advance(dt) {
+function advance(dt, waiting = false) {
   for (const p of bodies) {
     p.angle += p.speed * dt;
     p.x = p.radius * Math.cos(p.angle);
     p.y = p.radius * Math.sin(p.angle);
     p.node.setAttribute("transform", "translate("+p.x+" "+p.y+")");
   }
-  if (destination && fuel > 0) {
+  if (!failed && destination && fuel > 0) {
     const dx = destination.x-x, dy = destination.y-y;
     const distance = Math.hypot(dx,dy);
     const capture = destination.name ? destination.size+9 : 0;
@@ -435,7 +478,8 @@ function advance(dt) {
     y += step*Math.sin(heading);
     recordTravel(step);
     if (fuel === 0) discover(true);
-    if (!eventActive && dt && distance <= capture+step+.001) {
+    else if (vessel && step > 0 && Math.random() < failureChance(vessel.failure, step / unitsPerAstrometer)) stopForFailure();
+    if (!failed && !eventActive && dt && distance <= capture+step+.001) {
       if (destination.name) {orbit = destination; phase = heading+Math.PI;}
       showOrbitLocations();
       statusLine.textContent = orbit ? "Orbiting "+orbit.name : "Holding position";
@@ -449,17 +493,203 @@ function advance(dt) {
     heading = phase+Math.PI/2;
     positionMenu();
   }
-  if (dt > 0 && !eventActive) {
+  if (dt > 0 && (!failed || waiting) && !eventActive) {
     secondsToEvent -= dt;
     if (secondsToEvent <= 0) discover();
   }
   course.setAttribute("d", destination ? "M "+x+" "+y+" L "+destination.x+" "+destination.y : "");
   ship.setAttribute("transform","translate("+x+" "+y+") rotate("+heading*180/Math.PI+")");
 }
+// Ships and voyage are saved in this browser (and in the GM Engine file).
+const shipsKey = "kos-travel-ships";
+const voyageKey = "kos-travel-state";
+const enemyPanel = document.querySelector("#enemy-manifest");
+const enemyMessage = document.querySelector("#enemy-message");
+const clearEnemy = document.querySelector("#clear-enemy");
+function readShips() {
+  try { return JSON.parse(localStorage.getItem(shipsKey)) || {}; } catch { return {}; }
+}
+function writeShips(ships) {
+  try { localStorage.setItem(shipsKey, JSON.stringify(ships)); } catch { /* storage full or unavailable */ }
+}
+function hullSaver(side) {
+  return (key, value) => {
+    const ships = readShips();
+    if (!ships[side]) return;
+    ships[side][key] = value;
+    writeShips(ships);
+  };
+}
+function boardCrew(record, saved, fresh) {
+  vessel = readShip(record);
+  failed = false;
+  document.querySelector("#failure-banner").hidden = true;
+  toggle.disabled = false;
+  cruiseSpeed = vessel.speed * unitsPerAstrometer;
+  burnRate = vessel.fuel;
+  rateInput.value = burnRate;
+  setCapacity(vessel.tank);
+  if (fresh) {
+    closeEncounter();
+    destination = null;
+    orbit = bodies[2];
+    statusLine.textContent = "Orbiting Earth";
+    estimate.hidden = true;
+    setPlaying(false);
+    showOrbitLocations();
+    traveled = litersUsed = 0;
+    distanceDisplay.textContent = litersDisplay.textContent = "0.00";
+    fuel = vessel.tank;
+  }
+  fuelDirty = false;
+  updateTank();
+  for (const control of document.querySelectorAll(".fuel .stepper input,.fuel .stepper button")) control.disabled = true;
+  displayShip(vessel, undefined, {current:saved, onChange:hullSaver("crew"), onRename:name => {
+    const ships = readShips();
+    if (ships.crew?.record) { ships.crew.record.shipName = name; writeShips(ships); }
+    document.querySelector("#import-message").textContent = "Aboard " + name;
+  }});
+  advance(0);
+}
+function showEnemy(record, saved) {
+  const enemy = readShip(record);
+  displayShip(enemy, enemyPanel, {current:saved, onChange:hullSaver("enemy")});
+  clearEnemy.hidden = false;
+  enemyMessage.textContent = "";
+}
+
+let importSequence = 0;
+const fileInput = document.querySelector("#ship-file");
+document.querySelector("#import-ship").onclick = () => fileInput.click();
+fileInput.onchange = async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  const sequence = ++importSequence;
+  fileInput.value = "";
+  const message = document.querySelector("#import-message");
+  try {
+    const record = JSON.parse(await file.text());
+    readShip(record);
+    if (sequence !== importSequence) return;
+    saveFuel();
+    boardCrew(record, null, true);
+    writeShips({...readShips(), crew:{record}});
+    saveVoyage();
+    message.textContent = "Imported " + vessel.shipName;
+  } catch(error) {
+    if(sequence === importSequence) message.textContent = "Could not import ship. " + error.message;
+  }
+};
+
+const enemyFile = document.querySelector("#enemy-file");
+document.querySelector("#import-enemy").onclick = () => enemyFile.click();
+enemyFile.onchange = async () => {
+  const file = enemyFile.files[0];
+  if (!file) return;
+  enemyFile.value = "";
+  try {
+    const record = JSON.parse(await file.text());
+    showEnemy(record, null);
+    writeShips({...readShips(), enemy:{record}});
+  } catch(error) {
+    enemyMessage.textContent = "Could not import ship. " + error.message;
+  }
+};
+clearEnemy.onclick = () => {
+  enemyPanel.hidden = true;
+  clearEnemy.hidden = true;
+  enemyMessage.textContent = "";
+  const ships = readShips();
+  delete ships.enemy;
+  writeShips(ships);
+};
+
+function voyage() {
+  return {x, y, heading, phase, orbit:orbit?.name || null,
+    destination:destination ? (destination.name ? {name:destination.name} : {x:destination.x, y:destination.y}) : null,
+    traveled, litersUsed, fuel, capacity:tank.max, burnRate, era:document.querySelector("#era").value || savedEra || null,
+    angles:bodies.map(body => body.angle)};
+}
+let lastVoyage = "", savedEra = null;
+function saveVoyage() {
+  const text = JSON.stringify(voyage());
+  if (text === lastVoyage) return;
+  lastVoyage = text;
+  try { localStorage.setItem(voyageKey, text); } catch { /* storage full or unavailable */ }
+}
+function restoreVoyage() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(voyageKey)); } catch { return; }
+  if (!saved || typeof saved !== "object") return;
+  const num = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
+  if (Array.isArray(saved.angles)) saved.angles.forEach((angle, i) => { if (bodies[i] && Number.isFinite(angle)) bodies[i].angle = angle; });
+  traveled = num(saved.traveled); litersUsed = num(saved.litersUsed);
+  distanceDisplay.textContent = traveled.toFixed(2);
+  litersDisplay.textContent = litersUsed.toFixed(2);
+  if (!vessel && Number.isFinite(saved.burnRate) && saved.burnRate >= 0) { burnRate = saved.burnRate; rateInput.value = burnRate; }
+  if (!vessel && Number.isFinite(saved.capacity) && saved.capacity >= 0.01) setCapacity(saved.capacity);
+  if (Number.isFinite(saved.fuel)) fuel = Math.min(Math.max(0, saved.fuel), tank.max);
+  updateTank();
+  x = num(saved.x); y = num(saved.y); heading = num(saved.heading); phase = num(saved.phase);
+  orbit = saved.orbit ? bodies.find(body => body.name === saved.orbit) || null : null;
+  const target = saved.destination;
+  destination = target ? (target.name ? bodies.find(body => body.name === target.name) || null
+    : Number.isFinite(target.x) && Number.isFinite(target.y) ? {x:target.x, y:target.y} : null) : null;
+  if (!orbit && !destination && !saved.orbit && !Number.isFinite(saved.x)) orbit = bodies[2];
+  savedEra = typeof saved.era === "string" ? saved.era : null;
+  statusLine.textContent = orbit ? "Orbiting " + orbit.name : destination ? "Course to " + (destination.name || "waypoint") + " · paused" : "Holding position";
+  setPlaying(false);
+  showOrbitLocations();
+  lastVoyage = JSON.stringify(voyage());
+}
+window.kosTravelEra = () => savedEra;
+
+{
+  // Restore saved ships, then the voyage. A ship set from the Vehicle Generator arrives "fresh": full tank.
+  const ships = readShips();
+  const fresh = !!ships.crew?.fresh;
+  if (ships.crew?.record) {
+    try { boardCrew(ships.crew.record, ships.crew, false); } catch { delete ships.crew; }
+  }
+  if (ships.enemy?.record) {
+    try { showEnemy(ships.enemy.record, ships.enemy); } catch { delete ships.enemy; }
+  }
+  restoreVoyage();
+  if (vessel) document.querySelector("#import-message").textContent = (fresh ? "New crew ship · " : "Aboard ") + vessel.shipName;
+  if (fresh && vessel) { fuel = tank.max; updateTank(); saveVoyage(); }
+  if (ships.crew) delete ships.crew.fresh;
+  if (fresh || JSON.stringify(ships) !== JSON.stringify(readShips())) writeShips(ships);
+}
+setInterval(saveVoyage, 2000);
+addEventListener("pagehide", saveVoyage);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveVoyage(); });
+
+function stopForFailure() {
+  failed = true;
+  setPlaying(false);
+  toggle.disabled = true;
+  document.querySelector("#failure-banner").hidden = false;
+  statusLine.textContent = "System Failure";
+  document.querySelector("#fix").focus();
+}
+document.querySelector("#wait").onclick = () => {
+  if (!failed || eventActive) return;
+  statusLine.textContent = "Waited 5 seconds · Holding position";
+  advance(5, true);
+};
+document.querySelector("#fix").onclick = () => {
+  failed = false;
+  document.querySelector("#failure-banner").hidden = true;
+  toggle.disabled = false;
+  statusLine.textContent = destination ? "Course to " + (destination.name || "waypoint") : "Holding position";
+  setPlaying(true);
+  toggle.focus();
+};
+
 advance(0);
 let last;
 function frame(now) {
-  if (playing || (destination && !eventActive)) advance(playing && last !== undefined ? Math.min((now-last)/1000,.1) : 0);
+  if (!failed && (playing || (destination && !eventActive))) advance(playing && last !== undefined ? Math.min((now-last)/1000,.1) : 0);
   last = now;
   requestAnimationFrame(frame);
 }

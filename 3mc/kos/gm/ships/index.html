@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vehicule Generator · Kingdom of Sol</title>
+<meta charset="utf-8">
+<script src="../engine/embed.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Generator · Kingdom of Sol</title>
 <link rel="icon" href="../../favicon.png">
 <style>
 @font-face{font-family:Departure;src:url("../../player/fonts/DepartureMono-Regular.otf")}
@@ -23,8 +24,20 @@ dl{margin-bottom:0}dl div{display:grid;grid-template-columns:minmax(140px,1fr) 2
 .upgrades input{accent-color:#eee;margin-top:4px}.price{color:#edcc84}
 .upgrade-total{margin:0;padding:12px 18px;border-top:1px solid #333}
 .purchase{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border:1px solid #555;padding:12px 18px;margin-top:8px}.ship-naming button{margin-left:8px}
+.haggler{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0 0;border:1px solid #555;padding:12px 18px}
+.haggler label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.haggler input{appearance:none;width:20px;height:20px;background:#080808;border:1px solid #777;margin:0;cursor:pointer}
+.haggler input:checked{background:#eee;box-shadow:inset 0 0 0 4px #080808}
+.haggler input:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(forced-colors:active){.haggler input{appearance:auto}}
+*{scrollbar-color:#9a9a9a #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:#9a9a9a;border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:#f2f2f2}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
+#models img,#manufacturer-logo{object-fit:contain;background:#000}
 </style></head><body><main>
-<a href="../">◀ GM tools</a><h1>Vehicule Generator</h1>
+<a href="../">◀ GM tools</a><h1>Vehicle Generator</h1>
 <nav aria-label="Ship tier"><button data-tier="1">Ship tier I</button><button data-tier="2">Ship tier II</button><button data-tier="3">Ship tier III</button></nav>
 <nav id="models" aria-label="Ship models" style="margin-top:16px"></nav>
 <article><header><div class="manufacturer"><img id="manufacturer-logo" width="88" height="59" alt=""><h2 id="name" aria-live="polite"></h2></div></header>
@@ -48,6 +61,10 @@ dl{margin-bottom:0}dl div{display:grid;grid-template-columns:minmax(140px,1fr) 2
 </ul>
 <p class="upgrade-total">Selected upgrades · <output id="upgrade-total">0 Gold</output></p>
 </details>
-<div class="purchase"><strong>Ship + selected upgrades · <output id="ship-total"></output></strong><button type="button" id="buy">Buy (Export)</button></div>
+<fieldset class="haggler"><legend>Haggler</legend>
+<label><input type="checkbox" value="1"> Haggler I (−10%)</label>
+<label><input type="checkbox" value="2"> Haggler II (−20%)</label>
+</fieldset>
+<div class="purchase"><strong>Ship + selected upgrades · <output id="ship-total"></output></strong><span class="buy-actions"><button type="button" id="set-crew" class="engine-only" hidden>Set as crew ship</button> <button type="button" id="set-enemy" class="engine-only" hidden>Set as enemy ship</button> <button type="button" id="buy">Buy (Export)</button></span></div>
 </main><script src="names.js"></script><script src="ships.js"></script><footer style="text-align:center;color:#888;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
 </body></html>

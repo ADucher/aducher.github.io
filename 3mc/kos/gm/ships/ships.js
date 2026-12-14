@@ -254,6 +254,16 @@ function exportShip(record) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// GM Engine: put the ship straight into the Travel Simulator (free, no export).
+function setTravelShip(side, record) {
+  let ships = {};
+  try { ships = JSON.parse(localStorage.getItem("kos-travel-ships")) || {}; } catch {}
+  ships[side] = side === "crew" ? {record, fresh:true} : {record};
+  try { localStorage.setItem("kos-travel-ships", JSON.stringify(ships)); } catch { return; }
+  window.kosHost?.show("travel");
+}
+
+const hagglerInputs = Array.from(document.querySelectorAll(".haggler input"));
 function showUpgrades(ship) {
   if (!selectedByModel.has(ship.model)) selectedByModel.set(ship.model, new Set());
   const selected = selectedByModel.get(ship.model);
@@ -269,14 +279,28 @@ function showUpgrades(ship) {
         upgrades.push({name:input.value, price});
       }
     }
-    document.getElementById("buy").onclick = () => exportShip({shipName:namesByModel.get(ship.model), ship, upgrades, upgradeTotal:total, total:ship.price + total, currency:"Gold"});
+    const hagglerTier = Number(hagglerInputs.find(input => input.checked)?.value || 0);
+    const subtotal = ship.price + total;
+    const purchasePrice = subtotal * (100 - 10 * hagglerTier) / 100;
+    const record = () => ({shipName:namesByModel.get(ship.model), ship, upgrades, upgradeTotal:total, subtotal, hagglerTier, total:purchasePrice, currency:"Gold"});
+    document.getElementById("buy").onclick = () => exportShip(record());
+    document.getElementById("set-crew").onclick = () => setTravelShip("crew", record());
+    document.getElementById("set-enemy").onclick = () => setTravelShip("enemy", record());
     document.getElementById("upgrade-total").textContent = total.toLocaleString("en-US") + " Gold";
-    document.getElementById("ship-total").textContent = (ship.price + total).toLocaleString("en-US") + " Gold";
+    document.getElementById("ship-total").textContent = purchasePrice.toLocaleString("en-US") + " Gold";
   }
   for (const input of upgradeInputs) {
     input.onchange = () => {
       if (input.checked) selected.add(input.value);
       else selected.delete(input.value);
+      updateTotal();
+    };
+  }
+  for (const input of hagglerInputs) {
+    input.onchange = () => {
+      if (input.checked) {
+        for (const other of hagglerInputs) other.checked = other === input;
+      }
       updateTotal();
     };
   }
@@ -295,7 +319,7 @@ function showShip(currentShip) {
   };
   showUpgrades(currentShip);
   for (const button of models.children) button.setAttribute("aria-pressed", button.dataset.model === currentShip.model);
-  document.getElementById("manufacturer-logo").src = "logos/" + currentShip.name.toLowerCase() + ".svg";
+  document.getElementById("manufacturer-logo").src = "logos/" + currentShip.name.toLowerCase() + ".png";
   for (const field of ["name", "model", "madeBy", "quality", "flaw"]) document.getElementById(field).textContent = currentShip[field];
   const rows = shipStats(currentShip).map(([label, value]) => {
     const row = document.createElement("div");
@@ -315,7 +339,7 @@ function showTier(tier) {
     const button = document.createElement("button");
     button.dataset.model = ship.model;
     const logo = document.createElement("img");
-    logo.src = "logos/" + ship.name.toLowerCase() + ".svg";
+    logo.src = "logos/" + ship.name.toLowerCase() + ".png";
     logo.alt = "";
     logo.width = 36;
     logo.height = 24;

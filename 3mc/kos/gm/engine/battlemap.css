@@ -1,0 +1,36 @@
+/* Battlemap styles, shared by the GM Engine and the Online Play page. */
+.bm{border:1px solid var(--line);background:#000}
+.bm [hidden]{display:none!important}
+.bm button{padding:5px 9px;font-size:12px}
+.bm button[aria-pressed="true"]{background:var(--fg);color:#000}
+.bm-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--line)}
+.bm-group{display:inline-flex;gap:3px;align-items:center}
+.bm-grow{flex:1}.bm-status{font-size:12px;color:#edcc84}
+.bm-swatch{width:26px;height:26px;padding:0!important;background:var(--c)!important;border:2px solid #000;outline:1px solid #555}
+.bm-swatch[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+[data-width] i{display:block;width:18px;background:currentColor}
+.bm-stage{position:relative;overflow:hidden;touch-action:none}
+.bm-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.bm-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000c;border:1px solid #555;color:#ddd;font-size:12px;padding:6px 12px;pointer-events:none;opacity:0;transition:opacity .25s}
+.bm-hint.show{opacity:1}
+.bm.bm-active .bm-stage{box-shadow:inset 0 0 0 2px #f2f2f2}
+.bm-side{border-left:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.bm-panel{padding:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.bm-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.bm-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bm-dim{color:var(--dim);font-size:12px}.bm-help{line-height:1.5}
+.bm-danger{border-color:#7a3030!important}.bm-danger:hover{background:#ff6666!important;color:#000!important}
+.bm-tabs{display:flex;gap:3px}.bm-tabs button{flex:1}
+.bm-tokens{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bm-tok{display:grid;justify-items:center;gap:3px;padding:5px 2px!important;border-color:#333!important;min-width:0}
+.bm-tok img{width:42px;height:42px;object-fit:contain}
+.bm-tok span{font-size:10px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-tok:hover span{color:#000}
+.bm-search{width:100%;margin-bottom:6px}
+.bm-field{display:grid;gap:4px;font-size:12px;color:var(--dim)}.bm-field input{color:var(--fg)}
+.bm-main{display:grid;grid-template-columns:minmax(0,1fr) 270px;min-height:0}
+.bm-player .bm-main{grid-template-columns:minmax(0,1fr)}
+.bm-player .bm-side{display:none}
+.bm-pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;background:#000e;border:1px solid #edcc84;color:#edcc84;padding:14px 18px;text-align:center;line-height:1.5;pointer-events:none;animation:bm-pulse 2s ease-in-out infinite}
+@keyframes bm-pulse{50%{border-color:#6b5a2e}}
+.bm-readonly .bm-bar [data-tool],.bm-readonly .bm-bar [data-color],.bm-readonly .bm-bar [data-width]{opacity:.35}

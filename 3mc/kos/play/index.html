@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Play · 3MC:KOS</title>
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../gm/engine/battlemap.css">
+<style>
+/* Departure Mono (SIL Open Font License 1.1), same font as KOSGA. */
+@font-face{font-family:'Departure Mono';src:url('../player/fonts/DepartureMono-Regular.otf') format('opentype');font-display:swap}
+:root{--fg:#f2f2f2;--hi:#fff;--dim:#9a9a9a;--line:#555;--top:52px;--font:'Departure Mono','Consolas','Courier New',monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:var(--font);font-size:14px;letter-spacing:.04em;overflow:hidden}
+button,input{font:inherit;letter-spacing:inherit;color:var(--fg);background:#000;border:1px solid var(--line)}
+button{cursor:pointer}button:hover{border-color:var(--hi);color:var(--hi)}
+.top{height:var(--top);display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line)}
+.back{padding:7px 14px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.back:hover{background:var(--fg);color:#000}
+.top h1{margin:0;font-size:16px;letter-spacing:.12em;text-transform:uppercase;font-weight:normal}
+.top .k{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.grow{flex:1}
+.join,.joined{display:flex;align-items:center;gap:8px}
+.join input{width:96px;padding:6px 8px;font-size:16px;letter-spacing:.22em;text-transform:uppercase;text-align:center}
+.join button,.joined button{padding:6px 14px}
+.join button{border-color:var(--fg)}.join button:hover{background:var(--fg);color:#000}
+.code{font-size:18px;letter-spacing:.22em;border:1px solid #fff;padding:2px 8px 2px 11px}
+.conn{font-size:12px;color:#edcc84;border:1px solid #6b5a2e;padding:5px 10px;white-space:nowrap}
+.conn.ok{color:#8fd19e;border-color:#3e6b48}
+.conn.bad{color:#ff6b5b;border-color:#7a3030}
+.conn.wait{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.join-msg{font-size:12px;color:#ff6b5b}
+.play{display:grid;grid-template-columns:minmax(340px,1fr) 2fr;height:calc(100vh - var(--top))}
+.sheet{border:0;border-right:1px solid var(--line);width:100%;height:100%;display:block;background:#000}
+#map{border:0;display:flex;flex-direction:column;min-width:0;min-height:0}
+#map .bm-main{flex:1;height:auto;min-height:0}
+@media(max-width:900px){html,body{overflow:auto}.play{grid-template-columns:1fr;height:auto}.sheet{height:80vh;border-right:0;border-bottom:1px solid var(--line)}#map{height:80vh}}
+/* custom scrollbar (same as the KOSGA archive) */
+*{scrollbar-color:var(--dim) #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:var(--fg)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="../">◀ Main menu</a>
+  <div><div class="k">3MC : Kingdom of Sol</div><h1>Online Play</h1></div>
+  <span class="grow"></span>
+  <form class="join" id="join" autocomplete="off">
+    <label for="code" class="k">Room code</label>
+    <input id="code" maxlength="5" placeholder="ABCDE" spellcheck="false" aria-label="Room code">
+    <button type="submit">Join</button>
+  </form>
+  <div class="joined" id="joined" hidden>
+    <span class="k">Room</span><b class="code" id="room-code"></b>
+    <span class="conn" id="conn"></span>
+    <button type="button" id="leave">Leave</button>
+  </div>
+</div>
+<main class="play">
+  <iframe class="sheet" src="../player/" title="Character sheet"></iframe>
+  <div id="map"></div>
+</main>
+<script src="../gm/engine/peerjs.min.js"></script>
+<script src="../gm/engine/room.js"></script>
+<script src="../gm/engine/battlemap.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// Who this player is in the room: kept for this tab, so a reload rejoins as the same player (and keeps your own lines erasable).
+let me = sessionStorage.getItem("kos-play-id");
+if (!me) { me = "p" + Math.random().toString(36).slice(2, 10); sessionStorage.setItem("kos-play-id", me); }
+
+// Players draw in dark gray and move unlocked tokens. The wheel always zooms here (the page doesn't scroll).
+// Not in a room, the board is a practice board saved in this browser.
+let room = null;
+const map = window.KosBattlemap.create($("map"), {role: "player", me, clickToZoom: false, onPatch: p => room?.send(p)});
+
+function setConn(text, kind) {
+  const el = $("conn");
+  el.textContent = text;
+  el.className = "conn " + (kind || "");
+}
+function joinRoom(code) {
+  code = window.KosRoom.cleanCode(code);
+  if (code.length !== 5) { $("code").focus(); return; }
+  room?.leave();
+  map.setPersist(false); // the GM's board doesn't overwrite your practice board
+  map.setReadOnly(`Looking for room ${code}…`);
+  sessionStorage.setItem("kos-play-room", code);
+  $("join").hidden = true; $("joined").hidden = false;
+  $("room-code").textContent = code;
+  setConn("Connecting…", "wait");
+  room = window.KosRoom.join({map, code, me, onStatus: info => {
+    if (info.state === "connected") { setConn("Connected", "ok"); map.setReadOnly(null); }
+    else if (info.state === "connecting") { setConn("Looking for the GM…", "wait"); map.setReadOnly(info.message); }
+    else if (info.state === "waiting") { setConn("GM away", "wait"); map.setReadOnly(info.message); }
+    else { // full, closed, error: back to the practice board
+      leaveRoom();
+      setConn(info.message, "bad");
+      showJoinMessage(info.message);
+    }
+  }});
+}
+function leaveRoom() {
+  room?.leave(); room = null;
+  sessionStorage.removeItem("kos-play-room");
+  $("join").hidden = false; $("joined").hidden = true;
+  map.setReadOnly(null);
+  map.setPersist(true);
+  map.reload();
+}
+function showJoinMessage(text) {
+  let el = document.querySelector(".join-msg");
+  if (!el) { el = document.createElement("span"); el.className = "join-msg"; $("join").append(el); }
+  el.textContent = text;
+}
+$("join").addEventListener("submit", e => { e.preventDefault(); document.querySelector(".join-msg")?.remove(); joinRoom($("code").value); });
+$("code").addEventListener("input", e => { e.target.value = window.KosRoom.cleanCode(e.target.value); });
+$("leave").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Leave the room? Click again"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Leave"; }, 2500); return; }
+  delete b.dataset.armed; b.textContent = "Leave";
+  leaveRoom();
+});
+// Closing the tab or leaving the page while in a room asks first.
+addEventListener("beforeunload", e => { if (room) { e.preventDefault(); e.returnValue = ""; } });
+
+// An invite link (?room=ABCDE) joins straight away; a reload rejoins the room you were in.
+{
+  const fromLink = new URLSearchParams(location.search).get("room");
+  const code = fromLink || sessionStorage.getItem("kos-play-room");
+  if (code) { $("code").value = window.KosRoom.cleanCode(code); joinRoom(code); }
+}
+</script>
+</body>
+</html>

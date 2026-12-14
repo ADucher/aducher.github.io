@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../engine/embed.js" data-watch="kos-party kos-npc-bank kos-combat-incoming"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Combat Manager · 3MC:KOS</title>
 <link rel="icon" href="../../favicon.png">
@@ -19,6 +20,14 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);
 .bk b{font-size:13px}.bk .asp{font-size:11px;color:var(--dim)}.bk button{margin-top:4px}
 .drop{border:1px dashed var(--line);padding:12px;text-align:center;color:var(--dim);font-size:12px}.drop.over{border-color:var(--fg);color:var(--fg)}
 @media(max-width:1200px){.layout{grid-template-columns:1fr}.bank{position:static;max-height:none}}
+/* In the GM Engine the page grows to fit, so screen-height caps don't apply: give the NPC lists a fixed height and scroll them. */
+html.in-engine .bank{position:static;max-height:720px;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:1200px){html.in-engine .bank{max-height:420px}}
+/* Click to scroll: the log and the NPC lists don't catch the mouse wheel until clicked, so the page scrolls past them. */
+.click-scroll{position:relative}
+.click-scroll:not(.active){overflow-y:hidden!important;cursor:pointer}
+.click-scroll.active{outline:1px solid #777;outline-offset:2px}
+.click-scroll:not(.active):hover::after{content:"Click to scroll";position:sticky;float:right;bottom:4px;margin-top:-1.4em;background:#000;border:1px solid #555;color:#bbb;font-size:10px;letter-spacing:.06em;padding:2px 6px;pointer-events:none}
 .homebtn{display:inline-block;margin-bottom:12px;padding:8px 14px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.homebtn:hover{background:var(--fg);color:#000}
 header{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
 header .k{font-size:12px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
@@ -121,7 +130,6 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
   <div class="lbl">Log</div>
   <div class="log" id="log"></div>
 </div>
-<div class="panel"><div class="lbl">Death list</div><div id="deadList"></div><button class="sm" id="deadClear" style="margin-top:8px">Clear death list</button></div>
 </main>
 <aside class="bank" id="rightBank"><div class="row" style="justify-content:space-between"><div class="lbl" style="margin:0">NPC bank</div><button class="sm" id="bankClear">Clear all</button></div>
   <div class="drop" id="drop">Drop .npc.3mckos.json files here<br><button class="sm" id="bankPick" style="margin-top:6px">or choose files</button><input type="file" id="bankFile" accept=".json" multiple hidden></div>
@@ -139,7 +147,8 @@ function ensureNpcId(npc){
   if(!npc.npcId) npc.npcId=crypto.randomUUID();
   return npc;
 }
-for(const npc of [...S.list.filter(c=>!c.pc),...(S.town||[]),...(S.dead||[])]) ensureNpcId(npc);
+for(const npc of [...S.list.filter(c=>!c.pc),...(S.town||[])]) ensureNpcId(npc);
+delete S.dead;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const d20=()=>1+Math.floor(Math.random()*20);
@@ -194,6 +203,11 @@ function characterPP(c){
     .reduce((total,w)=>total+(+w.ap||0)+(+w.dp||0)+(+w.ep||0),0);
   return armor+(+c.armor?.ep||0)+(+c.scores?.strength||0)+(+c.scores?.agility||0)+weapons;
 }
+// Click to scroll (see CSS): click a list to scroll it with the wheel, click anywhere else to release it.
+document.addEventListener("pointerdown",e=>{document.querySelectorAll(".click-scroll").forEach(el=>el.classList.toggle("active",el.contains(e.target)));});
+addEventListener("blur",()=>document.querySelectorAll(".click-scroll.active").forEach(el=>el.classList.remove("active")));
+addEventListener("keydown",e=>{if(e.key==="Escape") document.querySelectorAll(".click-scroll.active").forEach(el=>el.classList.remove("active"));});
+document.addEventListener("DOMContentLoaded",()=>["log","leftBank","rightBank"].forEach(id=>document.getElementById(id)?.classList.add("click-scroll")));
 function render(){
   $("round").textContent=S.round?`Round ${S.round}`:"Not started";
   $("list").innerHTML=S.list.length?S.list.map((c,i)=>{
@@ -212,7 +226,7 @@ function render(){
           <div class="amt">${c.amt||1}</div><button data-a="step" data-v="-10">−10</button><button data-a="step" data-v="-1">−1</button></div>
           <div class="acts"><button data-a="dmg">Damage</button><button data-a="heal">Heal</button></div></div>
         <div class="row"><input class="n" type="number" placeholder="init" data-amt></div>
-        <div class="row"><button class="sm" data-a="ini">Set init</button><button class="sm" data-a="del">Remove</button></div>
+        <div class="row"><button class="sm" data-a="ini">Set init</button><button class="sm" data-a="del">Remove</button>${window.kosHost?.battlemap?'<button class="sm" data-a="map" title="Put this fighter on the battlemap">Add to map</button>':""}</div>
       </div><div class="dres npc-roll" data-npc-roll="${c.id}" aria-live="polite">${npcRolls.get(c.id)?.html||""}</div></div>`}).join(""):`<div class="empty">No combatants yet. Add enemies above or import player characters.</div>`;
   if(typeof drawBanks==="function") drawBanks();
   $("log").innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join("")||'<div class="empty">Nothing yet.</div>';
@@ -243,11 +257,13 @@ $("end").onclick=()=>{if(!confirmEnd()) return;
   const back=alive.map(c=>({npcId:c.npcId,name:c.name,hp:c.hp,max:c.max,pp:c.pp,ib:c.ib,level:c.level,role:c.role,attacks:c.attacks,picture:c.picture,aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,ally:c.ally})); S.town=S.town||[];
   for(const b of back){const k=S.town.findIndex(t=>t.npcId===b.npcId); if(k>=0) S.town[k]=Object.assign({},S.town[k],b); else S.town.push(b);}
   S.town=S.town.filter(t=>!dead.some(d=>d.npcId===t.npcId));
-  S.dead=(S.dead||[]).concat(dead.map(c=>({npcId:c.npcId,name:c.name,role:c.role||"",picture:c.picture||"",aspects:c.aspects,npcType:c.npcType,race:c.race,chromosomes:c.chromosomes,when:new Date().toLocaleString()})));
-  S={round:0,turn:0,town:S.town,dead:S.dead,list:S.list.filter(c=>c.pc).map(c=>({...c,ini:null,conds:[]})),log:[`Combat ended. ${alive.length} NPC${alive.length===1?"":"s"} back to Planned NPCs with their HP, ${dead.length} added to the death list.`]}; sortList(); render();};
+  S={round:0,turn:0,town:S.town,list:S.list.filter(c=>c.pc).map(c=>({...c,ini:null,conds:[]})),log:[`Combat ended. ${alive.length} NPC${alive.length===1?"":"s"} back to Planned NPCs with their HP${dead.length?`, ${dead.length} dead removed`:""}.`]}; sortList(); render();};
 function confirmEnd(){const b=$("end"); if(b.dataset.armed){delete b.dataset.armed;b.textContent="End combat";return true} b.dataset.armed=1;b.textContent="Sure? Click again";setTimeout(()=>{delete b.dataset.armed;b.textContent="End combat"},2500);return false}
 $("list").onclick=e=>{const el=e.target.closest("[data-a]"); if(!el) return; const box=el.closest(".c"), c=S.list[+box.dataset.i]; const a=el.dataset.a;
   const amt=Math.max(1,c.amt||1);
+  if(a==="map"){ // GM Engine: drop this fighter on the battlemap, named, ringed red (hostile) or blue (friendly)
+    const pic=!c.picture?"":c.picture.startsWith("data:")?c.picture:new URL(c.picture,location.href).pathname;
+    window.kosHost?.battlemap?.addToken({img:pic,label:c.name,ring:c.ally?"#5aa9ff":"#ff4d4d"}); return;}
   if(a==="side"){c.ally=!c.ally; log(`${c.name} is now ${c.ally?"friendly":"hostile"}.`);}
   else if(a==="atkhit"){const t=c.attacks[+el.dataset.k], r=d20(), h=r+(t.hit||0);
     showNpcRoll(c,"To hit",[r],20,h);
@@ -272,13 +288,16 @@ function addParty(){let n=0; for(const m of P){ if(!m.character||S.list.some(c=>
   if(n) log(`${n} party member${n>1?"s":""} join the fight.`); render();}
 drawParty();
 // Town fight hand-off from the Location & Random Encounter Generator
-try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"null"); if(q&&q.length){localStorage.removeItem("kos-combat-incoming"); S.town=(S.town||[]).concat(q.map(ensureNpcId)); log(`${q.length} more NPCs added to Planned NPCs.`);}}catch(e){}
+try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"null"); if(q&&q.length){localStorage.removeItem("kos-combat-incoming");
+  // A newly rolled encounter replaces the previous auto-added group that never joined a fight.
+  const auto=q.some(n=>n.autoBatch), before=(S.town||[]).length; if(auto) S.town=(S.town||[]).filter(t=>!t.autoBatch);
+  S.town=(S.town||[]).concat(q.map(ensureNpcId)); log(`${q.length} NPCs added to Planned NPCs`+(auto&&before>S.town.length-q.length?" (replacing the last rolled encounter).":"."));}}catch(e){}
 const RACEART={human:"human",clone:"human",mutant:"human",variant:"human",ascendant:"ascendant",stikrok:"stikrok",aetherin:"aetherin"};
 function npcPic(n){ if(n.picture) return `<img src="${esc(n.picture)}" alt="">`; const a=RACEART[n.race]; if(n.npcType==="Humanoid"&&a) return `<img class="race" src="../../player/art/${a}-${a==="aetherin"?"any":(n.chromosomes||"XY")}.png" alt="">`; return ""; }
 function npcToFighter(n){const body=+((n.aspects||{}).body)||0; return {name:n.name||"NPC",hp:Math.max(1,+n.hp||1),max:Math.max(1,+(n.max||n.hp)||1),pp:Math.max(0,+n.pp||0),ib:n.ib!=null?+n.ib:body,level:+n.level||0,role:n.role||"",
   attacks:(n.attacks||[]).map(t=>({name:t.name||"Attack",hit:+t.hit||0,damage:t.damage||"1d4",dmg:+t.dmg||0,notes:t.notes||""})),picture:n.picture||"",aspects:n.aspects||{},npcType:n.npcType||"",race:n.race||"",chromosomes:n.chromosomes||"",ally:!!n.ally};}
 function joinFight(n,copy=false){
-  const occupied=n.npcId && [...S.list,...(S.town||[]),...(S.dead||[])].some(c=>c.npcId===n.npcId);
+  const occupied=n.npcId && [...S.list,...(S.town||[])].some(c=>c.npcId===n.npcId);
   const npcId=copy||occupied ? crypto.randomUUID() : ensureNpcId(n).npcId;
   S.list.push(Object.assign({id:Date.now()+Math.random(),npcId,ini:null,conds:[],pc:false,amt:1},npcToFighter(n)));
   log(`${n.name} joins the fight.`); sortList(); render();
@@ -288,7 +307,6 @@ const saveNB=()=>{try{localStorage.setItem("kos-npc-bank",JSON.stringify(NB))}ca
 if(NB.some(n=>!n.npcId)){NB.forEach(ensureNpcId);saveNB();}
 const bkCard=(n,src,i)=>`<div class="bk"><div class="ph">${npcPic(n)}</div><div><b>${esc(n.name)}</b>${n.level?` <span class="sub">lv ${n.level}</span>`:""}<div class="asp">Body ${(n.aspects||{}).body??0} · Mind ${(n.aspects||{}).mind??0} · Spirit ${(n.aspects||{}).spirit??0}</div><button class="sm" data-add="${src}" data-ix="${i}">Add to fight</button><br><button class="sm" data-rm="${src}" data-ix="${i}">Clear</button></div></div>`;
 function drawBanks(){
-  const D=S.dead||[]; $("deadList").innerHTML=D.length?D.map(n=>`<div class="bk"><div class="ph">${npcPic(n)}</div><div><b style="text-decoration:line-through">${esc(n.name)}</b><div class="asp">${esc(n.role||"")}${n.when?" · "+esc(n.when):""}</div></div></div>`).join(""):'<div class="empty">Nobody has died yet.</div>';
   const T=S.town||[]; $("townInfo").textContent=T.length?`${T.length} from the Location & Random Encounter Generator`:"Use Start fight in the Location & Random Encounter Generator.";
   $("townList").innerHTML=T.map((n,i)=>bkCard(n,"town",i)).join("");
   const q=$("bankQ").value.trim().toLowerCase();
@@ -296,7 +314,7 @@ function drawBanks(){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add]"); if(b){const fromTown=b.dataset.add==="town", n=(fromTown?S.town:NB)[+b.dataset.ix]; if(n){ if(fromTown) S.town.splice(+b.dataset.ix,1); joinFight(n,!fromTown);} return}
   const r=e.target.closest("[data-rm]"); if(r){const i=+r.dataset.ix; if(r.dataset.rm==="town") S.town.splice(i,1); else {NB.splice(i,1); saveNB();} render(); return}
-  if(e.target.id==="deadClear"){S.dead=[];render()}});
+});
 async function loadNPCs(files){let k=0; for(const f of files){ if(!/\.json$/i.test(f.name)) continue; try{const d=JSON.parse(await f.text()); if(!d||typeof d!=="object"||Array.isArray(d)||(d.type&&d.type!=="3mckos-npc")) continue; ensureNpcId(d); NB=NB.filter(x=>x.npcId!==d.npcId); NB.push(d); k++;}catch(x){}}
   NB.sort((a,b)=>(a.name||"").localeCompare(b.name||"")); saveNB(); log(`${k} NPC${k===1?"":"s"} added to the NPC bank.`); render();}
 $("bankPick").onclick=()=>$("bankFile").click(); $("bankFile").onchange=e=>{loadNPCs([...e.target.files]); e.target.value=""};
@@ -308,7 +326,9 @@ const dz=$("drop"); ["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=
 ["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));
 dz.addEventListener("drop",e=>loadNPCs([...e.dataTransfer.files]));
 $("list").addEventListener("change",e=>{const t=e.target; if(t.dataset.pcini===undefined) return; const c=S.list[+t.dataset.pcini]; c.ini=t.value===""?null:+t.value; sortList(); log(`${c.name}'s initiative is ${c.ini??"not set"}.`); render();});
-function syncParty(){for(const m of P){ if(m.character&&!S.list.some(c=>c.pc&&c.name===m.character)) S.list.push({id:Date.now()+Math.random(),name:m.character,player:m.player||"",hp:null,max:null,pp:null,ib:0,ini:null,conds:[],pc:true}); } sortList();}
+function syncParty(){S.list=S.list.filter(c=>!c.pc||P.some(m=>m.character===c.name));
+  for(const c of S.list){const m=c.pc&&P.find(m=>m.character===c.name); if(m) c.player=m.player||"";}
+  for(const m of P){ if(m.character&&!S.list.some(c=>c.pc&&c.name===m.character)) S.list.push({id:Date.now()+Math.random(),name:m.character,player:m.player||"",hp:null,max:null,pp:null,ib:0,ini:null,conds:[],pc:true}); } sortList();}
 syncParty();
 let dN=1; const DICE=[["Coin",2],["d4",4],["d6",6],["d8",8],["d10",10],["d12",12],["d20",20]];
 $("dBtns").innerHTML=DICE.map(([n,f])=>`<button class="sm" data-die="${f}" data-dn="${n}">${n}</button>`).join("");

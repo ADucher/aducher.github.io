@@ -55,6 +55,11 @@ footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:4
 100%{opacity:1;clip-path:inset(0 0 0 0);transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.glitch-in{animation:none}}
 .tool-icon{width:1.45em;height:1.45em;margin-right:.55em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+*{scrollbar-color:#9a9a9a #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:#9a9a9a;border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:#f2f2f2}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
 </style>
 </head>
 <body>
@@ -74,6 +79,7 @@ footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:4
   <h2>Players</h2>
   <div class="grid">
     <a class="card" href="player/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M6 15q2-5 5 0 M8.5 8a1.6 1.6 0 1 0 .1 0z M14 9h4m-4 4h4"/></svg>Player Manager</b><span>Your Character's controller</span></a>
+    <a class="card" href="play/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h18v18H3z M3 9h18 M3 15h18 M9 3v18 M15 3v18 M12 12l3 3"/></svg>Online Play</b><span>Your character sheet and the shared battlemap, side by side.</span></a>
     <a class="card" href="guide/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 2v13"/></svg>Player guide</b><span>How to play the game.</span></a>
     <a class="card" href="archive/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M2 9l10-6 10 6z M5 11v7m5-7v7m4-7v7m5-7v7 M2 21h20"/></svg>Public Galactic Archives</b><span>The lore players are allowed to know, up to your campaign's era.</span></a>
   </div>

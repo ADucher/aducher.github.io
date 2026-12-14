@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../engine/embed.js"></script>
+<script src="../ships/names.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Location &amp; Random Encounter Generator · 3MC:KOS</title>
 <link rel="icon" href="../../favicon.png">
@@ -20,6 +22,16 @@ header h1{margin:4px 0 0;font-size:22px;letter-spacing:.06em;text-transform:uppe
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .faction-picker{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:12px}
 .faction-picker .chips{margin-bottom:0}
+/* Automatic hand-off steps */
+.auto-steps{border:1px solid var(--line);padding:10px 12px;margin:0 0 14px;display:grid;gap:8px}
+.auto-steps .step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:36px}
+.auto-steps .grow{flex:1;min-width:200px}.auto-steps .ok{color:#7ddc8a}.auto-steps .wait{color:var(--dim)}
+.auto-steps img{width:36px;height:36px;object-fit:contain;border:1px solid var(--line);background:#000;flex:none}
+.auto-steps .spin{display:inline-block;animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* Encounter type picker, next to Random */
+.enc-type{margin-left:auto;display:flex;flex-direction:column;gap:4px}.enc-type .lbl{margin:0}
+#enc-type{background:var(--bg);color:var(--fg);border:1px solid var(--fg);font:inherit;padding:0 10px;min-height:44px;cursor:pointer}
+.enc-type+button.random{margin-left:12px;align-self:flex-end}
 button.random{margin-left:auto;min-width:155px;min-height:44px;background:var(--fg);color:var(--bg);font-size:16px}
 button.random:hover{background:var(--bg);color:var(--fg)}
 button.random:disabled{opacity:.5;cursor:default}
@@ -61,6 +73,11 @@ button.kind{display:inline-flex;align-items:center}
 @keyframes b{50%{opacity:0}}
 @media (max-width:560px){header h1{font-size:18px}.grid{grid-template-columns:1fr}}
 .sitebk{display:inline-block;flex:none;padding:6px 12px;border:1px solid currentColor;color:inherit;text-decoration:none;font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;line-height:1.2}.sitebk:hover{opacity:.75}
+*{scrollbar-color:#9a9a9a #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:#9a9a9a;border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:#f2f2f2}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
 </style>
 </head>
 <body>
@@ -78,6 +95,9 @@ button.kind{display:inline-flex;align-items:center}
       <div class="lbl">1 · Faction</div>
       <div class="chips" id="facCats"></div>
     </div>
+    <label class="enc-type"><span class="lbl">Encounter type</span><select id="enc-type">
+      <option value="encounters">Random encounter</option><option value="locations">Random settlement</option><option value="">Everything</option>
+    </select></label>
     <button class="go random" id="random" type="button" disabled>Random</button>
   </div>
   <div class="facs" id="facs"></div>
@@ -90,10 +110,6 @@ button.kind{display:inline-flex;align-items:center}
 
 <div class="panel" id="out"><div class="empty">Pick a faction and a type, then Generate.</div></div>
 
-<div class="panel saved">
-  <div class="lbl" id="saved-label">Saved locations and encounters</div>
-  <div id="saved"></div>
-</div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -166,13 +182,15 @@ if(generatorMode==="locations"||generatorMode==="encounters"){
   const locations=generatorMode==="locations";
   $("heading").textContent=locations?"Location Generator":"Random Encounter Generator";
   document.title=$("heading").textContent+" · 3MC:KOS";
-  $("saved-label").textContent=locations?"Saved locations":"Saved encounters";
   if(locations){
     document.querySelector(".sitebk").href="../locations/";
     $("travel-link").style.display="inline-block";
   }
 }
 const pick = a => a[Math.floor(Math.random()*a.length)];
+// Encounter type: switch between encounters, settlements, or everything.
+$("enc-type").value=generatorMode==="locations"||generatorMode==="encounters"?generatorMode:"";
+$("enc-type").onchange=()=>{const q=new URLSearchParams(); if($("enc-type").value) q.set("mode",$("enc-type").value); location.search=q.toString();};
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nameStyle = k => k==="uccco" ? "ucc" : k;
 
@@ -246,6 +264,7 @@ function loadFactions(){fetch("../../player/data/factions.json",{cache:"no-store
     state.type=query.get("type");
   }
   drawPicker();
+  if(query.get("roll")==="1"&&!$("random").disabled) $("random").click();
 }).catch(()=>{});}
 // settlement style for a faction (null = no settlements)
 function kindOf(f){ if(!f) return null; if(/hokushin/.test(f.id)) return "hokushin"; if(f.id==="fac-fascist") return "nfp";
@@ -360,24 +379,23 @@ function renderGroup(s){
   $("out").innerHTML=`<div class="out-head"><div>
       <h2>${s.facFlag?`<img class="hflag" src="../../player/${esc(s.facFlag)}" alt="">`:""}${esc(s.name)} <button class="small" data-gr="name">↻</button></h2>
       <div class="meta">${esc(s.facName)} · ${esc(s.typeLabel||TYPE_LABEL[s.type])} · ${s.members.length} people</div></div>
-    <div class="row"><button id="again">Reroll all</button><button id="copy">Copy</button><button id="save">Save</button><button class="go" id="fight">Add to fight ▶</button></div></div>
+    <div class="row"><button id="again">Reroll all</button><button id="copy">Copy</button><button class="go" id="fight">Combat ▶</button></div></div>
   <div class="row" style="margin-bottom:12px"><span class="meta" style="margin:0">Level</span>${TOWN_LVLS.map(l=>`<button class="small ${(s.level||1)===l?"on":""}" data-lvl="${l}">${l}</button>`).join("")}<span class="meta" style="margin:0">${s.type==="monastery"?"The Elder uses this level. Everyone else is level 1.":s.members.some(m=>m.civ)?"Fighters use this level. Passengers and prisoners are level 1.":"Everyone uses this level."}</span></div>
   <div class="grid">${s.members.map((m,i)=>`<div class="est"><button class="small r" data-mi="${i}" title="Reroll">↻</button><div class="t">${esc(m.role)}</div><div class="n">${esc(m.npc)}</div></div>`).join("")}</div>`;
   const f=FACS.find(x=>x.id===s.facId)||{name:s.facName,flag:s.facFlag,backgrounds:[]};
   $("again").onclick=()=>{const lv=s.level; state.cur=generate(f,s.type); state.cur.level=lv; render()};
-  $("copy").onclick=copy; $("save").onclick=save; $("fight").onclick=()=>groupFight(s);
+  $("copy").onclick=copy; $("fight").onclick=()=>goTo("../combat/");
   $("out").querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{s.level=+b.dataset.lvl;render()});
   $("out").querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{s.members[+b.dataset.mi].npc=person(s.style).name;render()});
   $("out").querySelector('[data-gr="name"]').onclick=()=>{const n=generate(f,s.type);s.name=n.name;render()};
 }
-function groupFight(s){
+function groupFighters(s){
   const L=s.level||1, pic=s.facFlag?{picture:`../../player/${s.facFlag}`}:{}, out=[], civ=[];
   KITS.grunt=KITS.grunt||[["Pistol","Light","Medium range",0],["Rifle","Medium","Long range",0],["Machete","Medium","Melee",1],["SMG","Light","Medium range",0],["Shotgun","Medium","Medium range",0],["Club","Medium","Melee",1]];
   s.members.forEach(m=>{const nm=`${m.npc} - ${m.role}`;
     if((s.type==="monastery"&&!m.boss)||m.civ) civ.push(m); else out.push(Object.assign(fighter(nm,m.role,L,pick(m.boss?KITS.leader:m.role==="Inmate"?[["Shiv","Light","Melee",1],["Bare hands","Light","Melee",2],["Pipe","Medium","Melee",1]]:KITS.grunt)),pic));});
   civ.forEach((m,i)=>out.push(Object.assign(civilian(`${m.npc} - ${m.role}`,m.role,i<Math.ceil(civ.length/2)),pic)));
-  try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"[]"); localStorage.setItem("kos-combat-incoming",JSON.stringify(q.concat(out)));}catch(e){}
-  location.href="../combat/";
+  return out;
 }
 const TOWN_LVLS=[1,3,5,8,12,15];
 const DIE_LADDER=["1d4","1d6","1d8","1d10","1d12","2d8","2d10"];
@@ -407,18 +425,131 @@ function civilian(name,role,armed){
     :{name:"Fists",hit:body,damage:"1d4",dmg:body-1,notes:"Unarmed"};
   return {npcId:crypto.randomUUID(),name,role,level:1,hp:10+body,max:10+body,pp:6+body,ib:body,aspects:{body,mind,spirit},attacks:[atk]};
 }
-function startFight(s){
+function townFighters(s){
   const L=s.level||1, pick1=a=>a[rnd(0,a.length-1)], out=[], pic=k=>FLAG[k]?{picture:`../setgen/flags/${FLAG[k]}.png`}:{};
   out.push(Object.assign(fighter(`${s.leader.npc} - ${s.leader.role}`,s.leader.role,L,pick1(KITS.leader)),pic(s.kind)));
   if(s.sheriff) out.push(Object.assign(fighter(`${s.sheriff} - Sheriff`,"Sheriff",L,pick1(KITS.sheriff)),pic(s.kind)));
   const civ=[];
   for(const e of s.ests){ if(e.role==="Sensei"||e.role==="Coach") out.push(Object.assign(fighter(`${e.npc} - ${e.role}`,`${e.role}, ${e.name}`,L,pick1(KITS[e.role])),pic(e.npcFaction||s.kind))); else civ.push(e); }
   civ.sort(()=>Math.random()-.5).forEach((e,i)=>out.push(Object.assign(civilian(`${e.npc} - ${e.role}`,`${e.role}, ${e.name}`,i<Math.ceil(civ.length/2)),pic(e.npcFaction||s.kind))));
-  try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"[]"); localStorage.setItem("kos-combat-incoming",JSON.stringify(q.concat(out)));}catch(e){}
-  location.href="../combat/";
+  return out;
+}
+
+// ---------- Automatic hand-off: every new encounter or settlement goes to Combat;
+// encounters (not settlements, which are stations) also get a ship, set as Travel's enemy ship.
+const SHIP_TIERS_BY_ID={"fac-ice-wranglers":[2],"fac-stikrok-empire":[1],"fac-lone-wolf":[1,2,3],"fac-prisoner":[1],"fac-fascist":[1]};
+const SHIP_TIERS_BY_GROUP={KOS:[3],DRS:[2],SCF:[2],UCC:[3],LFS:[1,2],NFP:[1],Religious:[1,2]};
+let shipModels=[];
+const shipModelsReady=fetch("../ships/ships.js",{cache:"no-cache"}).then(r=>r.text()).then(t=>{
+  const a=t.indexOf("const ships = ")+"const ships = ".length, b=t.indexOf("\n];",a)+2; shipModels=JSON.parse(t.slice(a,b));
+  // Load the brand logos now so they show during the ship roll.
+  for(const name of new Set(shipModels.map(m=>m.name.toLowerCase()))){const img=new Image(); img.src=`../ships/logos/${name}.png`;}
+}).catch(()=>{shipModels=[]});
+const goTo=u=>(window.kosGo||(x=>location.href=x))(u);
+const roman=n=>{let out="";for(const [v,sym] of [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]) while(n>=v){out+=sym;n-=v;} return out;};
+const tierName=t=>["","I","II","III"][t]||t;
+function shipTiers(s){
+  const f=FACS.find(x=>x.id===s.facId); if(!f) return [1,2,3];
+  for(let x=f,k=0;x&&k<10;k++){ if(SHIP_TIERS_BY_ID[x.id]) return SHIP_TIERS_BY_ID[x.id]; x=FACS.find(y=>y.id===x.parent); }
+  return SHIP_TIERS_BY_GROUP[groupOf(f)]||[1,2,3];
+}
+const needsShip=s=>!!s.grp&&s.type!=="facility";
+function shipPool(s){const tiers=shipTiers(s); return shipModels.filter(m=>tiers.includes(m.tier));}
+// Upgrades by faction: military gets weapons + armour, raiders a hook + weapon, haulers work gear, civilians comfort.
+const UPGRADE_PRICES={"Backup Systems":180,"Maneuvering Thrusters":240,"Escape Pod":160,"Cargo Pod":100,"Crew Quarters":140,"Turret":300,
+  "Fuel Tank +":80,"Cannon":260,"Radar":120,"Grappling Hook":60,"Shield Capacitor":200,"Reinforced Hull Plating":220};
+function shipRole(s){
+  const f=FACS.find(x=>x.id===s.facId); if(!f) return "civilian";
+  if(f.id==="fac-ice-wranglers") return "hauler";
+  if(["fac-prisoner","fac-lone-wolf"].includes(f.id)) return "raider";
+  if(["fac-fascist","fac-stikrok-empire"].includes(f.id)) return "military";
+  const g=groupOf(f);
+  if(["KOS","DRS","SCF","UCC","NFP"].includes(g)) return "military";
+  if(["Underworld","LFS"].includes(g)) return "raider";
+  return "civilian";
+}
+function shipUpgrades(s,model){
+  const t=model.tier, weapon=()=>pick(["Turret","Cannon"]), list=new Set();
+  const role=shipRole(s);
+  if(role==="military"){
+    list.add(weapon()); list.add("Reinforced Hull Plating");
+    if(t>=2){list.add("Shield Capacitor"); list.add("Radar");}
+    if(t>=3){list.add("Turret"); list.add("Cannon"); list.add("Backup Systems");}
+  } else if(role==="raider"){
+    list.add("Grappling Hook"); list.add(weapon());
+    if(Math.random()<.5) list.add("Maneuvering Thrusters");
+    if(t>=2&&Math.random()<.5) list.add("Radar");
+  } else if(role==="hauler"){
+    ["Grappling Hook","Cargo Pod","Fuel Tank +"].forEach(u=>list.add(u));
+  } else {
+    const calm=["Cargo Pod","Crew Quarters","Escape Pod","Backup Systems","Fuel Tank +","Radar"].sort(()=>Math.random()-.5);
+    calm.slice(0,1+rnd(0,1)).forEach(u=>list.add(u));
+  }
+  return [...list].map(name=>({name,price:Math.round(UPGRADE_PRICES[name]*(100+(model.upgrade||0))/100)}));
+}
+function shipRecord(s,model){
+  const names=(typeof shipNames!=="undefined"&&shipNames[model.model])||["Nameless"];
+  const upgrades=shipUpgrades(s,model), upgradeTotal=upgrades.reduce((sum,u)=>sum+u.price,0);
+  return {shipName:pick(names)+" "+roman(1+rnd(0,19)), ship:model, upgrades, upgradeTotal, subtotal:model.price+upgradeTotal,
+    total:model.price+upgradeTotal, currency:"Gold", faction:{name:s.facName||"", flag:s.facFlag?"player/"+s.facFlag:""}};
+}
+function sendToCombat(s){
+  s.id=s.id||Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const out=(s.grp?groupFighters(s):townFighters(s)).map(o=>Object.assign(o,{autoBatch:s.id}));
+  try{const q=JSON.parse(localStorage.getItem("kos-combat-incoming")||"[]").filter(n=>!n.autoBatch);
+    localStorage.setItem("kos-combat-incoming",JSON.stringify(q.concat(out)));}catch(e){}
+  s.auto.combat=out.length; s.auto.fp=autoPrint(s);
+}
+function setEnemyShip(record){
+  try{const ships=JSON.parse(localStorage.getItem("kos-travel-ships")||"{}")||{}; ships.enemy={record};
+    localStorage.setItem("kos-travel-ships",JSON.stringify(ships));}catch(e){}
+}
+const autoPrint=s=>JSON.stringify([s.level,s.members,s.ests,s.leader,s.sheriff,s.name]);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function autoRun(s){
+  s.auto={combat:null,ship:null,step:"combat"};
+  drawAuto(s); await wait(450); if(state.cur!==s) return;
+  sendToCombat(s); s.auto.step=needsShip(s)?"ship":"done"; drawAuto(s);
+  if(!needsShip(s)) return;
+  await shipModelsReady; await wait(300); if(state.cur!==s) return;
+  await rollShip(s);
+}
+async function rollShip(s){
+  const pool=shipPool(s); if(!pool.length){s.auto.step="noship";drawAuto(s);return;}
+  s.auto.step="ship"; s.auto.ship=null;
+  const final=pick(pool), start=Date.now();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    let i=rnd(0,pool.length-1);
+    while(Date.now()-start<1100){ if(state.cur!==s) return; s.auto.spin=pool[i++%pool.length]; drawAuto(s); await wait(70+(Date.now()-start)/9); }
+  }
+  if(state.cur!==s) return;
+  s.auto.spin=null; s.auto.ship=shipRecord(s,final); s.auto.step="done";
+  setEnemyShip(s.auto.ship); drawAuto(s);
+}
+function drawAuto(s){
+  const out=$("out"), head=out.querySelector(".out-head"); if(!head||!s.auto) return;
+  let box=out.querySelector(".auto-steps"); if(!box){box=document.createElement("div");box.className="auto-steps";head.after(box);}
+  const a=s.auto, logo=m=>`<img src="../ships/logos/${esc(m.name.toLowerCase())}.png" alt="${esc(m.name)}">`;
+  const combat=a.combat==null?`<div class="step wait"><span class="spin">◐</span> Adding to Combat…</div>`
+    :`<div class="step"><span class="ok">✓</span><span class="grow">${a.combat} added to Combat · Planned NPCs</span><button class="small" data-go="combat">Combat ▶</button></div>`;
+  let ship="";
+  if(needsShip(s)&&a.combat!=null){
+    const tiers=shipTiers(s).map(tierName).join(" or ");
+    if(a.ship){const m=a.ship.ship; ship=`<div class="step">${a.ship.faction.flag?`<img src="../../${esc(a.ship.faction.flag)}" alt="${esc(a.ship.faction.name)}">`:""}${logo(m)}<span class="grow"><span class="ok">✓</span> Ship · <b>${esc(a.ship.shipName)}</b> · ${esc(m.name)} ${esc(m.model)} · Tier ${tierName(m.tier)} → Travel enemy ship${a.ship.upgrades.length?`<br><span class="meta" style="margin:0">Upgrades · ${a.ship.upgrades.map(u=>esc(u.name)).join(", ")}</span>`:""}</span><button class="small" data-ship>↻ Ship</button><button class="small" data-go="travel">Travel ▶</button></div>`;}
+    else if(a.step==="noship") ship=`<div class="step wait">No ship models found for Tier ${tiers}.</div>`;
+    else ship=`<div class="step wait rolling">${a.spin?logo(a.spin):""}<span class="grow">Rolling ship · Tier ${tiers}${a.spin?` · ${esc(a.spin.name)} ${esc(a.spin.model)}`:"…"}</span></div>`;
+  }
+  box.innerHTML=combat+ship;
+  box.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goTo(b.dataset.go==="combat"?"../combat/":"../../travel/"));
+  const reroll=box.querySelector("[data-ship]"); if(reroll) reroll.onclick=()=>rollShip(s);
 }
 function render(){
-  const s=state.cur; if(!s) return; if(s.grp) return renderGroup(s);
+  const s=state.cur; if(!s) return; renderOut(s);
+  if(!s.auto) autoRun(s);
+  else { if(s.auto.combat!=null&&s.auto.fp!==autoPrint(s)) sendToCombat(s); drawAuto(s); }
+}
+function renderOut(s){
+  if(s.grp) return renderGroup(s);
   const fixed=(FIXED[s.world]||[]);
   $("out").innerHTML=`
   <div class="out-head">
@@ -431,8 +562,7 @@ function render(){
     <div class="row">
       <button id="again">Reroll all</button>
       <button id="copy">Copy</button>
-      <button id="save">Save</button>
-      <button class="go" id="fight">Add to fight ▶</button>
+      <button class="go" id="fight">Combat ▶</button>
     </div>
   </div>
   <div class="row" style="margin-bottom:12px"><span class="meta" style="margin:0">Level</span>${TOWN_LVLS.map(l=>`<button class="small ${(s.level||1)===l?"on":""}" data-lvl="${l}">${l}</button>`).join("")}<span class="meta" style="margin:0">Fighters (leader, sheriff, sensei, coach) use this level. Everyone else is level 1.</span></div>
@@ -448,8 +578,7 @@ function render(){
 `;
   $("again").onclick=()=>{const f=s.facObj||null; state.cur=makeSettlement(s.world,s.kind); Object.assign(state.cur,{facName:s.facName,facFlag:s.facFlag,level:s.level}); render()};
   $("copy").onclick=copy;
-  $("save").onclick=save;
-  $("fight").onclick=()=>startFight(s);
+  $("fight").onclick=()=>goTo("../combat/");
   $("out").querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{s.level=+b.dataset.lvl;render()});
   $("out").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;s.ests[i]=makeEst(s.ests[i].type,s);render()});
   $("out").querySelector('[data-r="leader"]').onclick=()=>{s.leader.npc=person(nameStyle(s.kind)).name;render()};
@@ -474,7 +603,7 @@ const KEY="kos-settlements-v1";
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
 function store(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 function save(){const a=load();const s=JSON.parse(JSON.stringify(state.cur));a.unshift(s);store(a);renderSaved();toast("Saved")}
-function renderSaved(){
+function renderSaved(){ if(!$("saved")) return; // saved list removed
   const a=load().map((s,i)=>({s,i})).filter(({s})=>generatorMode==="locations"?(!s.grp||s.type==="facility"):generatorMode==="encounters"?s.grp:true);
   if(!a.length){$("saved").innerHTML='<div class="meta">Nothing saved yet. Saved settlements stay in this browser.</div>';return}
   $("saved").innerHTML=a.map(({s,i})=>`<div class="item"><div>${s.facFlag?`<img class="flag" src="../../player/${esc(s.facFlag)}" alt="">`:(s.kind?flag(s.kind):"")}<b>${esc(s.name)}</b> <small>${esc(s.facName||SHORT[s.kind]||"")} · ${esc(s.grp?(s.typeLabel||TYPE_LABEL[s.type]):(s.typeLabel||"Settlement"))}</small></div>

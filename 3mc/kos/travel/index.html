@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../gm/engine/embed.js" data-watch="kos-travel-ships"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Travel Simulator · 3MC:KOS</title>
 <link rel="icon" href="../favicon.png">
@@ -20,6 +21,57 @@ svg{display:block;width:100%;background:#000;border:1px solid #404040;cursor:cro
 footer{padding:12px 0;border-bottom:1px solid #333;flex-wrap:wrap}output{color:#c0c0c0}
 p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:hover text{text-decoration:underline} svg text{paint-order:stroke;stroke:#000;stroke-width:2px;stroke-linejoin:round}
 @media(max-width:540px){svg{aspect-ratio:1/1}header{letter-spacing:0}}
+#failure-banner{position:sticky;top:0;z-index:5;background:#480a0a;border:2px solid #ff5555;color:#fff;padding:12px}
+[hidden]{display:none!important}
+#import-ship{margin-bottom:12px}
+.manifest{border-top:1px solid #333;padding-top:12px;font-size:12px}
+.vessel-name{display:flex;align-items:center;gap:10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}.vessel-name .rename{padding:4px 10px!important;font-size:12px!important;letter-spacing:.04em;text-transform:none;margin-left:auto}
+.rename-box{flex:1;min-width:0;font:inherit!important;text-transform:uppercase;letter-spacing:.06em;width:auto!important}
+.maker-logo{flex:none;width:48px;height:48px;object-fit:contain;background:#000;border:1px solid #333}
+.manifest button{padding:4px 8px;font-size:12px}
+.manifest input,.manifest textarea,.manifest select{color:#eee;background:#080808;border:1px solid #777;padding:4px 6px;font:inherit;width:100%;min-width:0}
+.manifest textarea{resize:vertical;min-height:3.2em}
+.mstep{display:inline-flex;gap:3px;align-items:stretch}.mstep button{min-width:28px;padding:3px 0!important}
+.manifest .mstep input{width:4.2em;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.mstep input::-webkit-inner-spin-button,.mstep input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.vital{display:grid;grid-template-columns:2.6em 1fr auto auto;align-items:center;gap:4px 5px;margin-bottom:10px}
+.vital output{color:#eee;font-size:13px}
+.vital .bar{grid-column:1/-1;height:6px;background:#151515;border:1px solid #444}
+.vital .bar i{display:block;height:100%;background:#ddd;transition:width .2s}
+.vital.spp .bar i{background:#8fc9ff}.vital.low .bar i{background:#ff5555}.vital.low output{color:#ff6666}
+.amount{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aaa;margin-bottom:10px}
+.manifest details{border-top:1px solid #333;padding:9px 0}
+.manifest summary{cursor:pointer;list-style:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ccc}
+.manifest summary::-webkit-details-marker{display:none}
+.manifest summary::before{content:"▸ "}.manifest details[open]>summary::before{content:"▾ "}
+.manifest details>summary~*{margin-top:8px}
+.gun-row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aaa}
+.weapon-rolls{display:grid;gap:4px}.weapon-rolls button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-align:left}.weapon-rolls small{color:#999}.weapon-rolls button:hover small{color:#333}
+.roll-result{display:block;color:#fff;font-size:13px}.roll-result:empty{display:none}
+.load{display:block;color:#aaa}
+#cargo-list{list-style:none;padding:0;margin:8px 0 0;display:grid}
+#cargo-list:empty::before{content:"Hold is empty.";color:#666}
+#cargo-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-bottom:1px solid #222}
+#cargo-list small{grid-column:1;color:#888;font-size:11px}
+#cargo-list .acts{grid-column:2;grid-row:1/3;display:flex;gap:3px}#cargo-list .acts button{padding:2px 6px}
+#add-cargo{border-top:0!important;padding-bottom:0!important}
+#cargo-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cargo-form .field{display:grid;gap:3px;min-width:0}#cargo-form .field label{color:#aaa;font-size:11px}
+#cargo-form .wide{grid-column:1/-1}#cargo-form .mstep{display:flex;min-width:0}#cargo-form .mstep input{flex:1 1 0;width:0}
+.form-actions{grid-column:1/-1;display:flex;gap:6px}
+#cargo-message{display:block;color:#ff6666}#cargo-message:empty{display:none}
+.vessel-stats{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-bottom:0}
+.vessel-stats dt{color:#888}.vessel-stats dd{margin:0;color:#eee}
+.enemy-panel{margin-top:16px}.enemy-panel footer{border-top:1px solid #333}
+.enemy-actions{display:flex;gap:6px}.enemy-actions button{padding:6px 10px}
+#enemy-message{display:block;margin:8px 0;font-size:12px}#enemy-message:empty{display:none}
+.enemy-panel .vessel-name{color:#ff7a7a}
+.vessel-stats small{display:block;color:#888;font-size:11px}
+*{scrollbar-color:#9a9a9a #111;scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto;scrollbar-width:auto}
+*::-webkit-scrollbar{width:9px;height:9px}*::-webkit-scrollbar-track{background:#111}
+*::-webkit-scrollbar-thumb{background:#9a9a9a;border:2px solid #111}*::-webkit-scrollbar-thumb:hover{background:#f2f2f2}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}}
 </style>
 <style>
 .era-control{display:flex;align-items:center;gap:10px;margin-bottom:12px}.map-frame{position:relative}
@@ -49,7 +101,8 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
 #tank::-moz-meter-bar{border-radius:0;background:#ed6ae4}
 @media(min-width:1040px){
   main{max-width:1370px}
-  .flight-layout{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"controls chart" "crew chart";grid-template-rows:auto 1fr;column-gap:24px;align-items:start}
+  .flight-layout{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"controls chart" "crew chart" "crew enemy";grid-template-rows:auto auto 1fr;column-gap:24px;align-items:start}
+  .enemy-panel{grid-area:enemy;max-width:420px}
   .flight-controls{grid-area:controls;min-width:0}
   .flight-controls .era-control{flex-wrap:wrap}
   .map-frame{grid-area:chart}
@@ -59,11 +112,20 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
   .fuel>span>label{display:block}
   #fuel-warning:empty{display:none}
 }
+@media(min-width:1300px){
+  main{max-width:1760px}
+  .flight-layout{grid-template-columns:300px minmax(0,1fr) 300px;grid-template-areas:"controls chart enemy" "crew chart enemy";grid-template-rows:auto 1fr}
+  .enemy-panel{margin-top:0;max-width:none}
+}
 </style>
 </head>
 <body><main>
 <header><span>3MC / KINGDOM OF SOL</span><a href="../gm/">◀ GM Tools</a></header>
 <section><h1>Travel Simulator</h1><button id="toggle" type="button">Pause</button></section>
+<section id="failure-banner" hidden role="alert"><strong>System Failure</strong><div><button id="wait">Wait (5 s)</button> <button id="fix">Fix</button></div></section>
+<button id="import-ship" type="button">Import ship</button>
+<input id="ship-file" type="file" accept=".json,application/json" hidden>
+<output id="import-message" role="status"></output>
 <div class="flight-layout">
 <div class="flight-controls">
 <label class="era-control">Campaign era <select id="era" disabled></select></label>
@@ -82,11 +144,12 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
 <h2 id="location-heading"></h2><div id="location-list"></div>
 </aside>
 </foreignObject>
-<foreignObject id="travel-event" width="166" height="92" style="display:none">
+<foreignObject id="travel-event" width="166" height="120" style="display:none">
 <aside aria-label="Travel discovery">
 <strong id="event-fuel-alert" hidden>OUT OF FUEL</strong>
 <a id="event-link" target="_blank" rel="noopener"></a>
 <button id="continue-travel" type="button">Continue travel</button>
+<button id="cancel-encounter" type="button" hidden>Cancel</button>
 </aside>
 </foreignObject>
 </svg>
@@ -94,16 +157,46 @@ p{color:#aaa;line-height:1.6}.planet{cursor:pointer}.planet:focus text,.planet:h
 <aside class="crew-panel" aria-label="Crew ship controls">
 <footer><span>CREW SHIP</span><output id="status"></output></footer>
 <div class="fuel">
-<span><label for="tank">Vesperite tank</label> <meter id="tank" min="0" max="20" value="20" low="4" optimum="20"></meter> <b id="remaining">20.00</b> / <span class="stepper"><button type="button" data-delta="-1" aria-label="Decrease tank capacity">−</button><input id="capacity" aria-label="Tank capacity in liters" type="number" min="0.01" step="any" value="20" required><button type="button" data-delta="1" aria-label="Increase tank capacity">+</button></span> L</span>
+<span><label for="tank">Vesperite tank</label> <meter id="tank" min="0" max="6" value="6" low="1.2" optimum="6"></meter> <b id="remaining">6.00</b> / <span class="stepper"><button type="button" data-delta="-1" aria-label="Decrease tank capacity">−</button><input id="capacity" aria-label="Tank capacity in liters" type="number" min="0.01" step="any" value="6" required><button type="button" data-delta="1" aria-label="Increase tank capacity">+</button></span> L</span>
 <button id="refill" type="button" disabled>Refill tank</button>
 <span id="fuel-warning" role="status"></span>
 <span><label for="burn-rate">Consumption</label> <span class="stepper"><button type="button" data-delta="-1" aria-label="Decrease consumption">−</button><input id="burn-rate" type="number" min="0" step="any" value="10" required><button type="button" data-delta="1" aria-label="Increase consumption">+</button></span> Vesperite Liters / 100 Astrometers</span>
 <span>Distance <b id="distance">0.00</b> Astrometers</span>
 <span>Fuel used <b id="liters">0.00</b> L</span>
 </div>
+<div id="manifest" class="manifest" hidden><h2 class="vessel-name"></h2>
+<div class="vitals"></div>
+<div class="amount"><label for="hit-amount">Amount</label><span class="mstep"><button type="button" data-d="-10" aria-label="Decrease amount by 10">−10</button><button type="button" data-d="-1" aria-label="Decrease amount">−</button><input id="hit-amount" class="hit-amount" type="number" min="1" step="1" value="1" required><button type="button" data-d="1" aria-label="Increase amount">+</button><button type="button" data-d="10" aria-label="Increase amount by 10">+10</button></span></div>
+<details class="gunnery" open><summary>Gunnery</summary>
+<div class="gun-row"><label for="gunner">Gunner’s Agility</label><span class="mstep"><button type="button" data-d="-1" aria-label="Decrease Gunner’s Agility">−</button><input id="gunner" class="gunner" type="number" step="1" value="0" required><button type="button" data-d="1" aria-label="Increase Gunner’s Agility">+</button></span></div>
+<div class="weapon-rolls"></div><output class="roll-result"></output></details>
+<details id="cargo-box" open><summary>Cargo</summary><output id="cargo-load" class="load"></output><ul id="cargo-list"></ul>
+<details id="add-cargo"><summary>Add cargo</summary><form id="cargo-form">
+<div class="field wide"><label for="cargo-item">Item ID or custom name</label><input id="cargo-item" name="item" list="cargo-ids" required></div><datalist id="cargo-ids"></datalist>
+<div class="field"><label for="cargo-qty">Quantity</label><span class="mstep"><button type="button" data-d="-1" aria-label="Decrease Quantity">−</button><input id="cargo-qty" name="qty" type="number" min="1" step="1" value="1" required><button type="button" data-d="1" aria-label="Increase Quantity">+</button></span></div>
+<div class="field"><label for="cargo-tier">Tier</label><select id="cargo-tier" name="tier"><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select></div>
+<div class="field"><label for="cargo-weight">Weight each (g)</label><span class="mstep"><button type="button" data-d="-1" aria-label="Decrease Weight each (g)">−</button><input id="cargo-weight" name="weight" type="number" min="0" step="any" value="0" required><button type="button" data-d="1" aria-label="Increase Weight each (g)">+</button></span></div>
+<div class="field"><label for="cargo-volume">Volume each (L)</label><span class="mstep"><button type="button" data-d="-1" aria-label="Decrease Volume each (L)">−</button><input id="cargo-volume" name="volume" type="number" min="0" step="any" value="0" required><button type="button" data-d="1" aria-label="Increase Volume each (L)">+</button></span></div>
+<div class="field wide"><label for="cargo-worth">Worth each (Gold)</label><span class="mstep"><button type="button" data-d="-1" aria-label="Decrease Worth each (Gold)">−</button><input id="cargo-worth" name="worth" type="number" min="0" step="any" value="0" required><button type="button" data-d="1" aria-label="Increase Worth each (Gold)">+</button></span></div>
+<div class="field wide"><label for="cargo-desc">Description</label><textarea id="cargo-desc" name="desc"></textarea></div>
+<div class="form-actions"><button id="cargo-submit">Add cargo</button><button type="button" id="cargo-cancel" hidden>Cancel edit</button></div></form></details>
+<output id="cargo-message" role="status"></output></details>
+<details class="ship-info"><summary>Ship info</summary><dl class="vessel-stats"></dl></details></div>
 <p>Each course dash marks 1 Astrometer. Click open space to set a course, or select a planet to enter orbit.</p>
 </aside>
+<aside class="enemy-panel" aria-label="Enemy ship">
+<footer><span>ENEMY SHIP</span><span class="enemy-actions"><button id="import-enemy" type="button">Import enemy ship</button><button id="clear-enemy" type="button" hidden>Clear</button></span></footer>
+<input id="enemy-file" type="file" accept=".json,application/json" hidden>
+<output id="enemy-message" role="status"></output>
+<div id="enemy-manifest" class="manifest" hidden><h2 class="vessel-name"></h2>
+<div class="vitals"></div>
+<div class="amount"><label for="enemy-hit-amount">Amount</label><span class="mstep"><button type="button" data-d="-10" aria-label="Decrease amount by 10">−10</button><button type="button" data-d="-1" aria-label="Decrease amount">−</button><input id="enemy-hit-amount" class="hit-amount" type="number" min="1" step="1" value="1" required><button type="button" data-d="1" aria-label="Increase amount">+</button><button type="button" data-d="10" aria-label="Increase amount by 10">+10</button></span></div>
+<details class="gunnery" open><summary>Gunnery</summary>
+<div class="gun-row"><label for="enemy-gunner">Gunner’s Agility</label><span class="mstep"><button type="button" data-d="-1" aria-label="Decrease Gunner’s Agility">−</button><input id="enemy-gunner" class="gunner" type="number" step="1" value="0" required><button type="button" data-d="1" aria-label="Increase Gunner’s Agility">+</button></span></div>
+<div class="weapon-rolls"></div><output class="roll-result"></output></details>
+<details class="ship-info"><summary>Ship info</summary><dl class="vessel-stats"></dl></details></div>
+</aside>
 </div>
-</main><script type="module" src="travel.js"></script><footer style="display:block;border:0;text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
+</main><script type="module" src="travel.js?v=hubs1"></script><footer style="display:block;border:0;text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:18px 0 24px">ALPHA 0.4.1</footer>
 </body>
 </html>
