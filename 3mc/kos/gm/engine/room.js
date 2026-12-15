@@ -189,9 +189,12 @@ window.KosRoom = (() => {
     let board = null, retryTimer = null, reconcileTimer = null;
     const unsub = [];
     const report = (state, message = "") => onStatus({state, code, message});
+    let toldWaiting = false;
     function update() {
       if (left || !joined) return;
       const ok = online && gmHere && board;
+      // The room exists but its GM isn't connected (tab closed, phone asleep): say so instead of "Looking for…".
+      if (!ok && !connected && board && online && !gmHere && !toldWaiting) { toldWaiting = true; report("connecting", `Room ${code} found, but the GM isn't connected right now. Waiting for them…`); }
       if (ok && !connected) { connected = true; report("connected"); }
       else if (!ok && connected) {
         connected = false;

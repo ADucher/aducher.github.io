@@ -30,6 +30,13 @@ a.card{display:block;border:1px solid var(--line);padding:16px;color:var(--fg);t
 a.card:hover,a.card:focus{border-color:var(--fg);background:#111;outline:none}
 a.card b{display:block;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--hi);margin-bottom:6px}
 a.card span{color:var(--dim);font-size:13px;line-height:1.5}
+.grid.main>*{flex:1 1 300px}
+.grid.main a.card{padding:22px 20px}
+.grid.main a.card b{font-size:20px}
+h2.small{margin-top:26px}
+.grid.minis{gap:8px}.grid.minis>*{flex:1 1 200px}
+a.card.mini{padding:10px 12px}
+a.card.mini b{font-size:13px;margin:0;letter-spacing:.06em}
 .warn{color:#e0b04a;font-size:12px;margin:-4px 0 10px}
 footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:40px 0 10px}
 .archive-boot{--boot-time:600ms;position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:var(--fg);animation:archive-boot-dismiss var(--boot-time) step-end forwards}
@@ -66,20 +73,22 @@ footer{text-align:center;color:#666;font-size:11px;letter-spacing:.1em;padding:4
   <div class="k">The 3rd Man's Conspiracy : Kingdom of Sol</div>
   <h2>Game Master tools</h2>
   <div class="warn">GM only: spoilers ahead.</div>
-  <div class="grid">
-    <a class="card" href="engine/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z M11 7h2 M7 11v2 M17 11v2 M11 17h2"/></svg>GM Engine</b><span>Every GM tool on one page, connected. Load one engine file at the start of a game and export it at the end of each session.</span></a>
-    <a class="card" href="npc/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 20v-2q0-5 6-5 4 0 5 3 M10 4a4 4 0 1 0 .1 0z M18 12v8m-4-4h8"/></svg>NPC Builder</b><span>Make an NPC: picture, level, HP, PP, Aspects, attacks, allegiance and description. Saves as .npc.3mckos.json.</span></a>
-    <a class="card" href="party/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0 .1 0z M5 8a2 2 0 1 0 .1 0z M19 8a2 2 0 1 0 .1 0z M7 20v-2q0-5 5-5t5 5v2z M2 18q0-5 4-5m16 5q0-5-4-5"/></svg>Party Manager</b><span>List your players and their characters. Export it as party.3mckos.json and bring the party into fights.</span></a>
-    <a class="card" href="combat/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3l4 1 12 13-2 2L4 7z M14 20l6-6m-2 4 3 3 M14 8l3-4 4-1-1 4-4 4 M9 15l-4 4m-2-5 7 7"/></svg>Combat Manager</b><span>Track initiative, rounds, HP, DP and conditions during a fight.</span></a>
-    <a class="card" href="conversion/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7h16l-4-4m4 4-4 4 M21 17H5l4 4m-4-4 4-4"/></svg>Conversion rate</b><span>Enter an amount to see its worth in every currency.</span></a>
-    <a class="card" href="../travel/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 19q7 5 15-13 M14 6l6-3-1 7z M4 12a3 3 0 1 0 .1 0z"/></svg>Travel Simulator</b><span>Chart a course through Sol and take your crew into planetary orbit.</span></a>
-    <a class="card" href="ships/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 17l4-4 4-9 3-1 4 11 3 3v2l-9-2-9 2z M10 20l-1 2m5-2 1 2"/></svg>Vehicle Generator</b><span>Browse ship models by tier and inspect their stats.</span></a>
-    <a class="card" href="locations/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12z M12 7a3 3 0 1 0 .1 0z"/></svg>Locations</b><span>Browse dated KOS:GA entries or generate a settlement or base.</span></a>
-    <a class="card" href="setgen/?mode=encounters"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10 M7 13v1m10-2v1m-2 3v1"/></svg>Random Encounter Generator</b><span>Roll a patrol, crew, hideout, or other faction encounter.</span></a>
-    <a class="card off" aria-disabled="true" tabindex="-1"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 3h15v18H5z M8 3v18 M11 8h6m-6 4h5m-5 4h3"/></svg>Game Master Guide</b><span>The rules for running the game. Coming soon.</span></a>
-    <a class="card" href="lore/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h18v5H3z M4 10h16v11H4z M9 13h6v3H9z"/></svg>Complete Galactic Archive</b><span>The lore archive: factions, places, technology and history, era by era.</span></a>
+  <div class="grid main">
+  <a class="card" href="engine/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z M11 7h2 M7 11v2 M17 11v2 M11 17h2"/></svg>GM Engine</b><span>Every GM tool on one page, connected. Load one engine file at the start of a game and export it at the end of each session.</span></a>
+  <a class="card" href="lore/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h18v5H3z M4 10h16v11H4z M9 13h6v3H9z"/></svg>Complete Galactic Archive</b><span>The lore archive: factions, places, technology and history, era by era.</span></a>
   </div>
-  <footer>ALPHA 0.4.1</footer>
+  <h2 class="small">Other tools</h2>
+  <div class="grid minis">
+    <a class="card mini" title="Make an NPC: picture, level, HP, PP, Aspects, attacks, allegiance and description. Saves as .npc.3mckos.json." href="npc/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 20v-2q0-5 6-5 4 0 5 3 M10 4a4 4 0 1 0 .1 0z M18 12v8m-4-4h8"/></svg>NPC Builder</b></a>
+    <a class="card mini" title="List your players and their characters. Export it as party.3mckos.json and bring the party into fights." href="party/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0 .1 0z M5 8a2 2 0 1 0 .1 0z M19 8a2 2 0 1 0 .1 0z M7 20v-2q0-5 5-5t5 5v2z M2 18q0-5 4-5m16 5q0-5-4-5"/></svg>Party Manager</b></a>
+    <a class="card mini" title="Track initiative, rounds, HP, DP and conditions during a fight." href="combat/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3l4 1 12 13-2 2L4 7z M14 20l6-6m-2 4 3 3 M14 8l3-4 4-1-1 4-4 4 M9 15l-4 4m-2-5 7 7"/></svg>Combat Manager</b></a>
+    <a class="card mini" title="Enter an amount to see its worth in every currency." href="conversion/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7h16l-4-4m4 4-4 4 M21 17H5l4 4m-4-4 4-4"/></svg>Conversion rate</b></a>
+    <a class="card mini" title="Chart a course through Sol and take your crew into planetary orbit." href="../travel/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 19q7 5 15-13 M14 6l6-3-1 7z M4 12a3 3 0 1 0 .1 0z"/></svg>Travel Simulator</b></a>
+    <a class="card mini" title="Browse ship models by tier and inspect their stats." href="ships/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 17l4-4 4-9 3-1 4 11 3 3v2l-9-2-9 2z M10 20l-1 2m5-2 1 2"/></svg>Vehicle Generator</b></a>
+    <a class="card mini" title="Browse dated KOS:GA entries or generate a settlement or base." href="locations/"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12z M12 7a3 3 0 1 0 .1 0z"/></svg>Locations</b></a>
+    <a class="card mini" title="Roll a patrol, crew, hideout, or other faction encounter." href="setgen/?mode=encounters"><b><svg class="tool-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10 M7 13v1m10-2v1m-2 3v1"/></svg>Random Encounter Generator</b></a>
+  </div>
+  <footer>BETA 1.0</footer>
 </div>
 </body>
 </html>

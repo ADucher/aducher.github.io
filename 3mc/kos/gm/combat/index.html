@@ -61,7 +61,9 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .amt{grid-column:1/-1;border:1px solid var(--line);text-align:center;font-size:24px;padding:6px 0}
 .acts{display:flex;flex-direction:column;gap:6px}.acts button{font-size:12px;padding:6px 10px}
 .atkl{margin-top:6px;font-size:13px}
-#tray{position:sticky;top:0;z-index:5;background:#000}
+/* Dice tray: always at the bottom of the screen. Inside the GM Engine it moves to the engine page itself (see dockTray). */
+#tray{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:#000;border-width:1px 0 0;padding:10px max(16px,calc((100vw - 1640px)/2 + 16px))}
+body{padding-bottom:var(--trayh,120px)}
 .dres{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;min-height:34px}.dres .die{min-width:34px;padding:5px 7px;text-align:center;border:1px solid var(--line);color:var(--dim)}.dres .die.hi{border-color:var(--fg);color:var(--hi);font-weight:700}.dres .die.lo{border-color:var(--bad);color:var(--bad);font-weight:700}.dres .tot{margin-left:8px;font-size:18px}
 .npc-roll{grid-column:1/-1;margin-top:0}.npc-roll:empty{display:none}
 .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -136,7 +138,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:30px}
   <input id="bankQ" placeholder="Search NPCs" style="width:100%;margin:8px 0">
   <div id="bankList"></div></aside>
 </div>
-<footer>ALPHA 0.4.1</footer>
+<footer>BETA 1.0</footer>
 </div>
 <script>
 const KEY="kos-combat";
@@ -330,15 +332,37 @@ function syncParty(){S.list=S.list.filter(c=>!c.pc||P.some(m=>m.character===c.na
   for(const c of S.list){const m=c.pc&&P.find(m=>m.character===c.name); if(m) c.player=m.player||"";}
   for(const m of P){ if(m.character&&!S.list.some(c=>c.pc&&c.name===m.character)) S.list.push({id:Date.now()+Math.random(),name:m.character,player:m.player||"",hp:null,max:null,pp:null,ib:0,ini:null,conds:[],pc:true}); } sortList();}
 syncParty();
+// Kept as references: inside the GM Engine the tray is moved out of this page (dockTray), so looking it up by id would fail.
+const D={btns:$("dBtns"),minus:$("dMinus"),plus:$("dPlus"),n:$("dN"),res:$("dRes")};
 let dN=1; const DICE=[["Coin",2],["d4",4],["d6",6],["d8",8],["d10",10],["d12",12],["d20",20]];
-$("dBtns").innerHTML=DICE.map(([n,f])=>`<button class="sm" data-die="${f}" data-dn="${n}">${n}</button>`).join("");
-$("dMinus").onclick=()=>{dN=Math.max(1,dN-1);$("dN").textContent=dN};$("dPlus").onclick=()=>{dN=Math.min(10,dN+1);$("dN").textContent=dN};
-$("dBtns").onclick=e=>{const b=e.target.closest("[data-die]"); if(!b) return; const f=+b.dataset.die, name=b.dataset.dn, coin=f===2;
+D.btns.innerHTML=DICE.map(([n,f])=>`<button class="sm" data-die="${f}" data-dn="${n}">${n}</button>`).join("");
+D.minus.onclick=()=>{dN=Math.max(1,dN-1);D.n.textContent=dN};D.plus.onclick=()=>{dN=Math.min(10,dN+1);D.n.textContent=dN};
+D.btns.onclick=e=>{const b=e.target.closest("[data-die]"); if(!b) return; const f=+b.dataset.die, name=b.dataset.dn, coin=f===2;
   const count=dN, roll=()=>Array.from({length:count},()=>coin?Math.floor(Math.random()*2):1+Math.floor(Math.random()*f));
-  animateDice(roll,html=>{$("dRes").innerHTML=html;},()=>show(roll()));
+  animateDice(roll,html=>{D.res.innerHTML=html;},()=>show(roll()));
   function show(r){const tot=r.reduce((a,b)=>a+b,0);
-    $("dRes").innerHTML=diceTiles(r,true)+(r.length>1?`<span class="tot">Total ${tot}</span>`:"");
+    D.res.innerHTML=diceTiles(r,true)+(r.length>1?`<span class="tot">Total ${tot}</span>`:"");
     log(`Dice: ${r.length}× ${name} → ${r.join(", ")}${r.length>1?` (total ${tot})`:""}.`); render();}};
+(function dockTray(){
+  const tray=$("tray");
+  const fit=h=>document.body.style.setProperty("--trayh",(h+24)+"px");
+  if(!window.kosHost){ new ResizeObserver(()=>fit(tray.offsetHeight)).observe(tray); return; }
+  // In the GM Engine this page sits in a frame that grows to fit, so a fixed tray would only stick to this frame.
+  // Instead the tray goes to the bottom of the engine's screen, in a shadow box that keeps this page's look.
+  let pd; try{ pd=parent.document; }catch{ return; }
+  pd.getElementById("kos-dice-dock")?.remove();
+  const host=pd.createElement("div"); host.id="kos-dice-dock";
+  const root=host.attachShadow({mode:"open"});
+  const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n").replace(/:root/g,":host");
+  const style=pd.createElement("style");
+  style.textContent=css+`\n:host{position:fixed;left:0;right:0;bottom:0;z-index:60;display:block;background:#000;color:var(--fg);font-family:var(--font);font-size:14px;letter-spacing:.04em}
+#tray{position:static;padding:10px max(16px,calc((100vw - 1500px)/2 + 16px));border-width:1px 0 0}`;
+  root.append(style, pd.adoptNode(tray));
+  pd.body.append(host);
+  document.body.style.setProperty("--trayh","0px");
+  const ro=new ResizeObserver(()=>{ pd.body.style.paddingBottom=host.offsetHeight+"px"; pd.documentElement.style.setProperty("--dock",host.offsetHeight+"px"); }); ro.observe(host);
+  addEventListener("pagehide",()=>{ ro.disconnect(); host.remove(); pd.body.style.paddingBottom=""; pd.documentElement.style.removeProperty("--dock"); });
+})();
 render();
 </script>
 </body>
