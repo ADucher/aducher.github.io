@@ -177,7 +177,8 @@
       <button type="button" data-room="close" class="room-close">Close room</button>`;
   }
   function startRoom(code) {
-    room = window.KosRoom.host({map:battlemap, code, onStatus:info => { if (room) drawRoom(info); }});
+    // The code can change if someone else already holds it: always remember the one in use.
+    room = window.KosRoom.host({map:battlemap, code, onStatus:info => { if (room) { write(ROOM, {code:info.code, open:true}); drawRoom(info); } }});
     write(ROOM, {code:room.code, open:true});
     drawRoom({state:"starting", message:"Opening…"});
   }
