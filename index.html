@@ -20,7 +20,7 @@
 @font-face{font-family:C64;src:url(fonts/commodore-angled.ttf) format("truetype");font-display:swap}
 @font-face{font-family:Seagram;src:url(fonts/seagram.ttf) format("truetype");font-display:swap}
 /* VOICE: grimy, nocturnal, playful; a bedroom producer's late-night game cartridge.
-   IDEA: the site is a busted retro console: boot screen, save-file select, credits roll.
+   IDEA: the site is a busted retro console: save-file select, credits roll.
    PICTURE: a CRT TV cycling the album covers, scanlines and RGB split.
    COLOUR and TYPE: void black, magenta glitch, cyan bleed, warning red; blackletter name (from the Bandcamp logo) + VT323 pixel type for menus.
    LAYOUT: boot hero, save-file select (list + big cartridge), bio, cover wall, links, contact, credits. */
@@ -153,17 +153,6 @@ footer a{color:var(--cy)}
 .seek:focus-visible{outline:2px solid var(--cy)}
 body{padding-bottom:76px}
 @media(max-width:600px){.ptime{display:none}.player .in{gap:10px}}
-.pre{opacity:0}
-.rev{animation:rv .6s ease-out both}
-@keyframes rv{0%{opacity:0;clip-path:inset(0 0 100% 0);transform:translateX(-12px)}30%{opacity:1;clip-path:inset(0 0 60% 0);transform:translateX(8px)}55%{clip-path:inset(0 0 25% 0);transform:translateX(-4px)}80%{clip-path:inset(0 0 5% 0);transform:none}100%{opacity:1;clip-path:none;transform:none}}
-#boot{position:fixed;inset:0;z-index:100;pointer-events:none;animation:bf 0s 3s forwards}@keyframes bf{to{visibility:hidden}}
-#boot canvas{image-rendering:pixelated}
-#boot .t,#boot .b{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform .45s cubic-bezier(.7,0,.3,1)}
-#boot .t{top:0}#boot .b{bottom:0}
-#boot canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
-#boot i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 24px #fff,0 0 60px var(--cy);transform:scaleX(0);transition:transform .3s ease-out,opacity .3s}
-#boot.line canvas{display:none}#boot.line i{transform:scaleX(1)}
-#boot.open .t{transform:translateY(-100%)}#boot.open .b{transform:translateY(100%)}#boot.open i{opacity:0}
 @media(max-width:900px){.lang{order:2}.menu{order:3;width:100%}}
 @media(max-width:860px){.links .link{flex-basis:calc((100% - 12px)/2)}.select{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:600px){
@@ -194,13 +183,6 @@ body{padding-bottom:76px}
 </style>
 </head>
 <body>
-<div id="boot" aria-hidden="true"><div class="t"></div><div class="b"></div><canvas></canvas><i></i></div>
-<script>{const b=document.getElementById('boot');let seen=0;try{seen=localStorage.getItem('ad-boot')}catch(e){}
-if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){b.remove()}else{try{localStorage.setItem('ad-boot','1')}catch(e){}
-const c=b.querySelector('canvas'),x=c.getContext('2d');c.width=160;c.height=90;const im=x.createImageData(160,90),t0=performance.now();
-(function n(){const d=im.data;for(let i=0;i<d.length;i+=4){const v=30+Math.random()*70|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}x.putImageData(im,0,0);if(performance.now()-t0<450)setTimeout(n,80)})();
-setTimeout(()=>b.classList.add('line'),450);setTimeout(()=>b.classList.add('open'),800);setTimeout(()=>b.remove(),1400)}}</script>
-
 <nav aria-label="Main">
  <div class="wrap">
   <a class="logo" href="#top">Archibald Ducher</a>
@@ -398,11 +380,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!still){
  const tilt=(el,amt)=>{const b=el.getBoundingClientRect();return e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*amt}deg) rotateX(${-y*amt}deg) scale(1.02)`}};
  const tiltOn=(root,sel,amt)=>{root.addEventListener('mousemove',e=>{const el=e.target.closest(sel);if(el&&root.contains(el))tilt(el,amt)(e)});root.addEventListener('mouseout',e=>{const el=e.target.closest(sel);if(el&&!el.contains(e.relatedTarget))el.style.transform=''})};
  tiltOn(cart,'.cover',14);tiltOn(document.getElementById('bio'),'.pic',12);tiltOn(document.getElementById('wall'),'a',16);
-}
-if('IntersectionObserver' in window&&!still){
- const secs=[...document.querySelectorAll('section.band')];secs.forEach(x=>x.classList.add('pre'));
- const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const t=en.target;t.classList.remove('pre');t.classList.add('rev');t.addEventListener('animationend',ev=>{if(ev.target===t)t.classList.remove('rev')},{once:false});io.unobserve(t)}}),{threshold:.12});
- secs.forEach(x=>io.observe(x));
 }
 function setLang(l){
  L=l;const D=I18N[L];document.documentElement.lang=L;
