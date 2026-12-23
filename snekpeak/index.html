@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnekPeak – Archibald Ducher</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07060b">
+<link rel="icon" type="image/png" href="../img/icon.png">
+<style>
+@font-face{font-family:C64;src:url(../fonts/commodore-angled.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Seagram;src:url(../fonts/seagram.ttf) format("truetype");font-display:swap}
+:root{color-scheme:dark;--bg:#07060b;--bg2:#100d18;--ink:#ece8f4;--dim:#a49cb8;--mag:#ff2bd6;--cy:#2de2e6;--line:#2a2338}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.8 C64,monospace;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+nav{border-bottom:1px solid var(--line);padding:14px max(5vw,16px)}
+nav a{font:400 26px/1 Seagram,serif;color:inherit;text-decoration:none}
+nav a:hover{color:var(--cy)}
+main{max-width:860px;margin:0 auto;padding:clamp(40px,8vw,88px) max(5vw,16px)}
+h1{font:400 clamp(50px,11vw,104px)/.95 Seagram,serif;margin:0;text-shadow:3px 0 var(--mag),-3px 0 var(--cy)}
+.sub{color:var(--cy);margin:18px 0 44px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.trk{position:relative;border:1px solid var(--line);background:var(--bg2);padding:18px}
+.trk.on{border-color:var(--mag);box-shadow:5px 5px 0 var(--mag)}
+.viz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.3}
+.row{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center}
+.pb{width:56px;height:56px;display:grid;place-items:center;border:0;background:var(--mag);color:var(--bg);box-shadow:3px 3px 0 var(--cy);cursor:pointer}
+.pb:hover{background:var(--ink)}
+.pb svg{width:22px;height:22px}
+h2{font:400 clamp(26px,5vw,36px)/1.1 Seagram,serif;margin:0;overflow-wrap:anywhere}
+.tm{font-size:12px;color:var(--dim)}
+.dl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:12px}
+.dl:hover{border-color:var(--cy)}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+/* the seek bar is the snek: segments for the body, the thumb is the head */
+.seek{position:relative;display:block;width:100%;height:32px;margin:12px 0 0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--p:0%}
+.seek::-webkit-slider-runnable-track{height:12px;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--bg2) 10px 12px),linear-gradient(90deg,var(--cy) var(--p),var(--line) var(--p))}
+.seek::-moz-range-track{height:12px;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--bg2) 10px 12px),linear-gradient(90deg,var(--cy) var(--p),var(--line) var(--p))}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:20px;margin-top:-4px;border:0;border-radius:0;background:linear-gradient(var(--bg),var(--bg)) 13px 4px/4px 4px no-repeat,var(--cy)}
+.seek::-moz-range-thumb{width:22px;height:20px;border:0;border-radius:0;background:linear-gradient(var(--bg),var(--bg)) 13px 4px/4px 4px no-repeat,var(--cy)}
+.err{position:relative;color:var(--mag);font-size:12px;margin:6px 0 0}
+@media(max-width:520px){.row{grid-template-columns:56px minmax(0,1fr)}.dl{grid-column:1/-1;justify-content:center}}
+</style>
+</head>
+<body>
+<nav><a href="../">Archibald Ducher</a></nav>
+<main>
+ <h1>SnekPeak</h1>
+ <p class="sub" id="sub"></p>
+ <ul class="list" id="list"></ul>
+</main>
+<script>
+{
+// TO ADD A SONG: drop the .wav in snekpeak/audio/ and add a line here.
+// f = file name exactly as it is (capitals count), t = title shown on the page.
+const TRACKS=[
+ {f:'ascending.wav',t:'Ascending'},
+];
+
+const TXT={en:{sub:'Songs from my upcoming project',dl:'Download WAV',play:'Play',pause:'Pause',seek:'Seek',err:"This song couldn't load."},
+ fr:{sub:'Des chansons de mon prochain projet',dl:'Télécharger le WAV',play:'Lecture',pause:'Pause',seek:'Position',err:"Cette chanson n'a pas pu être chargée."}};
+let L='en';
+try{L=localStorage.getItem('ad-lang')||((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}catch(e){}
+if(!TXT[L])L='en';
+const D=TXT[L];document.documentElement.lang=L;document.getElementById('sub').textContent=D.sub;
+const PLAY='M7 4v16l13-8z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z';
+const fmt=x=>isFinite(x)?Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'):'0:00';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let actx=null;const players=[];
+
+TRACKS.forEach((s,i)=>{
+ const li=document.createElement('li');li.className='trk';
+ li.innerHTML=`<canvas class="viz" aria-hidden="true"></canvas><div class="row"><button class="pb" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${PLAY}"/></svg></button><div><h2></h2><span class="tm">0:00</span></div><a class="dl" download>${D.dl}</a></div><input class="seek" type="range" min="0" max="1000" value="0"><p class="err" hidden>${D.err}</p>`;
+ const q=x=>li.querySelector(x),btn=q('.pb'),icon=q('path'),sk=q('.seek'),tm=q('.tm'),cv=q('.viz'),g=cv.getContext('2d');
+ const url='audio/'+encodeURIComponent(s.f),au=new Audio();
+ au.preload='metadata';au.src=url;q('h2').textContent=s.t;q('.dl').href=url;
+ sk.setAttribute('aria-label',D.seek+' – '+s.t);
+ let an=null,fd=null,raf=0;
+ const viz=()=>{if(still)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  if(!an){const n=actx.createAnalyser();n.fftSize=256;actx.createMediaElementSource(au).connect(n);n.connect(actx.destination);fd=new Uint8Array(n.frequencyBinCount);an=n}}catch(e){}};
+ const draw=()=>{const d=devicePixelRatio||1,W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  an.getByteFrequencyData(fd);g.clearRect(0,0,W,H);const st=9*d,n=Math.floor(W/st);let sum=0;
+  g.fillStyle='#ff2bd6';for(let k=0;k<n;k++){const v=fd[Math.floor(Math.pow(k/n,1.5)*fd.length*.8)]/255;sum+=v;const h=v*v*H*.8;g.fillRect(k*st,H-h,6*d,h)}
+  raf=(!au.paused||sum>.5)?requestAnimationFrame(draw):0};
+ const ui=()=>{const on=!au.paused;icon.setAttribute('d',on?PAUSE:PLAY);btn.setAttribute('aria-label',(on?D.pause:D.play)+' – '+s.t);li.classList.toggle('on',on);
+  document.title=(on?'\u25B6 '+s.t:'SnekPeak')+' – Archibald Ducher';if(on&&an&&!raf)raf=requestAnimationFrame(draw)};
+ const time=()=>{const p=au.duration?au.currentTime/au.duration*100:0;sk.value=p*10;sk.style.setProperty('--p',p+'%');tm.textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
+ const play=()=>{players.forEach(p=>{if(p.au!==au)p.au.pause()});viz();au.play().catch(()=>{});
+  if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'Archibald Ducher',album:'SnekPeak'})}catch(e){}};
+ btn.addEventListener('click',()=>au.paused?play():au.pause());
+ sk.addEventListener('input',()=>{if(au.duration){au.currentTime=sk.value/1000*au.duration;time()}});
+ au.addEventListener('play',ui);au.addEventListener('pause',ui);
+ au.addEventListener('timeupdate',time);au.addEventListener('loadedmetadata',time);
+ au.addEventListener('error',()=>{q('.err').hidden=false});
+ au.addEventListener('ended',()=>{const n=players[i+1];if(n)n.play()});
+ players.push({au,play});ui();document.getElementById('list').appendChild(li);
+});
+}
+</script>
+</body>
+</html>
