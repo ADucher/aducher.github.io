@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,12 +55,19 @@ h2{font:400 clamp(26px,5vw,36px)/1.1 Seagram,serif;margin:0;overflow-wrap:anywhe
 </main>
 <script>
 {
-// TO ADD A SONG: drop the .wav in snekpeak/audio/ and add a line here.
-// f = file name exactly as it is (capitals count), t = title shown on the page.
-const TRACKS=[
- {f:'ascending.wav',t:'Ascending'},
- {f:'Resurgence.wav',t:'Resurgence'},
-];
+// GitHub Pages collects the WAV files in snekpeak/audio/ on each build.
+const TRACKS = [
+{% for file in site.static_files %}
+  {% assign ext = file.extname | downcase %}
+  {% assign expected_path = '/snekpeak/audio/' | append: file.name %}
+  {% if file.path == expected_path and ext == '.wav' %}
+    {{ file.name | jsonify }},
+  {% endif %}
+{% endfor %}
+].map(f => {
+  const title = f.slice(0, -4).replace(/_+/g, ' ').trim();
+  return {f, t: title.charAt(0).toUpperCase() + title.slice(1)};
+}).sort((a, b) => a.t.localeCompare(b.t, 'en', {numeric: true}));
 
 const TXT={en:{sub:'Songs from my upcoming project',dl:'Download WAV',play:'Play',pause:'Pause',seek:'Seek',err:"This song couldn't load."},
  fr:{sub:'Des chansons de mon prochain projet',dl:'Télécharger le WAV',play:'Lecture',pause:'Pause',seek:'Position',err:"Cette chanson n'a pas pu être chargée."}};
